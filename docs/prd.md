@@ -1,33 +1,67 @@
-# Product requirements document (draft)
+# Product requirements document
 
-> Draft skeleton for Day 1; requirements and contracts to be completed in Days 2–4. Every requirement will get an ID linked to a test or evaluation metric.
-
-## Product summary
-
-A wind-turbine asset-integrity copilot. A field engineer asks about an asset; the system retrieves relevant documents, history and similar inspection images, inspects blade images through an A2A Vision Inspector, checks telemetry and safety rules deterministically, and drafts a cited recommendation or work order for human approval.
+A wind-turbine asset-integrity copilot. A field engineer asks about an asset; the system retrieves documents, history and similar inspection images, inspects blade images through a separate Vision Inspector service, checks telemetry and safety rules, and drafts a cited recommendation or work order for human approval.
 
 ## Users and journeys
 
-1. **Triage:** engineer asks about a turbine; assistant returns cited evidence and gaps.
-2. **Image inspection:** engineer attaches an inspection image; Vision Inspector returns structured findings with confidence.
-3. **Work-order draft:** assistant drafts a work order; a human must review/approve; no automatic send or submit.
+| Journey | User | Outcome |
+|---|---|---|
+| J1 Triage | Field engineer | Cited evidence about an asset or task, with gaps stated |
+| J2 Image inspection | Field engineer | Structured blade findings with confidence |
+| J3 Work-order draft | Maintenance planner | A draft that a named person approves or rejects; nothing is sent |
 
-## Requirements (to be filled with IDs)
+## Requirements
 
-- Functional: retrieval, citations, telemetry lookup, safety policy checks, vision inspection, draft work order, human approval gate.
-- Agent/orchestration: LangGraph supervisor/specialists, bounded state, budgets, Postgres checkpointer.
-- A2A: separate Vision Inspector service; Agent Card, auth, task lifecycle, artifact schema, timeouts/retries/idempotency and contract tests.
-- MCP: read-only FastMCP tools over stdio and streamable HTTP; auth/scopes, allowlist, audit log, client binding and tests.
-- Data: WTBD images, CARE to Compare v6 subset, pinned public documents and synthetic work orders/incidents.
-- Evaluation: fixed safety gates and baseline-first quality gates on dev/held-out splits.
-- Security: OWASP LLM Top 10 mapping, input/output guardrails, no secret exposure, human approval.
+Status is **Built** (tested in this repository) or **Planned**. A test fails the build if a Built row names no existing test.
+
+| ID | Requirement | Status | Verified by |
+|---|---|---|---|
+| FR-01 | Search safety guidance and research papers; every hit cites document, page or section and passage ID | Built | `tests/test_retrieval.py` |
+| FR-02 | Search work orders and incidents, filtered by asset and date range | Built | `tests/test_retrieval.py` |
+| FR-03 | Hybrid lexical and dense retrieval with rank fusion | Planned | Dev and held-out retrieval metrics |
+| FR-04 | Find similar blade images | Planned | Image retrieval metrics |
+| FR-05 | Return a telemetry window with deterministic anomaly features | Planned | Unit tests on known windows |
+| FR-06 | Check safety rules for a task as deterministic code | Planned | Rule tests |
+| FR-07 | Inspect a blade image and return findings with confidence | Planned | Vision precision, recall and F1 |
+| FR-08 | Draft a recommendation or work order with valid citations | Planned | Citation and claim-support checks |
+| FR-09 | Require human approval; expose no send or submit tool to any model | Planned | Approval-gate and tool-list tests |
+| FR-10 | Say so when the evidence does not answer the question | Planned | Unanswerable queries |
+| AG-01 | A LangGraph supervisor enforces step, tool and cost budgets | Planned | Budget tests |
+| AG-02 | Graph state survives a restart (Postgres checkpointer) | Planned | Resume test |
+| A2A-01 | Vision Inspector runs as a separate A2A 1.0 service with an Agent Card | Planned | Contract tests |
+| A2A-02 | Calls are authenticated, time-limited, retried within bounds and not duplicated | Planned | Contract tests |
+| A2A-03 | If inspection is unavailable, say so and route to a person; never invent findings | Planned | Failure test |
+| MCP-01 | Read-only tools are served over stdio and streamable HTTP with scopes and audit log | Planned | Contract and auth tests |
+| MCP-02 | The graph calls tools through an MCP client | Planned | Integration test |
+| DATA-01 | Documents are pinned by checksum, openly licensed and attributed | Built | `tests/test_corpus.py` |
+| EV-01 | CI fails when dev retrieval metrics regress or the inputs change unreviewed | Built | `tests/test_evaluation.py`, `scripts/evaluate.py --check` |
+| EV-02 | Final results are reported on a held-out set that is never tuned on | Planned | Results file |
+| NFR-01 | Record latency, tokens and cost per request | Planned | Trace tests, load test |
+| NFR-02 | Trace every graph node and tool call, across services | Planned | Trace tests |
+| NFR-03 | Cross-provider fallback is off by default and limited to synthetic or public data | Planned | Fallback tests |
+| SEC-01 | Provider errors in evidence files are redacted | Built | `tests/test_smoke.py` |
+| SEC-02 | Resist direct and indirect injection through text, documents, metadata and images | Planned | Injection tests |
+| SEC-03 | Redact personal data before model calls and logs | Planned | Redaction tests |
+| SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Planned | Auth tests |
+
+## Tool contracts
+
+| Tool | Inputs | Returns | Status |
+|---|---|---|---|
+| `search_documents` | query, topic?, doc_type?, top_k | passages with citations | Built |
+| `search_work_orders` | query, asset_id?, date_from?, date_to?, top_k | records with citations | Built |
+| `search_similar_images` | image_id, top_k | image IDs and scores | Planned |
+| `get_sensor_window` | asset_id, signals, start, end | series and anomaly features | Planned |
+| `check_safety_policy` | task_type, asset_type | constraints, approval needed | Planned |
+| `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Planned |
+| `inspect_image` (A2A skill) | image reference, asset_id, checklist | findings with confidence | Planned |
+
+## Constraints
+
+- Synthetic and openly licensed public data only.
+- Image, telemetry and work-order pairings are constructed; assets `WT-01` to `WT-06` are fictional.
+- Primary models: Vertex AI on the `eu` endpoint (see `config/models.toml`).
 
 ## Non-goals
 
-- No automatic send/submit tool or autonomous write action.
-- No real customer data.
-- No claim of multi-TB production operation; the scale work is a synthetic 10M-vector benchmark plus a written multi-TB design.
-
-## Open decisions
-
-See `decisions.md`. Reranker, case memory, multi-provider judging and live EKS are planned in later releases; details are in the external build plan.
+No automatic sending or writing to enterprise systems, no model training or fine-tuning, no real customer data, and no claim of multi-terabyte production operation.

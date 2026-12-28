@@ -2,7 +2,7 @@
 
 A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph, multimodal retrieval over documents/images/telemetry, A2A vision inspection, MCP tools and human-approved drafting.
 
-**Status:** Day 1 repository skeleton. No application features are built yet; only model smoke-test tooling exists.
+**Status:** early build. BM25 search with citations over documents and work orders is built and tested. Agents, dense retrieval, vision, telemetry, A2A and MCP are planned; see `docs/prd.md`.
 
 ## Current layout
 
@@ -11,9 +11,10 @@ A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph
 | `config/models.toml` | Provider/model targets for the day-one smoke tests |
 | `src/turbine_integrity_copilot/` | Python package (`config`, provider adapters, smoke runner) |
 | `scripts/smoke_models.py` | Live provider smoke test; writes redacted JSON evidence |
-| `docs/` | Draft planning documents and data/licence notes |
-| `tests/` | Offline unit tests using fake providers |
-| `data/` | Raw downloads are ignored; add download scripts here |
+| `docs/` | Business case, requirements, success criteria, decisions, data licences |
+| `tests/` | Offline unit tests |
+| `corpus/`, `data/corpus/` | Pinned source list and the committed text corpus |
+| `eval/` | Labelled queries and the BM25 baseline |
 | `evidence/` | Redacted live evidence files |
 
 ## Quickstart
@@ -57,12 +58,24 @@ Evidence: `evidence/day1-model-smoke-20261228T220852Z.json`.
 
 Cross-provider fallback is off by default. Any use of OpenAI/DeepSeek is limited to synthetic or public data.
 
-## Notes
+## Retrieval
 
-- This is synthetic/public-data portfolio work; no customer data.
-- Planning documents live outside this repository; do not copy private notes or credentials into it.
-- Build plan: see the project plan maintained outside the repo.
+```bash
+uv run python scripts/evaluate.py          # BM25 metrics on the dev queries
+uv run python scripts/build_corpus.py      # rebuild the corpus from the pinned sources
+```
+
+| Dev split (32 queries) | Recall@5 | nDCG@10 |
+|---|---|---|
+| Documents | 0.54 | 0.50 |
+| Work orders and incidents | 1.00 | 0.87 |
+
+This is a lexical baseline on AI-drafted, unreviewed labels; see `docs/success-criteria.md` before quoting it.
+
+## Data
+
+Synthetic records and openly licensed documents only; no customer data. See `docs/data-licences.md`.
 
 ## Licence
 
-The code is MIT licensed (see `LICENSE`). Datasets keep their own licences: see `docs/data-licences.md`.
+The code is MIT licensed (see `LICENSE`). Documents and datasets keep their own licences: see `docs/data-licences.md`.

@@ -1,0 +1,16 @@
+# Attribution
+
+`chunks.jsonl` holds text extracted from the documents below. Changes made: text only
+(no images), reference lists removed where detected, whitespace normalised and split
+into overlapping passages. `work_orders.jsonl` is synthetic.
+
+- **hse-indg401**: Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence v3.0. [Source](https://www.hse.gov.uk/pubns/indg401.pdf), [licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- **hse-indg258**: Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence v3.0. [Source](https://www.hse.gov.uk/pubns/indg258.pdf), [licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- **hse-indg73**: Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence v3.0. [Source](https://www.hse.gov.uk/pubns/indg73.pdf), [licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- **hse-hsg85**: Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence v3.0. [Source](https://www.hse.gov.uk/pubns/priced/hsg85.pdf), [licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- **wes-11-3803**: Fatigue crack growth in elastomers for leading-edge erosion protection of wind turbine blades. Wind Energy Science. CC BY 4.0. [Source](https://wes.copernicus.org/articles/11/3803/2026/wes-11-3803-2026.pdf), [licence](https://creativecommons.org/licenses/by/4.0/).
+- **wes-7-2497**: Lifetime prediction of turbine blades using global precipitation products. Wind Energy Science. CC BY 4.0. [Source](https://wes.copernicus.org/articles/7/2497/2022/wes-7-2497-2022.pdf), [licence](https://creativecommons.org/licenses/by/4.0/).
+- **pmc13028004**: Stawiarski et al. (2026). From Qualitative Localisation to Quantitative Verification: Integrating Active IR Thermography and Laser Scanning in Wind Turbine Blade Inspection. Materials. CC BY 4.0. [Source](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13028004/fullTextXML), [licence](https://creativecommons.org/licenses/by/4.0/).
+- **pmc13030368**: Qin et al. (2026). Advances, Challenges, and Recommendations for Non-Destructive Testing Technologies for Wind Turbine Blade Damage: A Review of the Literature from the Past Decade. Sensors (Basel, Switzerland). CC BY 4.0. [Source](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13030368/fullTextXML), [licence](https://creativecommons.org/licenses/by/4.0/).
+- **pmc10923808**: Su et al. (2024). A stochastic model of preventive maintenance strategies for wind turbine gearboxes considering the incomplete maintenance. Scientific Reports. CC BY 4.0. [Source](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10923808/fullTextXML), [licence](https://creativecommons.org/licenses/by/4.0/).
+- **pmc10904773**: Marti-Puig et al. (2024). Wind turbine database for intelligent operation and maintenance strategies. Scientific Data. CC BY 4.0. [Source](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10904773/fullTextXML), [licence](https://creativecommons.org/licenses/by/4.0/).
