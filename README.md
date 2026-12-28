@@ -2,7 +2,7 @@
 
 A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph, multimodal retrieval over documents/images/telemetry, A2A vision inspection, MCP tools and human-approved drafting.
 
-**Status:** Day 1 repository skeleton. No application features are built yet; only the provider interface and model smoke-test tooling exist.
+**Status:** Day 1 repository skeleton. No application features are built yet; only model smoke-test tooling exists.
 
 ## Current layout
 
@@ -36,25 +36,26 @@ uv run python scripts/smoke_models.py
 uv run python scripts/smoke_models.py --check-config
 ```
 
-The smoke runner records provider, model, endpoint location, status, latency and redacted error details. It never writes API keys or the GCP project ID to evidence.
+The smoke runner records provider, model, endpoint location, reported model, SDK versions, code version, status, latency and redacted error details. It never writes API keys or the GCP project ID to evidence.
 
-## Day 1 model targets
+## Day 1 model checks
 
-- Vertex Gemini: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-4-argon`, `gemini-embedding-2` (768 dimensions)
-- OpenAI: text model chosen with `OPENAI_MODEL` (requires `OPENAI_API_KEY`)
-- DeepSeek: optional text-only judge (`deepseek-chat` by default; requires `DEEPSEEK_API_KEY`)
+On 2026-12-28 all nine smoke targets passed.
+
+| Provider (endpoint) | Model | Checked |
+|---|---|---|
+| Vertex (`eu`) | `gemini-3.8-flash` | text, image input |
+| Vertex (`eu`) | `gemini-3.5-flash-lite` | text |
+| Vertex (`eu`) | `gemini-4-argon` | text, image input |
+| Vertex (`eu`) | `gemini-embedding-2` | text and image embedding, 768 dimensions |
+| OpenAI | `gpt-5.4-mini` | text |
+| DeepSeek | `deepseek-chat` (reports `deepseek-flash`) | text |
+
+These checks show that each model is reachable and accepts the input. They say nothing about quality. Image input was tested with a generated solid-colour square.
+
+Evidence: `evidence/day1-model-smoke-20261228T220852Z.json`.
 
 Cross-provider fallback is off by default. Any use of OpenAI/DeepSeek is limited to synthetic or public data.
-
-## Day 1 smoke evidence
-
-Full smoke test on 2026-12-28 passed all six targets:
-
-- Vertex `eu`: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-4-argon`, `gemini-embedding-2` (768 dimensions)
-- OpenAI: `gpt-5.4-mini` (text)
-- DeepSeek: `deepseek-chat` (optional text-only judge)
-
-Evidence: `evidence/day1-model-smoke-20261228T220315Z.json` (earlier Vertex-only run: `evidence/day1-vertex-smoke-20261228T215303Z.json`).
 
 ## Notes
 

@@ -1,0 +1,123 @@
+{
+  "step": "day1-model-smoke",
+  "utc": "2026-12-28T22:08:52.232231+00:00",
+  "code_version": "d5be6d7",
+  "sdk_versions": {
+    "google-genai": "3.12.0",
+    "openai": "3.76.1"
+  },
+  "targets": [
+    {
+      "target_id": "gemini-3.8-flash",
+      "provider": "vertex",
+      "model": "gemini-3.8-flash",
+      "kind": "text",
+      "role": "supervisor-drafter",
+      "status": "ok",
+      "latency_ms": 19437.7,
+      "output_chars": 2,
+      "endpoint": "eu",
+      "reported_model": "gemini-3.8-flash"
+    },
+    {
+      "target_id": "gemini-3.5-flash-lite",
+      "provider": "vertex",
+      "model": "gemini-3.5-flash-lite",
+      "kind": "text",
+      "role": "routing-verification",
+      "status": "ok",
+      "latency_ms": 2065.0,
+      "output_chars": 2,
+      "endpoint": "eu",
+      "reported_model": "gemini-3.5-flash-lite"
+    },
+    {
+      "target_id": "gemini-4-argon",
+      "provider": "vertex",
+      "model": "gemini-4-argon",
+      "kind": "text",
+      "role": "vision-escalation",
+      "status": "ok",
+      "latency_ms": 4100.6,
+      "output_chars": 2,
+      "endpoint": "eu",
+      "reported_model": "gemini-4-argon"
+    },
+    {
+      "target_id": "gemini-embedding-2",
+      "provider": "vertex",
+      "model": "gemini-embedding-2",
+      "kind": "embedding",
+      "role": "embeddings",
+      "status": "ok",
+      "latency_ms": 1761.9,
+      "dimensions": 768,
+      "endpoint": "eu"
+    },
+    {
+      "target_id": "gemini-3.8-flash-vision",
+      "provider": "vertex",
+      "model": "gemini-3.8-flash",
+      "kind": "vision",
+      "role": "vision-inspector",
+      "status": "ok",
+      "latency_ms": 7437.2,
+      "output_chars": 3,
+      "endpoint": "eu",
+      "reported_model": "gemini-3.8-flash"
+    },
+    {
+      "target_id": "gemini-4-argon-vision",
+      "provider": "vertex",
+      "model": "gemini-4-argon",
+      "kind": "vision",
+      "role": "vision-escalation",
+      "status": "ok",
+      "latency_ms": 11900.9,
+      "output_chars": 3,
+      "endpoint": "eu",
+      "reported_model": "gemini-4-argon"
+    },
+    {
+      "target_id": "gemini-embedding-2-image",
+      "provider": "vertex",
+      "model": "gemini-embedding-2",
+      "kind": "image_embedding",
+      "role": "image-embeddings",
+      "status": "ok",
+      "latency_ms": 1888.6,
+      "dimensions": 768,
+      "endpoint": "eu"
+    },
+    {
+      "target_id": "openai-text",
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "kind": "text",
+      "role": "opt-in-fallback-judge",
+      "status": "ok",
+      "latency_ms": 1589.1,
+      "output_chars": 2,
+      "endpoint": "https://api.openai.com/v1",
+      "reported_model": "gpt-5.4-mini-2026-03-17"
+    },
+    {
+      "target_id": "deepseek-judge",
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "kind": "text",
+      "role": "optional-eval-judge",
+      "status": "ok",
+      "latency_ms": 574.4,
+      "output_chars": 2,
+      "endpoint": "https://api.deepseek.com",
+      "reported_model": "deepseek-flash"
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "ok": 9,
+    "skipped": 0,
+    "error": 0
+  }
+}
