@@ -47,6 +47,28 @@ kind = "embedding"
 dimensions = 768
 
 [[targets]]
+id = "gemini-3.8-flash-vision"
+provider = "vertex"
+model = "gemini-3.8-flash"
+role = "vision-inspector"
+kind = "vision"
+
+[[targets]]
+id = "gemini-4-argon-vision"
+provider = "vertex"
+model = "gemini-4-argon"
+role = "vision-escalation"
+kind = "vision"
+
+[[targets]]
+id = "gemini-embedding-2-image"
+provider = "vertex"
+model = "gemini-embedding-2"
+role = "image-embeddings"
+kind = "image_embedding"
+dimensions = 768
+
+[[targets]]
 id = "openai-text"
 provider = "openai"
 model_env = "OPENAI_MODEL"

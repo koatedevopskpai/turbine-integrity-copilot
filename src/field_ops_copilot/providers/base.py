@@ -20,6 +20,8 @@ class SmokeResult:
     error_type: str | None = None
     output_chars: int | None = None
     dimensions: int | None = None
+    endpoint: str | None = None
+    reported_model: str | None = None
 
     def to_dict(self) -> dict:
         return {key: value for key, value in asdict(self).items() if value is not None}
@@ -61,5 +63,5 @@ def failed(target: TargetSpec, model: str, exc: Exception, started: float) -> Sm
         status="error",
         latency_ms=elapsed_ms(started),
         error_type=type(exc).__name__,
-        detail=str(exc)[:500],
+        detail=str(exc),
     )

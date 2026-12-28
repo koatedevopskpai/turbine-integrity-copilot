@@ -15,6 +15,9 @@ def test_default_config_loads_expected_targets():
         "gemini-3.5-flash-lite",
         "gemini-4-argon",
         "gemini-embedding-2",
+        "gemini-3.8-flash-vision",
+        "gemini-4-argon-vision",
+        "gemini-embedding-2-image",
         "openai-text",
         "deepseek-judge",
     ]

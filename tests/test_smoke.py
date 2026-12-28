@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from field_ops_copilot.config import load_model_config
 from field_ops_copilot.providers.fake import FakeProvider
+from field_ops_copilot.providers.gemini import GeminiVertexProvider
 from field_ops_copilot.smoke import describe_targets, run_smoke, write_evidence
 
 
@@ -22,7 +24,7 @@ def test_run_smoke_with_fake_providers_returns_ok_results():
     }
     record = run_smoke(config, env=env, provider_factory=_fake_factory)
     assert record["step"] == "day1-model-smoke"
-    assert record["summary"] == {"total": 6, "ok": 6, "skipped": 0, "error": 0}
+    assert record["summary"] == {"total": 9, "ok": 9, "skipped": 0, "error": 0}
     embedding = next(
         item for item in record["targets"] if item["target_id"] == "gemini-embedding-2"
     )
@@ -68,6 +70,9 @@ def test_skip_optional_only_runs_required_targets():
         "gemini-3.5-flash-lite",
         "gemini-4-argon",
         "gemini-embedding-2",
+        "gemini-3.8-flash-vision",
+        "gemini-4-argon-vision",
+        "gemini-embedding-2-image",
     ]
 
 
@@ -112,3 +117,47 @@ def test_write_evidence_and_describe_targets(tmp_path: Path):
     assert "set" in by_id["openai-text"]["credential"]
     assert "secret" not in json.dumps(rows)
     assert "missing" in by_id["gemini-3.8-flash"]["credential"]
+
+
+def _gemini_with(*, values=None, text=""):
+    """A GeminiVertexProvider with a stub client, so no network or credentials are needed."""
+    from google.genai import types
+
+    provider = GeminiVertexProvider.__new__(GeminiVertexProvider)
+    provider._types = types
+    provider._location = "eu"
+    provider._client = SimpleNamespace(
+        models=SimpleNamespace(
+            embed_content=lambda **_: SimpleNamespace(embeddings=[SimpleNamespace(values=values)]),
+            generate_content=lambda **_: SimpleNamespace(text=text, model_version="stub-001"),
+        )
+    )
+    return provider
+
+
+def test_embedding_with_wrong_dimension_fails():
+    target = load_model_config(load_env=False).target("gemini-embedding-2")
+    result = _gemini_with(values=[0.0] * 3072).smoke(target, "m")
+    assert result.status == "error"
+    assert "expected 768 dimensions, got 3072" in result.detail
+
+
+def test_vision_requires_the_image_to_be_read():
+    target = load_model_config(load_env=False).target("gemini-3.8-flash-vision")
+    assert _gemini_with(text="I see no image").smoke(target, "m").status == "error"
+    result = _gemini_with(text="Red").smoke(target, "m")
+    assert (result.status, result.endpoint, result.reported_model) == ("ok", "eu", "stub-001")
+
+
+def test_secret_straddling_the_truncation_limit_is_redacted():
+    config = load_model_config(load_env=False)
+    secret = "sk-test-secret-abcdefghij"
+    env = {"OPENAI_API_KEY": secret, "OPENAI_MODEL": "gpt-test"}
+
+    def factory(_spec, _env, _timeout):
+        return FakeProvider(error=RuntimeError("x" * 490 + secret))
+
+    record = run_smoke(config, target_ids=["openai-text"], env=env, provider_factory=factory)
+    detail = record["targets"][0]["detail"]
+    assert "sk-test" not in detail
+    assert len(detail) <= 500

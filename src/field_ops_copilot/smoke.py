@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,8 @@ from field_ops_copilot.providers.registry import MissingCredential, build_provid
 
 ProviderFactory = Callable[[Any, Mapping[str, str], float], ProviderAdapter]
 EVIDENCE_DIR = REPO_ROOT / "evidence"
+MAX_DETAIL = 500
+SDK_PACKAGES = ("google-genai", "openai")
 
 
 def _secret_values(env: Mapping[str, str]) -> list[str]:
@@ -36,7 +40,9 @@ def redact_text(text: str | None, env: Mapping[str, str]) -> str | None:
 
 
 def redact_result(result: SmokeResult, env: Mapping[str, str]) -> SmokeResult:
-    return replace(result, detail=redact_text(result.detail, env))
+    # Redact before truncating, so a secret cut at the limit cannot leak in part.
+    detail = redact_text(result.detail, env)
+    return replace(result, detail=detail[:MAX_DETAIL] if detail else detail)
 
 
 def run_smoke(
@@ -69,9 +75,27 @@ def run_smoke(
     return {
         "step": "day1-model-smoke",
         "utc": datetime.now(UTC).isoformat(),
+        "code_version": code_version(),
+        "sdk_versions": {name: version(name) for name in SDK_PACKAGES},
         "targets": [item.to_dict() for item in results],
         "summary": summary,
     }
+
+
+def code_version() -> str:
+    """Short commit hash, marked -dirty when tracked files have uncommitted changes."""
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    try:
+        commit = git("rev-parse", "--short", "HEAD")
+        dirty = git("status", "--porcelain", "--untracked-files=no")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return f"{commit}-dirty" if dirty else commit
 
 
 def _run_target(
@@ -100,7 +124,7 @@ def _run_target(
                 role=target.role,
                 status="error",
                 error_type=type(exc).__name__,
-                detail=str(exc)[:500],
+                detail=str(exc),
             ),
             env,
         )

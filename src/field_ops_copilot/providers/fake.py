@@ -27,7 +27,7 @@ class FakeProvider(ProviderAdapter):
                 status="error",
                 latency_ms=elapsed_ms(started),
                 error_type=type(self._error).__name__,
-                detail=str(self._error)[:500],
+                detail=str(self._error),
             )
         if target.kind == "embedding":
             return SmokeResult(
