@@ -48,9 +48,13 @@ Cross-provider fallback is off by default. Any use of OpenAI/DeepSeek is limited
 
 ## Day 1 smoke evidence
 
-Vertex `eu` smoke test on 2026-12-28 passed all four targets: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-4-argon`, and `gemini-embedding-2` (768 dimensions). See `evidence/day1-vertex-smoke-20261228T215303Z.json`.
+Full smoke test on 2026-12-28 passed all six targets:
 
-OpenAI and DeepSeek live smoke tests are pending local API keys; add them to `.env` (ignored) and rerun `uv run python scripts/smoke_models.py`.
+- Vertex `eu`: `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-4-argon`, `gemini-embedding-2` (768 dimensions)
+- OpenAI: `gpt-5.4-mini` (text)
+- DeepSeek: `deepseek-chat` (optional text-only judge)
+
+Evidence: `evidence/day1-model-smoke-20261228T220315Z.json` (earlier Vertex-only run: `evidence/day1-vertex-smoke-20261228T215303Z.json`).
 
 ## Notes
 
