@@ -1,4 +1,4 @@
-# field-ops-copilot
+# turbine-integrity-copilot
 
 A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph, multimodal retrieval over documents/images/telemetry, A2A vision inspection, MCP tools and human-approved drafting.
 
@@ -9,7 +9,7 @@ A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph
 | Path | Purpose |
 |---|---|
 | `config/models.toml` | Provider/model targets for the day-one smoke tests |
-| `src/field_ops_copilot/` | Python package (`config`, provider adapters, smoke runner) |
+| `src/turbine_integrity_copilot/` | Python package (`config`, provider adapters, smoke runner) |
 | `scripts/smoke_models.py` | Live provider smoke test; writes redacted JSON evidence |
 | `docs/` | Draft planning documents and data/licence notes |
 | `tests/` | Offline unit tests using fake providers |
@@ -62,3 +62,7 @@ Cross-provider fallback is off by default. Any use of OpenAI/DeepSeek is limited
 - This is synthetic/public-data portfolio work; no customer data.
 - Planning documents live outside this repository; do not copy private notes or credentials into it.
 - Build plan: see the project plan maintained outside the repo.
+
+## Licence
+
+The code is MIT licensed (see `LICENSE`). Datasets keep their own licences: see `docs/data-licences.md`.

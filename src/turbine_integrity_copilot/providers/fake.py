@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 
-from field_ops_copilot.config import TargetSpec
+from turbine_integrity_copilot.config import TargetSpec
 
 from .base import ProviderAdapter, SmokeResult, elapsed_ms
 

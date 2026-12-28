@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from field_ops_copilot.config import load_model_config
-from field_ops_copilot.providers.fake import FakeProvider
-from field_ops_copilot.providers.gemini import GeminiVertexProvider
-from field_ops_copilot.smoke import describe_targets, run_smoke, write_evidence
+from turbine_integrity_copilot.config import load_model_config
+from turbine_integrity_copilot.providers.fake import FakeProvider
+from turbine_integrity_copilot.providers.gemini import GeminiVertexProvider
+from turbine_integrity_copilot.smoke import describe_targets, run_smoke, write_evidence
 
 
 def _fake_factory(_spec, _env, _timeout):

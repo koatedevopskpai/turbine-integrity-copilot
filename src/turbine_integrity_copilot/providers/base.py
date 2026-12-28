@@ -4,7 +4,7 @@ import time
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
 
-from field_ops_copilot.config import TargetSpec
+from turbine_integrity_copilot.config import TargetSpec
 
 
 @dataclass(frozen=True)

@@ -17,8 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from field_ops_copilot.config import load_model_config  # noqa: E402
-from field_ops_copilot.smoke import describe_targets, run_smoke, write_evidence  # noqa: E402
+from turbine_integrity_copilot.config import load_model_config  # noqa: E402
+from turbine_integrity_copilot.smoke import describe_targets, run_smoke, write_evidence  # noqa: E402
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:

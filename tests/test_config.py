@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from field_ops_copilot.config import load_model_config, resolve_model
+from turbine_integrity_copilot.config import load_model_config, resolve_model
 
 
 def test_default_config_loads_expected_targets():

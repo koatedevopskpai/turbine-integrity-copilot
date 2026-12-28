@@ -10,9 +10,9 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
-from field_ops_copilot.config import REPO_ROOT, ModelConfig, TargetSpec, resolve_model
-from field_ops_copilot.providers.base import ProviderAdapter, SmokeResult, skipped
-from field_ops_copilot.providers.registry import MissingCredential, build_provider
+from turbine_integrity_copilot.config import REPO_ROOT, ModelConfig, TargetSpec, resolve_model
+from turbine_integrity_copilot.providers.base import ProviderAdapter, SmokeResult, skipped
+from turbine_integrity_copilot.providers.registry import MissingCredential, build_provider
 
 ProviderFactory = Callable[[Any, Mapping[str, str], float], ProviderAdapter]
 EVIDENCE_DIR = REPO_ROOT / "evidence"

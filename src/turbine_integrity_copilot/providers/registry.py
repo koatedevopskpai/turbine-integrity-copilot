@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 
-from field_ops_copilot.config import ProviderSpec
+from turbine_integrity_copilot.config import ProviderSpec
 
 from .base import ProviderAdapter
 from .gemini import GeminiVertexProvider
