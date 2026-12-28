@@ -1,0 +1,64 @@
+# Model/provider configuration for smoke tests and the provider abstraction.
+# Values are model IDs only; credentials and project IDs come from environment variables or Secret Manager.
+
+[providers.vertex]
+type = "vertex_gemini"
+project_env = "GOOGLE_CLOUD_PROJECT"
+location_env = "GOOGLE_CLOUD_LOCATION"
+default_location = "eu"
+
+[providers.openai]
+type = "openai_compatible"
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+
+[providers.deepseek]
+type = "openai_compatible"
+base_url = "https://api.deepseek.com"
+api_key_env = "DEEPSEEK_API_KEY"
+
+[[targets]]
+id = "gemini-3.8-flash"
+provider = "vertex"
+model = "gemini-3.8-flash"
+role = "supervisor-drafter"
+kind = "text"
+
+[[targets]]
+id = "gemini-3.5-flash-lite"
+provider = "vertex"
+model = "gemini-3.5-flash-lite"
+role = "routing-verification"
+kind = "text"
+
+[[targets]]
+id = "gemini-4-argon"
+provider = "vertex"
+model = "gemini-4-argon"
+role = "vision-escalation"
+kind = "text"
+
+[[targets]]
+id = "gemini-embedding-2"
+provider = "vertex"
+model = "gemini-embedding-2"
+role = "embeddings"
+kind = "embedding"
+dimensions = 768
+
+[[targets]]
+id = "openai-text"
+provider = "openai"
+model_env = "OPENAI_MODEL"
+role = "opt-in-fallback-judge"
+kind = "text"
+optional = true
+
+[[targets]]
+id = "deepseek-judge"
+provider = "deepseek"
+model_env = "DEEPSEEK_MODEL"
+default_model = "deepseek-chat"
+role = "optional-eval-judge"
+kind = "text"
+optional = true

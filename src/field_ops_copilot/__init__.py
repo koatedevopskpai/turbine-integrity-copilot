@@ -1,0 +1,3 @@
+"""field-ops-copilot package."""
+
+__version__ = "0.1.0"

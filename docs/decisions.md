@@ -1,0 +1,31 @@
+# Decisions
+
+## ADR-001: LangGraph for stateful orchestration
+
+- **Status:** Accepted
+- **Decision:** Use LangGraph for the supervisor/specialist workflow, shared state, Postgres checkpointer and human approval gate. Use LangChain only where LangGraph requires it; do not use Haystack.
+- **Rationale:** The role asks for a framework while also expecting work below the framework level. Retrieval stays direct Python behind a small interface so chunking, fusion, filtering and evaluation can be measured against BM25.
+
+## ADR-002: A2A for the Vision Inspector, MCP for read-only tools
+
+- **Status:** Accepted
+- **Decision:** The Vision Inspector is a separate A2A service (`a2a-sdk==1.4.1`, spec 1.0). MCP via FastMCP exposes read-only tools over stdio and streamable HTTP. `draft_work_order` stays internal to the graph and is not exposed via MCP.
+- **Rationale:** A2A is agent-to-agent delegation; MCP is agent-to-tool access. Neither is a substitute for the other. No send/submit tool is exposed to any model.
+
+## ADR-003: Provider strategy
+
+- **Status:** Accepted
+- **Decision:** Vertex Gemini is primary. OpenAI is available for opt-in fallback on synthetic/public data and independent judging. DeepSeek is an optional text-only judge on synthetic/public evaluation samples only; never routing, drafting, vision, fallback or customer-like data.
+- **Rationale:** Demonstrates provider abstraction without silently moving data outside the EU. Cross-provider fallback is off by default.
+
+## ADR-004: Kubernetes and AWS
+
+- **Status:** Accepted
+- **Decision:** Build and test manifests on kind before any live EKS deployment. Live EKS is short-lived and subject to AWS spend ceiling, permissions, quotas and cleanup verification; ECS/EC2 is the fallback. AWS model calls use OpenAI/Gemini Developer API keys in AWS Secrets Manager — no Bedrock, DeepSeek or Vertex ADC on AWS.
+- **Rationale:** Keeps cloud spend bounded and shows the model layer does not depend on the hosting cloud.
+
+## ADR-005: OpenShift
+
+- **Status:** Accepted
+- **Decision:** Do not install OpenShift Local or run ROSA. Test on kind and document OpenShift compatibility (`oc apply -k`, Routes, SCC/`restricted-v2`, image streams, `oc new-app`). Optional Developer Sandbox check.
+- **Rationale:** kind covers manifest testing without the host requirements of OpenShift Local or the cost of a managed cluster.
