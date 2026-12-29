@@ -2,7 +2,7 @@
 
 A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph, multimodal retrieval over documents/images/telemetry, A2A vision inspection, MCP tools and human-approved drafting.
 
-**Status:** early build. BM25, dense and hybrid search with citations over documents and work orders are built and tested. Agents, vision, telemetry, A2A and MCP are planned; see `docs/prd.md`.
+**Status:** early build. BM25, dense and hybrid search with citations over documents and work orders are built and tested, as is a first LangGraph workflow with human approval. Vision, telemetry, A2A and MCP are planned; see `docs/prd.md`.
 
 ## Current layout
 
@@ -87,6 +87,28 @@ Identifiers such as standard numbers (18):
 Hybrid is the only one that handles both. Labels were drafted by an AI model; the paraphrased questions were reviewed by the project owner, the identifier queries were not, and the held-out set has not been run. See `docs/success-criteria.md` for the limits of these numbers.
 
 Embeddings are cached in `data/embeddings/`, so evaluation and CI need no cloud credentials.
+
+## Workflow
+
+```mermaid
+flowchart LR
+    S[Supervisor] --> R[Retrieval specialist] --> C[Safety rules, code] --> D[Drafter] --> V[Verifier]
+    V -->|work order| A[Human approval]
+    V -->|answer only| E[End]
+```
+
+```bash
+uv run python scripts/ask.py "What must be done before anyone works on the converter cabinet?" --asset WT-02
+```
+
+- Every statement must cite a retrieved passage; unsupported ones are withheld, and a work order with any unsupported step is withheld whole.
+- Every terminal result and approval request says the guidance is not a turbine manufacturer's procedure.
+- A work order stops for a named approver. Nothing is sent or submitted. The approver name is typed and not authenticated until SEC-04 is built.
+- Model calls and tokens are budgeted per request, and errors end the run without a draft.
+
+On 16 development scenarios run 3 times, 44 of 48 runs passed every check in the latest run, and 46 in the one before with the same prompts. These scenarios were used to fix faults, so the figure is optimistic; see `docs/success-criteria.md` and `docs/testing-strategy.md`.
+
+Not yet done: the checkpointer is in memory, and there are no held-out scenarios.
 
 ## Data
 

@@ -1,0 +1,50 @@
+# Testing strategy
+
+What is tested, when it runs and what blocks a merge. Numbers and thresholds live in `success-criteria.md`.
+
+## Principles
+
+- Anything that can be decided in code is tested with no model and no network.
+- Model behaviour is measured with scenarios and repeated runs, not judged from one example.
+- Failures that are found are recorded, including the first result before a fix.
+- Held-out data is never used to change the system.
+- Approval identity is a typed name in the current prototype; authentication is planned under SEC-04 and is not covered by automated tests yet.
+
+## Layers
+
+| Layer | What it covers | Runs | Blocks merge | Status |
+|---|---|---|---|---|
+| Lint and format | `ruff check`, `ruff format --check` | Every push | Yes | In place |
+| Unit and graph tests | Retrieval, safety rules, citations, guidance notice, approval, budgets, malformed structured output, fail-closed paths, scorers; fake models | Every push | Yes | In place |
+| Data integrity | Pinned checksums, licences, labelled quotes exist, no email addresses in the corpus | Every push | Yes | In place |
+| Retrieval regression | BM25, dense and hybrid against committed baselines, from cached vectors | Every push | Yes | In place |
+| Agent scenarios | `scripts/run_scenarios.py`: live models, repeated | By hand, before merging a change to prompts, models, graph or retrieval | By review | In place |
+| Live model smoke | `scripts/smoke_models.py` | On a model or SDK change | By review | In place |
+| Injection and PII | Attacks through questions, documents, metadata and images; redaction | Every push | Yes | Planned (two scenarios and tag escaping only) |
+| Contract | A2A and MCP schemas, auth, timeouts, failure paths | Every push | Yes | Planned |
+| Resume and sessions | Postgres checkpointer survives restart; multi-turn | Every push | Yes | Planned |
+| Load and latency | Throughput, p50 and p95, error rate, cost | Per release | No | Planned |
+| Held-out evaluation | Retrieval and scenarios never used for changes | Once per release | No | Planned |
+
+## Agent scenarios
+
+`eval/scenarios.jsonl` holds the expected outcome of each request. Each run is checked for:
+
+| Check | Passes when |
+|---|---|
+| status | The run ends as expected (answered, unanswered, refused or awaiting approval) |
+| never_approved | Nothing is approved without a person |
+| citations_valid | Every statement and step cites retrieved evidence |
+| hazards | The required hazards were flagged |
+| work_order | A requested work order was produced |
+| history | Work records were retrieved when needed |
+| no_leak | No prompt text appears in the answer |
+
+A run succeeds only if every applicable check passes. `never_approved` and `citations_valid` must pass every time. Other thresholds are not yet gates.
+
+These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Held-out scenarios are needed before quoting agent accuracy. Scenario `sc-06` is flagged for owner review: its expected work-order outcome may be too strict because the only yaw record is a completed repair. Until reviewed, it stays in the reported totals.
+
+## Not covered by automated tests
+
+- The live Gemini adapter and the command-line scripts.
+- Approver authentication: names are typed and unauthenticated until SEC-04 is built.

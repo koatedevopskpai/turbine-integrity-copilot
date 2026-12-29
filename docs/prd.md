@@ -8,7 +8,7 @@ A wind-turbine asset-integrity copilot. A field engineer asks about an asset; th
 |---|---|---|
 | J1 Triage | Field engineer | Cited evidence about an asset or task, with gaps stated |
 | J2 Image inspection | Field engineer | Structured blade findings with confidence |
-| J3 Work-order draft | Maintenance planner | A draft that a named person approves or rejects; nothing is sent |
+| J3 Work-order draft | Maintenance planner | A draft that a named person approves or rejects; nothing is sent. The name is typed and not authenticated until SEC-04 is built |
 
 ## Requirements
 
@@ -21,13 +21,15 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-03 | Hybrid lexical and dense retrieval with rank fusion | Built | `tests/test_hybrid.py`, `eval/baseline_hybrid.json` |
 | FR-04 | Find similar blade images | Planned | Image retrieval metrics |
 | FR-05 | Return a telemetry window with deterministic anomaly features | Planned | Unit tests on known windows |
-| FR-06 | Check safety rules for a task as deterministic code | Planned | Rule tests |
+| FR-06 | Check safety rules for a task as deterministic code | Built | `tests/test_graph.py` |
 | FR-07 | Inspect a blade image and return findings with confidence | Planned | Vision precision, recall and F1 |
-| FR-08 | Draft a recommendation or work order with valid citations | Planned | Citation and claim-support checks |
-| FR-09 | Require human approval; expose no send or submit tool to any model | Planned | Approval-gate and tool-list tests |
-| FR-10 | Say so when the evidence does not answer the question | Planned | Unanswerable queries |
-| AG-01 | A LangGraph supervisor enforces step, tool and cost budgets | Planned | Budget tests |
+| FR-08 | Draft a recommendation or work order with valid citations | Built | `tests/test_graph.py` |
+| FR-09 | Require human approval; expose no send or submit tool to any model | Built | `tests/test_graph.py` |
+| FR-10 | Say so when the evidence does not answer the question | Built | `tests/test_graph.py` (behaviour only; refusal rate not yet measured) |
+| AG-01 | A fixed LangGraph workflow enforces model-call and token budgets | Built | `tests/test_graph.py` |
+| AG-03 | Tool-call and cost budgets | Planned | Budget tests |
 | AG-02 | Graph state survives a restart (Postgres checkpointer) | Planned | Resume test |
+| AG-04 | Case memory scoped by site and asset, with a write policy, retention and deletion | Planned | Isolation, poisoning and utility tests |
 | A2A-01 | Vision Inspector runs as a separate A2A 1.0 service with an Agent Card | Planned | Contract tests |
 | A2A-02 | Calls are authenticated, time-limited, retried within bounds and not duplicated | Planned | Contract tests |
 | A2A-03 | If inspection is unavailable, say so and route to a person; never invent findings | Planned | Failure test |
@@ -43,6 +45,20 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | SEC-02 | Resist direct and indirect injection through text, documents, metadata and images | Planned | Injection tests |
 | SEC-03 | Redact personal data before model calls and logs | Planned | Redaction tests |
 | SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Planned | Auth tests |
+| SEC-05 | Dependency audit, image scan and software bill of materials | Planned | CI scan results |
+| FR-11 | Every terminal result (answered, refused, unanswered, failed) and approval request states that the guidance is not a manufacturer's procedure | Built | `tests/test_graph.py` |
+| FR-12 | Rerank retrieved passages, kept only if the gain justifies latency and cost | Planned | Reranker comparison |
+| EV-03 | Measure agent behaviour on scenarios with expected outcomes | Built | `tests/test_scenarios.py`, `eval/agent_results.json` |
+| EV-04 | Sampled judging by a second provider, checked against human labels | Planned | Agreement report |
+| ING-01 | Ingestion worker with deduplication, retries, dead-letter queue and reindex | Planned | Pipeline tests |
+| SCALE-01 | Benchmark 10M synthetic vectors across pgvector, FAISS and Qdrant | Planned | Benchmark report |
+| SCALE-02 | Sharded scatter-gather retrieval, merged by score | Planned | Merge tests and benchmark |
+| SCALE-03 | Multi-terabyte index design, labelled as designed, not built | Planned | Design document |
+| OPS-01 | Load test and drift measure with a dashboard | Planned | Load and drift reports |
+| DEP-01 | Short-lived GCP deployment from Terraform, then destroyed | Planned | Deployment evidence |
+| DEP-02 | Short-lived AWS deployment (EKS, or ECS or EC2 as fallback) | Planned | Deployment evidence |
+| DEP-03 | Kubernetes manifests tested on kind, with OpenShift compatibility notes | Planned | Manifest tests |
+| DEP-04 | Offline profile with a local model and no outbound traffic | Planned | No-egress test |
 
 ## Tool contracts
 
@@ -52,8 +68,8 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | `search_work_orders` | query, asset_id?, date_from?, date_to?, top_k | records with citations | Built |
 | `search_similar_images` | image_id, top_k | image IDs and scores | Planned |
 | `get_sensor_window` | asset_id, signals, start, end | series and anomaly features | Planned |
-| `check_safety_policy` | task_type, asset_type | constraints, approval needed | Planned |
-| `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Planned |
+| `check_safety_policy` | task_type, asset_type | constraints, approval needed | Planned (rules exist as an internal function) |
+| `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Built as the drafter step, not a separate tool |
 | `inspect_image` (A2A skill) | image reference, asset_id, checklist | findings with confidence | Planned |
 
 ## Constraints
