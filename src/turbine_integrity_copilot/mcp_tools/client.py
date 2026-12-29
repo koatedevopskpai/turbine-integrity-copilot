@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from contextlib import AbstractContextManager
+from functools import partial
 
 import httpx2
 from anyio.from_thread import start_blocking_portal
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
+from turbine_integrity_copilot import observability
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 from turbine_integrity_copilot.retrieval.store import Passage
 
@@ -54,8 +56,12 @@ class MCPSearch(AbstractContextManager):
 
     def _call(self, name: str, arguments: dict) -> list[Hit]:
         arguments = {k: v for k, v in arguments.items() if v is not None}
+        # Read here: the connection's thread does not share this thread's context.
+        trace_id = observability.TRACE.get()
+        meta = {"trace_id": trace_id} if trace_id else None
         try:
-            result = self._portal.call(self._client.call_tool, name, arguments)
+            call = partial(self._client.call_tool, name, arguments, meta=meta)
+            result = self._portal.call(call)
             if result.is_error:
                 raise ToolUnavailable(f"{name} returned an error")
             found = Passages.model_validate(result.structured_content)

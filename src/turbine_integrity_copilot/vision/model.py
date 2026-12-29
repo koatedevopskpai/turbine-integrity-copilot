@@ -6,7 +6,7 @@ from threading import Lock
 from typing import Protocol
 
 from turbine_integrity_copilot.config import load_model_config
-from turbine_integrity_copilot.llm.gemini import vertex_client
+from turbine_integrity_copilot.llm.gemini import check_complete, vertex_client
 
 from .schemas import VisionOutput
 
@@ -91,6 +91,7 @@ class GeminiVision:
                 self.output_tokens += (usage.candidates_token_count or 0) + (
                     usage.thoughts_token_count or 0
                 )
+        check_complete(response)
         if not response.text:
             raise RuntimeError("model returned no output")
         output = VisionOutput.model_validate_json(response.text)

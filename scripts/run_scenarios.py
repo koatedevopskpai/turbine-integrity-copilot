@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 
-from turbine_integrity_copilot import scenarios  # noqa: E402
+from turbine_integrity_copilot import observability, scenarios  # noqa: E402
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
 
@@ -41,6 +41,7 @@ def main() -> int:
     parser.add_argument("--images-only", action="store_true", help="image scenarios; not saved")
     args = parser.parse_args()
 
+    observability.configure(ROOT / "logs" / "scenarios.jsonl")
     llm = GeminiLLM()
     items = scenarios.load_scenarios()
     if args.images_only:
@@ -68,6 +69,7 @@ def main() -> int:
             result = graph.invoke(Command(resume=decision), config)
         return {
             "id": scenario["id"],
+            "trace_id": result.get("trace_id"),
             "repeat": repeat,
             "status": result.get("status"),
             "reason": result.get("reason"),

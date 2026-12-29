@@ -30,3 +30,6 @@ crash.log
 Thumbs.db
 .idea/
 .vscode/
+
+# Event logs
+logs/

@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import uvicorn  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 
+from turbine_integrity_copilot import observability  # noqa: E402
 from turbine_integrity_copilot.vision.model import GeminiVision  # noqa: E402
 from turbine_integrity_copilot.vision.service import build_app  # noqa: E402
 
@@ -28,6 +29,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8801)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
+    observability.configure()
     app = build_app(
         model=GeminiVision(),
         image_dir=Path(os.environ.get("VISION_IMAGE_DIR", ROOT / "data/raw/wtbd/images")),
