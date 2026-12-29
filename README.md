@@ -103,6 +103,7 @@ uv run python scripts/ask.py "What must be done before anyone works on the conve
 
 - Obligations, values and steps are shown as quotes, checked word for word against the cited passage and widened to whole sentences (ADR-015). Model summaries are labelled unverified, and a work order with any unquoted step is withheld whole.
 - This shows the words are in the source, not that the source applies to the equipment or that nothing is missing.
+- For a job request the model suggests a task type, a person confirms it, and code builds the work order from the approved procedure (ADR-016). The procedures are fictional test data.
 - Every terminal result and approval request says the guidance is not a turbine manufacturer's procedure.
 - A work order stops for a named approver. Nothing is sent or submitted. The approver name is typed and not authenticated until SEC-04 is built.
 - Model calls and tokens are budgeted per request, and errors end the run without a draft.

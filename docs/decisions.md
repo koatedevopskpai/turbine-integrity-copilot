@@ -104,3 +104,11 @@
 - **What this guarantees:** quoted words are in the cited source.
 - **What it does not:** that the source applies to this equipment, is current or correct, or that nothing important was left out. A summary can still be wrong.
 - **Trade-off:** answers are stiffer, and a paraphrased quote is withheld rather than shown.
+
+## ADR-016: Work orders come from the approved procedure, chosen by code
+
+- **Status:** Accepted
+- **Context:** A model-drafted work order can omit a required step, and checking claims cannot show what is missing.
+- **Decision:** The supervisor suggests a task type and a person confirms it. Code fetches the one approved procedure in force for that task and asset model and writes its steps into the work order word for word. The drafter no longer writes work orders. With no confirmed task or no procedure there is no work order, and the request is referred to a person.
+- **Consequences:** Past jobs appear as quoted records, not as work order steps. This replaces the past-record work orders of ADR-012.
+- **Limits:** The procedures are fictional. Hold points are recorded but not enforced. The confirming name is typed, not authenticated. A person can still confirm the wrong task.

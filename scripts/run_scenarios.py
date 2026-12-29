@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
+from langgraph.types import Command  # noqa: E402
 
 from turbine_integrity_copilot import scenarios  # noqa: E402
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
@@ -47,11 +48,18 @@ def main() -> int:
     def run(job: tuple[dict, int]) -> dict:
         scenario, repeat = job
         graph = build_graph(llm, checkpointer=InMemorySaver())
+        config = {"configurable": {"thread_id": f"{scenario['id']}-{repeat}"}}
         started = time.perf_counter()
         result = graph.invoke(
-            {"question": scenario["question"], "asset_id": scenario["asset_id"]},
-            {"configurable": {"thread_id": f"{scenario['id']}-{repeat}"}},
+            {"question": scenario["question"], "asset_id": scenario["asset_id"]}, config
         )
+        # The harness confirms the task type as a person would. It never approves.
+        suggested = None
+        payload = result["__interrupt__"][0].value if "__interrupt__" in result else {}
+        if "options" in payload:
+            suggested = payload["suggested_task_type"]
+            decision = {"task_type": scenario["task_type"], "confirmed_by": "scenario runner"}
+            result = graph.invoke(Command(resume=decision), config)
         return {
             "id": scenario["id"],
             "repeat": repeat,
@@ -62,7 +70,8 @@ def main() -> int:
             "quotes": len((result.get("answer") or {}).get("quotes", [])),
             "summaries": len((result.get("answer") or {}).get("summary_unverified", [])),
             "withheld": len((result.get("answer") or {}).get("withheld_claims", [])),
-            "checks": scenarios.check(scenario, result),
+            "checks": scenarios.check(scenario, result, suggested),
+            "suggested_task_type": suggested,
             "seconds": round(time.perf_counter() - started, 1),
             "tokens": result.get("tokens", 0),
             "models": sorted({t["model"] for t in result.get("trace", []) if "model" in t}),

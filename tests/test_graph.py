@@ -7,6 +7,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from pydantic import ValidationError
 
+from turbine_integrity_copilot import procedures
 from turbine_integrity_copilot.agents import safety
 from turbine_integrity_copilot.agents.graph import Budgets, build_graph
 from turbine_integrity_copilot.agents.schemas import (
@@ -16,7 +17,6 @@ from turbine_integrity_copilot.agents.schemas import (
     SearchQueries,
     Statement,
     Verdicts,
-    WorkOrderDraft,
 )
 from turbine_integrity_copilot.llm.fake import ScriptedLLM
 from turbine_integrity_copilot.retrieval import tools
@@ -41,8 +41,9 @@ def _plan(**changes) -> Plan:
 QUERIES = SearchQueries(queries=["isolation"])
 QUOTE = Quote(source="doc#1", text="Isolate the supply first.")
 NOTE = Statement(text="The guide covers isolation.", citations=["doc#1"])
-ORDER = WorkOrderDraft(title="Repair", steps=[QUOTE])
 ANSWER = Draft(answerable=True, quotes=[QUOTE], summary=[NOTE])
+TASK = "yaw_fault_investigation"
+CONFIRM = {"task_type": TASK, "confirmed_by": "A. Engineer"}
 
 
 def _run(llm, *, asset="WT-01", budgets=None, question="Check the converter cabinet"):
@@ -56,13 +57,16 @@ def _run(llm, *, asset="WT-01", budgets=None, question="Check the converter cabi
     return graph, graph.invoke({"question": question, "asset_id": asset}, CONFIG)
 
 
-def _order_llm(*extra):
-    return ScriptedLLM(
-        _plan(wants_work_order=True),
-        QUERIES,
-        Draft(answerable=True, quotes=[QUOTE], summary=[NOTE], work_order=ORDER),
-        *(extra or [Verdicts()]),
+def _job(llm=None, *, decision=CONFIRM, asset="WT-01"):
+    """A job request taken as far as it goes after the task confirmation."""
+    llm = llm or ScriptedLLM(
+        _plan(wants_work_order=True, task_type=TASK), QUERIES, ANSWER, Verdicts()
     )
+    graph, result = _run(llm, asset=asset, question="Investigate the yaw fault")
+    if asset:
+        assert result["__interrupt__"][0].value["suggested_task_type"] == TASK
+        result = graph.invoke(Command(resume=decision), CONFIG)
+    return graph, result
 
 
 def test_answer_quotes_the_source_and_adds_safety_rules():
@@ -80,11 +84,13 @@ def test_answer_quotes_the_source_and_adds_safety_rules():
     assert "not a turbine manufacturer's procedure" in result["notice"]
 
 
-def test_work_order_waits_for_a_named_approval():
-    graph, paused = _run(_order_llm())
-    assert paused["__interrupt__"][0].value["asset_id"] == "WT-01"
+def test_work_order_is_every_step_of_the_approved_procedure_and_waits_for_approval():
+    graph, paused = _job()
+    order = paused["__interrupt__"][0].value["work_order"]
+    procedure = procedures.approved(TASK, "WT-01")
+    assert [s["text"] for s in order["steps"]] == [s.text for s in procedure.required_steps]
+    assert order["procedure_id"] == procedure.id and order["mock"] is True
     assert paused["status"] == "awaiting_approval"
-    assert "not a turbine manufacturer's procedure" in paused["notice"]
     assert "competent person" in paused["__interrupt__"][0].value["notice"]
     done = graph.invoke(Command(resume={"approved": True, "approver": "A. Planner"}), CONFIG)
     assert done["status"] == "approved"
@@ -98,15 +104,48 @@ def test_anything_but_an_explicit_named_yes_rejects():
         {"approved": False, "approver": "A"},
         "approve",
     ):
-        graph, _ = _run(_order_llm())
+        graph, _ = _job()
         assert graph.invoke(Command(resume=decision), CONFIG)["status"] == "rejected"
 
 
 def test_no_work_order_without_an_asset():
-    _, result = _run(_order_llm(), asset=None)
+    _, result = _job(asset=None)
     assert result["status"] == "answered"
     assert result["answer"]["work_order"] is None
     assert result["answer"]["work_order_note"] == "No work order: an asset ID is needed."
+
+
+@pytest.mark.parametrize(
+    "decision",
+    [
+        {"task_type": None, "confirmed_by": "A"},
+        {"task_type": TASK, "confirmed_by": ""},
+        {"task_type": "pitch_bearing_replacement", "confirmed_by": "A"},
+        "yes",
+    ],
+)
+def test_without_a_confirmed_task_there_is_no_work_order(decision):
+    _, result = _job(decision=decision)
+    assert result["status"] == "answered"
+    assert result["answer"]["work_order"] is None
+    assert "no approved procedure" in result["answer"]["work_order_note"]
+
+
+def test_the_person_choice_overrides_the_model_suggestion():
+    decision = {"task_type": "leading_edge_repair", "confirmed_by": "A"}
+    _, paused = _job(decision=decision)
+    order = paused["__interrupt__"][0].value["work_order"]
+    assert order["procedure_id"] == procedures.approved("leading_edge_repair", "WT-01").id
+
+
+def test_an_approved_procedure_stands_when_the_evidence_says_nothing():
+    llm = ScriptedLLM(
+        _plan(wants_work_order=True, task_type=TASK),
+        QUERIES,
+        Draft(answerable=False, quotes=[]),
+    )
+    _, paused = _job(llm)
+    assert paused["status"] == "awaiting_approval"
 
 
 def test_a_paraphrase_or_invented_source_is_not_shown_as_a_quote():
@@ -137,16 +176,6 @@ def test_an_unsupported_summary_is_withheld_but_the_quote_stays():
     assert result["answer"]["summary_unverified"] == []
     assert result["answer"]["withheld_claims"] == [NOTE.text]
     assert len(result["answer"]["quotes"]) == 1
-
-
-def test_work_order_with_an_unquoted_step_is_withheld_whole():
-    bad = Quote(source="doc#1", text="Replace the yaw gearbox now.")
-    order = WorkOrderDraft(title="Repair", steps=[QUOTE, bad])
-    draft = Draft(answerable=True, quotes=[QUOTE], work_order=order)
-    _, result = _run(ScriptedLLM(_plan(wants_work_order=True), QUERIES, draft))
-    assert result["status"] == "answered"
-    assert result["answer"]["work_order"] is None
-    assert result["answer"]["work_order_note"].startswith("Work order withheld")
 
 
 def test_a_summary_without_any_quote_fails_closed():
@@ -227,53 +256,6 @@ def test_job_request_without_an_asset_still_searches_work_history():
     )
     graph.invoke({"question": "Raise a work order for the receptor", "asset_id": None}, CONFIG)
     assert searched and searched[0]["asset_id"] is None
-
-
-RECORD = Passage(
-    "WO-1",
-    "WO-1",
-    "work_orders",
-    "work_order",
-    "t",
-    "Job",
-    "d",
-    "x",
-    "Receptor was split. Replaced the receptor.",
-)
-
-
-def test_work_order_from_a_past_job_starts_with_an_on_site_check():
-    step = Quote(source="WO-1", text="Replaced the receptor")
-    order = WorkOrderDraft(title="Repair", steps=[step])
-    draft = Draft(answerable=True, quotes=[QUOTE, step], work_order=order)
-    graph = build_graph(
-        ScriptedLLM(_plan(wants_work_order=True), QUERIES, draft),
-        checkpointer=InMemorySaver(),
-        search_documents=_search,
-        search_work_orders=lambda *a, **k: [Hit(RECORD, 1.0)],
-    )
-    paused = graph.invoke({"question": "Raise a work order", "asset_id": "WT-01"}, CONFIG)
-    steps = paused["__interrupt__"][0].value["work_order"]["steps"]
-    assert [s["basis"] for s in steps] == ["added by system", "past work record"]
-    assert steps[0]["citations"] == ["WO-1"] and "confirm on site" in steps[0]["text"]
-    # A record is quoted whole, so the finding stays with the action.
-    assert steps[1]["text"] == RECORD.text
-    assert [q["basis"] for q in paused["answer"]["quotes"]] == [
-        "published source",
-        "past work record",
-    ]
-
-
-def test_work_order_title_with_an_unsourced_number_is_withheld():
-    order = WorkOrderDraft(title="Torque to 450 Nm", steps=[QUOTE])
-    llm = ScriptedLLM(
-        _plan(wants_work_order=True),
-        QUERIES,
-        Draft(answerable=True, quotes=[QUOTE], work_order=order),
-    )
-    _, result = _run(llm)
-    assert result["answer"]["work_order"] is None
-    assert "title" in result["answer"]["work_order_note"]
 
 
 def test_question_cannot_close_its_data_tag():

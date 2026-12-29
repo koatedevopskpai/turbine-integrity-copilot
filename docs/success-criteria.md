@@ -8,6 +8,7 @@
 | Every terminal result (answered, refused, unanswered, failed) and approval request carries the guidance notice | Tested |
 | Every quote, summary and work order step cites retrieved evidence | Tested |
 | Obligations, values and steps appear only as quotes found word for word in the source | Tested |
+| A work order holds every step of the approved procedure, unchanged, and none otherwise | Tested (mock procedures) |
 | Malformed structured model output is rejected or fails closed without a draft | Tested |
 | Model errors and exhausted budgets end without a draft | Tested |
 | Human approval identity | Typed name only; not authenticated until SEC-04 is built |

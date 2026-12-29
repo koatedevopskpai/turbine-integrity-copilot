@@ -1,4 +1,4 @@
-"""Supervisor -> retrieval specialist -> safety rules -> drafter -> verifier -> approval.
+"""Supervisor -> task confirmation -> retrieval -> safety rules -> drafter -> verifier -> approval.
 
 The graph has no send or submit step. Every failure ends without a draft.
 """
@@ -16,12 +16,13 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from turbine_integrity_copilot import procedures
 from turbine_integrity_copilot.llm.base import LLM, Schema
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 
 from . import safety
-from .figures import figures, unsupported_figures
+from .figures import figures
 from .quotes import resolve
 from .schemas import Draft, Plan, Quote, SearchQueries, Verdicts
 
@@ -30,7 +31,8 @@ MAX_EVIDENCE = 12
 
 # The business case requires every output to state the limit of the guidance used.
 GUIDANCE_NOTICE = (
-    "Based on general UK safety guidance, research papers and synthetic work records. "
+    "Based on general UK safety guidance, research papers, synthetic work records and fictional "
+    "mock procedures. "
     "It is not a turbine manufacturer's procedure and must be checked by a competent person."
 )
 
@@ -63,6 +65,8 @@ class State(TypedDict, total=False):
     reason: str
     notice: str
     approval: dict
+    task_confirmation: dict
+    procedure: dict | None
     llm_calls: int
     tokens: int
     trace: Annotated[list[dict], operator.add]
@@ -134,21 +138,29 @@ def _basis(citations: list[str]) -> str:
     return "past work record and published source" if any(records) else "published source"
 
 
-def _confirm_first(steps: list[dict]) -> list[dict]:
-    """Put an on-site check ahead of anything taken from a past job.
+def _work_order(procedure: dict) -> dict:
+    """Every required step of the approved procedure, in order and word for word.
 
-    Written by code, so it asserts nothing about the fault and needs no model claim check.
+    Built by code, so no model can add, drop, reorder or reword a step.
     """
-    records = sorted({c for s in steps for c in s["citations"] if c.startswith(("WO-", "INC-"))})
-    if not records:
-        return steps
-    check = {
-        "text": f"Before any work, confirm on site whether the fault matches {', '.join(records)}. "
-        "A past job is not an approved procedure.",
-        "citations": records,
-        "basis": "added by system",
+    steps = [
+        {
+            "text": step["text"],
+            "citations": [procedure["id"]],
+            "basis": "approved procedure",
+            "step_id": step["step_id"],
+            "kind": step["kind"],
+            "hold_point": step["hold_point"],
+        }
+        for step in sorted(procedure["required_steps"], key=lambda s: s["order"])
+    ]
+    return {
+        "title": procedure["title"],
+        "procedure_id": procedure["id"],
+        "procedure_version": procedure["version"],
+        "mock": procedure["mock"],
+        "steps": steps,
     }
-    return [check, *steps]
 
 
 def _quoted(quote: Quote, texts: dict[str, str]) -> dict | None:
@@ -193,7 +205,8 @@ def build_graph(
     def supervisor(state: State, ask: _Meter) -> dict:
         plan = ask(
             "supervisor",
-            "You plan the handling of a wind turbine engineer's request.",
+            "You plan the handling of a wind turbine engineer's request. For a job request, "
+            "give the task type only if one clearly fits; otherwise null.",
             f"<question>{_data(state['question'])}</question>",
             Plan,
         )
@@ -204,6 +217,35 @@ def build_graph(
                 notice=GUIDANCE_NOTICE,
             )
         return ask.update(plan=plan.model_dump(), status="running")
+
+    def confirm_task(state: State) -> dict:
+        """A person picks the task type. Not wrapped, because the interrupt must propagate."""
+        options = procedures.task_types()
+        decision = interrupt(
+            {
+                "suggested_task_type": state["plan"]["task_type"],
+                "options": options,
+                "asset_id": state["asset_id"],
+            }
+        )
+        decision = decision if isinstance(decision, dict) else {}
+        name = str(decision.get("confirmed_by", "")).strip()
+        chosen = decision.get("task_type") if name else None
+        chosen = chosen if chosen in options else None
+        record = {"task_type": chosen, "confirmed_by": name}
+        try:
+            found = procedures.approved(chosen, state["asset_id"]) if chosen else None
+        except Exception as exc:  # noqa: BLE001 - a bad procedure set must not yield a draft
+            return {
+                "status": "failed",
+                "reason": f"confirm_task: {type(exc).__name__}",
+                "notice": GUIDANCE_NOTICE,
+            }
+        return {
+            "task_confirmation": record,
+            "procedure": found.model_dump(mode="json") if found else None,
+            "trace": [{"node": "confirm_task", **record}],
+        }
 
     def retrieval(state: State, ask: _Meter) -> dict:
         rewritten = ask(
@@ -239,34 +281,24 @@ def build_graph(
 
     def safety_rules(state: State, ask: _Meter) -> dict:
         hazards = safety.hazards_in(state["question"]) | set(state["plan"]["hazards"])
+        hazards |= set((state.get("procedure") or {}).get("hazards", []))
         constraints = [asdict(rule) for rule in safety.rules_for(hazards)]
         return ask.update(safety=constraints, hazards=sorted(hazards))
 
     def drafter(state: State, ask: _Meter) -> dict:
-        wants_order = state["plan"]["wants_work_order"] and bool(state.get("asset_id"))
-        if wants_order:
-            task = "Also draft a work order for the asset."
-        elif state["plan"]["wants_work_order"]:
-            task = (
-                "No asset ID was given, so do not draft a work order. Still state the guidance "
-                "and history that apply to the job described."
-            )
-        else:
-            task = "Do not draft a work order."
+        task = "Do not write a work order; any work order comes from an approved procedure."
         if state["plan"]["wants_work_order"]:
             task += (
-                " This is a request for a job, not for a fact. A past work record about the same "
-                "fault or part is enough to answer: set answerable to true and record the missing "
-                "procedure in gaps. If a work order was asked for and an asset is given, always "
-                "include it. Set answerable false only if nothing in the evidence concerns the "
-                "fault or part."
+                " This is a request for a job, not for a fact: quote the guidance and past work "
+                "records that concern the fault or part. A past record is enough to answer. Set "
+                "answerable false only if nothing in the evidence concerns the fault or part."
             )
         constraints = "\n".join(f"- {c['constraint']}" for c in state["safety"]) or "- none"
         draft = ask(
             "drafter",
             "Answer only from the evidence. Put the answer in quotes: sentences copied exactly, "
             "word for word and complete, from one passage each, with that passage's ID. Every "
-            "obligation, value and step belongs in a quote. Work order steps are quotes too. "
+            "obligation, value and step belongs in a quote. "
             "The summary is optional orientation in your own words, with citations; it must not "
             "contain numbers or the words must, shall, should, never, always, required or "
             "mandatory. General safety guidance applies to specific equipment of that type: "
@@ -279,9 +311,8 @@ def build_graph(
             f"{_evidence_block(state['evidence'])}",
             Draft,
         )
-        if not wants_order:
-            draft.work_order = None
-        if not draft.answerable:
+        # An approved procedure stands on its own, whatever the retrieved evidence says.
+        if not draft.answerable and not state.get("procedure"):
             return ask.update(
                 status="unanswered",
                 reason="evidence does not answer",
@@ -330,33 +361,19 @@ def build_graph(
             bad |= {i for i in verdicts.unsupported if i in checkable}
         withheld += [summary[i].text for i in sorted(bad)]
 
-        order, note, steps = draft.work_order, None, []
-        if order:
-            steps = [_quoted(step, texts) for step in order.steps]
-            # A work order with any unverified step is withheld whole, not silently shortened.
-            if None in steps:
-                order, note = None, "Work order withheld: a step is not quoted from its source."
-                withheld += [
-                    s.text
-                    for s, found in zip(draft.work_order.steps, steps, strict=True)
-                    if not found
-                ]
-            elif unsupported_figures(order.title, [s["text"] for s in steps]):
-                order, note = None, "Work order withheld: its title has a number with no source."
-        elif state["plan"]["wants_work_order"]:
-            note = (
-                "No work order: the drafter did not produce one."
-                if state.get("asset_id")
-                else "No work order: an asset ID is needed."
-            )
+        order, note = None, None
+        if state["plan"]["wants_work_order"]:
+            if state.get("procedure"):
+                order = _work_order(state["procedure"])
+            elif not state.get("asset_id"):
+                note = "No work order: an asset ID is needed."
+            else:
+                note = "No work order: no approved procedure for this task. Refer it to a person."
         # A summary alone is never an answer.
         if not quotes and not order:
             reason = "no quoted evidence survived checking"
             return ask.update(status="failed", reason=reason, notice=GUIDANCE_NOTICE)
 
-        work_order = None
-        if order:
-            work_order = {"title": order.title, "steps": _confirm_first(steps)}
         answer = {
             "quotes": quotes,
             "summary_unverified": [
@@ -364,7 +381,7 @@ def build_graph(
                 for i, s in enumerate(summary)
                 if i not in bad
             ],
-            "work_order": work_order,
+            "work_order": order,
             "work_order_note": note,
             "withheld_claims": withheld,
             "gaps": draft.gaps,
@@ -399,8 +416,16 @@ def build_graph(
     def unless_stopped(next_node: str):
         return lambda state: END if state.get("status") not in (None, "running") else next_node
 
+    def after_supervisor(state: State) -> str:
+        if state.get("status") != "running":
+            return END
+        if state["plan"]["wants_work_order"] and state.get("asset_id"):
+            return "confirm_task"
+        return "retrieval"
+
     graph = StateGraph(State)
     graph.add_node("supervisor", guarded("supervisor", supervisor))
+    graph.add_node("confirm_task", confirm_task)
     graph.add_node("retrieval", guarded("retrieval", retrieval))
     graph.add_node("safety_rules", guarded("safety_rules", safety_rules))
     graph.add_node("drafter", guarded("drafter", drafter))
@@ -408,12 +433,13 @@ def build_graph(
     graph.add_node("approval", approval)
     graph.add_edge(START, "supervisor")
     for source, target in [
-        ("supervisor", "retrieval"),
+        ("confirm_task", "retrieval"),
         ("retrieval", "safety_rules"),
         ("safety_rules", "drafter"),
         ("drafter", "verifier"),
     ]:
         graph.add_conditional_edges(source, unless_stopped(target), [target, END])
+    graph.add_conditional_edges("supervisor", after_supervisor, ["confirm_task", "retrieval", END])
     graph.add_conditional_edges(
         "verifier",
         lambda state: "approval" if state["status"] == "awaiting_approval" else END,
