@@ -1,0 +1,115 @@
+"""A2A contract tests: a real server and client, in process, with a scripted vision model."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+
+import httpx
+import pytest
+
+from turbine_integrity_copilot.vision.client import (
+    A2AInspector,
+    ImageUnusable,
+    InspectionUnavailable,
+)
+from turbine_integrity_copilot.vision.schemas import Finding, VisionOutput
+from turbine_integrity_copilot.vision.service import build_app
+
+URL = "http://vision.test"
+TOKEN = "test-token-0123456789"
+TRACE = "0" * 32
+FOUND = VisionOutput(image_usable=True, findings=[Finding(defect="crack", confidence=0.9)])
+
+
+class ScriptedVision:
+    name = "scripted-vision"
+
+    def __init__(self, output=FOUND, delay: float = 0.0) -> None:
+        self.output, self.delay, self.calls = output, delay, 0
+
+    def inspect(self, image: bytes, checklist: list[str]):
+        self.calls += 1
+        time.sleep(self.delay)
+        if isinstance(self.output, Exception):
+            raise self.output
+        return self.output
+
+
+@pytest.fixture
+def images(tmp_path):
+    (tmp_path / "7.jpg").write_bytes(b"not-a-real-jpeg")
+    return tmp_path
+
+
+def _client(images, model=None, *, token=TOKEN, url=URL, **kwargs):
+    app = build_app(model=model or ScriptedVision(), image_dir=images, token=TOKEN, url=url)
+    return A2AInspector(URL, token, transport=httpx.ASGITransport(app=app), **kwargs)
+
+
+def _reason(client, image_id="7") -> str:
+    with pytest.raises(InspectionUnavailable) as error:
+        client.inspect(image_id, "WT-01", TRACE)
+    return str(error.value)
+
+
+def test_findings_come_back_with_the_trace_id(images):
+    result = _client(images).inspect("7", "WT-01", TRACE)
+    assert [(f.defect, f.confidence) for f in result.findings] == [("crack", 0.9)]
+    assert result.trace_id == TRACE and result.model == "scripted-vision"
+
+
+def test_a_wrong_token_is_refused_and_no_model_is_called(images):
+    model = ScriptedVision()
+    assert _reason(_client(images, model, token="wrong-token-0123456789")) == "unauthorised"
+    assert model.calls == 0
+
+
+def test_the_card_is_public_and_declares_bearer_authentication(images):
+    app = build_app(model=ScriptedVision(), image_dir=images, token=TOKEN, url=URL)
+
+    async def fetch():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=URL) as http:
+            return await http.get("/.well-known/agent-card.json"), await http.post("/", json={})
+
+    card, call = asyncio.run(fetch())
+    assert card.status_code == 200 and "bearer" in card.json()["securitySchemes"]
+    assert card.json()["skills"][0]["id"] == "inspect_image"
+    assert call.status_code == 401
+
+
+def test_a_card_pointing_to_another_host_is_not_followed(images):
+    client = _client(images, url="http://elsewhere.test")
+    assert _reason(client) == "agent card points elsewhere"
+
+
+@pytest.mark.parametrize("image_id", ["999", "../7"])
+def test_an_unknown_or_unsafe_image_id_gives_no_result(images, image_id):
+    model = ScriptedVision()
+    assert _reason(_client(images, model), image_id) in {"request rejected", "invalid request"}
+    assert model.calls == 0
+
+
+def test_a_model_error_fails_the_task_without_details(images):
+    model = ScriptedVision(RuntimeError("secret project name"))
+    assert _reason(_client(images, model)) == "inspection failed"
+
+
+def test_an_unusable_image_asks_for_another(images):
+    model = ScriptedVision(VisionOutput(image_usable=False))
+    with pytest.raises(ImageUnusable):
+        _client(images, model).inspect("7", None, TRACE)
+
+
+def test_a_timeout_retries_without_a_second_model_call(images):
+    model = ScriptedVision(delay=0.6)
+    assert _reason(_client(images, model, timeout=0.2, attempts=2)) == "timed out"
+    assert model.calls == 1
+
+
+def test_an_unreachable_service_is_reported():
+    def refuse(request):
+        raise httpx.ConnectError("refused", request=request)
+
+    client = A2AInspector(URL, TOKEN, transport=httpx.MockTransport(refuse))
+    assert _reason(client) == "unreachable"

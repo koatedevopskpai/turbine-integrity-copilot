@@ -5,6 +5,7 @@ description = "Wind-turbine asset-integrity copilot: multimodal retrieval, LangG
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "a2a-sdk[http-server]==1.4.1",
     "bm25s>=0.2",
     "google-genai>=1.0",
     "langgraph>=1.0",
@@ -14,6 +15,7 @@ dependencies = [
     "pydantic-settings>=2.0",
     "pystemmer>=2.2",
     "python-dotenv>=1.0",
+    "uvicorn>=0.30",
 ]
 
 [project.optional-dependencies]

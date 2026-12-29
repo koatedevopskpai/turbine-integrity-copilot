@@ -22,6 +22,8 @@ from turbine_integrity_copilot.llm.fake import ScriptedLLM
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 from turbine_integrity_copilot.retrieval.store import Passage, load_passages
+from turbine_integrity_copilot.vision.client import InspectionUnavailable
+from turbine_integrity_copilot.vision.schemas import Finding, InspectResult
 
 CONFIG = {"configurable": {"thread_id": "t"}}
 PASSAGE = Passage(
@@ -289,3 +291,44 @@ def test_every_safety_rule_quotes_its_source():
             p.doc_id == rule.doc_id and rule.quote.lower() in " ".join(p.text.lower().split())
             for p in passages
         ), rule.hazard
+
+
+class _Inspector:
+    def __init__(self, outcome):
+        self.outcome = outcome
+
+    def inspect(self, image_id, asset_id, trace_id):
+        if isinstance(self.outcome, Exception):
+            raise self.outcome
+        return InspectResult(image_id=image_id, findings=self.outcome, model="m", trace_id=trace_id)
+
+
+def _inspected(inspector):
+    llm = ScriptedLLM(_plan(), QUERIES, ANSWER, Verdicts())
+    graph = build_graph(llm, checkpointer=InMemorySaver(), inspector=inspector)
+    state = {"question": "What damage is this?", "asset_id": "WT-01", "image_id": "7"}
+    return graph.invoke(state, CONFIG)
+
+
+def test_findings_are_reported_as_unverified_with_low_confidence_marked():
+    found = [Finding(defect="crack", confidence=0.4)]
+    result = _inspected(_Inspector(found))
+    assert result["inspection"]["findings"][0]["low_confidence"] is True
+    # Low confidence does not lower the action.
+    assert result["inspection"]["suggested_action"] == "urgent review"
+    assert "unverified" in result["inspection"]["note"]
+
+
+@pytest.mark.parametrize(
+    "inspector", [None, _Inspector(InspectionUnavailable("unreachable"))], ids=["none", "down"]
+)
+def test_without_the_inspector_a_person_is_asked_and_nothing_is_invented(inspector):
+    result = _inspected(inspector)
+    assert result["inspection"]["status"] == "unavailable"
+    assert result["inspection"]["findings"] == []
+    assert "A person must inspect" in result["inspection"]["note"]
+
+
+def test_no_findings_is_never_presented_as_a_sound_blade():
+    note = _inspected(_Inspector([]))["inspection"]["note"]
+    assert "does not mean the blade is sound" in note

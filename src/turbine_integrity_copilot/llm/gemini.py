@@ -15,30 +15,37 @@ ROLE_TARGETS = {
 }
 
 
+def vertex_client(timeout: float):
+    """A Vertex client with a timeout and bounded retries."""
+    from google import genai
+    from google.genai import types
+
+    provider = load_model_config().providers["vertex"]
+    project = os.environ.get(provider.project_env or "", "").strip()
+    if not project:
+        raise RuntimeError(f"{provider.project_env} is not set")
+    location = os.environ.get(provider.location_env or "", "").strip()
+    return genai.Client(
+        vertexai=True,
+        project=project,
+        location=location or provider.default_location,
+        # The drafter can exceed 60 s. Retries with backoff cover rate limits and server faults.
+        http_options=types.HttpOptions(
+            timeout=int(timeout * 1000),
+            retry_options=types.HttpRetryOptions(
+                attempts=4, initial_delay=2.0, http_status_codes=[429, 500, 502, 503]
+            ),
+        ),
+    )
+
+
 class GeminiLLM:
     def __init__(self, timeout: float = 180.0) -> None:
-        from google import genai
         from google.genai import types
 
         self._types = types
         self._config = load_model_config()
-        provider = self._config.providers["vertex"]
-        project = os.environ.get(provider.project_env or "", "").strip()
-        if not project:
-            raise RuntimeError(f"{provider.project_env} is not set")
-        location = os.environ.get(provider.location_env or "", "").strip()
-        self._client = genai.Client(
-            vertexai=True,
-            project=project,
-            location=location or provider.default_location,
-            # The drafter can exceed 60 s. Retries with backoff cover rate limits and server faults.
-            http_options=types.HttpOptions(
-                timeout=int(timeout * 1000),
-                retry_options=types.HttpRetryOptions(
-                    attempts=4, initial_delay=2.0, http_status_codes=[429, 500, 502, 503]
-                ),
-            ),
-        )
+        self._client = vertex_client(timeout)
 
     def generate(self, role: str, system: str, prompt: str, schema: type[Schema]) -> Reply[Schema]:
         model = self._config.target(ROLE_TARGETS[role]).model

@@ -1,4 +1,5 @@
-"""Supervisor -> task confirmation -> retrieval -> safety rules -> drafter -> verifier -> approval.
+"""Supervisor -> task confirmation -> image inspection -> retrieval -> safety rules -> drafter
+-> verifier -> approval.
 
 The graph has no send or submit step. Every failure ends without a draft.
 """
@@ -9,6 +10,7 @@ import html
 import operator
 import re
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Annotated, Any, TypedDict
@@ -20,6 +22,9 @@ from turbine_integrity_copilot import procedures
 from turbine_integrity_copilot.llm.base import LLM, Schema
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
+from turbine_integrity_copilot.vision.actions import suggested_action
+from turbine_integrity_copilot.vision.client import ImageUnusable, InspectionUnavailable, Inspector
+from turbine_integrity_copilot.vision.schemas import LOW_CONFIDENCE, MEANINGS
 
 from . import safety
 from .figures import figures
@@ -55,6 +60,8 @@ class Budgets:
 class State(TypedDict, total=False):
     question: str
     asset_id: str | None
+    image_id: str | None
+    inspection: dict
     plan: dict
     evidence: list[dict]
     safety: list[dict]
@@ -182,6 +189,7 @@ def build_graph(
     budgets: Budgets = Budgets(),
     search_documents: Callable[..., list[Hit]] = tools.search_documents,
     search_work_orders: Callable[..., list[Hit]] = tools.search_work_orders,
+    inspector: Inspector | None = None,
 ):
     """Compile the workflow. A checkpointer is required for the approval interrupt."""
 
@@ -247,6 +255,53 @@ def build_graph(
             "trace": [{"node": "confirm_task", **record}],
         }
 
+    def inspect_image(state: State, ask: _Meter) -> dict:
+        """Delegate to the Vision Inspector. Without it, a person inspects; nothing is guessed."""
+        image_id = state.get("image_id")
+        if not image_id:
+            return {}
+        trace_id = uuid.uuid4().hex
+        record: dict = {"image_id": image_id, "findings": [], "trace_id": trace_id}
+        try:
+            if inspector is None:
+                raise InspectionUnavailable("no inspection service configured")
+            result = inspector.inspect(image_id, state.get("asset_id"), trace_id)
+            findings = [
+                {
+                    **f.model_dump(),
+                    "meaning": MEANINGS[f.defect],
+                    "low_confidence": f.confidence < LOW_CONFIDENCE,
+                }
+                for f in result.findings
+            ]
+            record |= {
+                "status": "completed",
+                "findings": findings,
+                "model": result.model,
+                "note": "Vision model findings, unverified. A person must check the image.",
+            }
+            if not findings:
+                record["note"] = (
+                    "No listed defect was reported. This does not mean the blade is sound. "
+                    "A person must check the image."
+                )
+        except ImageUnusable:
+            record |= {
+                "status": "image_unusable",
+                "note": "The image could not be judged. Provide a better one.",
+            }
+        except InspectionUnavailable as exc:
+            record |= {
+                "status": "unavailable",
+                "reason": str(exc),
+                "note": "Image inspection is unavailable. A person must inspect the image.",
+            }
+        defects = [f["defect"] for f in record["findings"]]
+        record["suggested_action"] = suggested_action(record["status"], defects)
+        record["action_basis"] = "mock rule, not approved by an engineer"
+        trace = {"node": "inspect_image", "trace_id": trace_id, "status": record["status"]}
+        return {"inspection": record, "trace": [trace]}
+
     def retrieval(state: State, ask: _Meter) -> dict:
         rewritten = ask(
             "retrieval",
@@ -256,6 +311,9 @@ def build_graph(
             SearchQueries,
         )
         queries = [state["question"], *rewritten.queries]
+        # Defect names come from a closed list, so they are safe to search with.
+        found_defects = [f["defect"] for f in state.get("inspection", {}).get("findings", [])]
+        queries += [f"wind turbine blade {MEANINGS[d]}" for d in found_defects]
         rankings = [search_documents(q, top_k=PASSAGES_PER_QUERY) for q in queries]
         plan = state["plan"]
         # A job request needs past repairs even when no asset is named.
@@ -399,6 +457,7 @@ def build_graph(
                 "asset_id": state["asset_id"],
                 "work_order": state["answer"]["work_order"],
                 "safety": state["safety"],
+                "inspection": state.get("inspection"),
                 "notice": GUIDANCE_NOTICE,
             }
         )
@@ -421,11 +480,12 @@ def build_graph(
             return END
         if state["plan"]["wants_work_order"] and state.get("asset_id"):
             return "confirm_task"
-        return "retrieval"
+        return "inspect_image"
 
     graph = StateGraph(State)
     graph.add_node("supervisor", guarded("supervisor", supervisor))
     graph.add_node("confirm_task", confirm_task)
+    graph.add_node("inspect_image", guarded("inspect_image", inspect_image))
     graph.add_node("retrieval", guarded("retrieval", retrieval))
     graph.add_node("safety_rules", guarded("safety_rules", safety_rules))
     graph.add_node("drafter", guarded("drafter", drafter))
@@ -433,13 +493,16 @@ def build_graph(
     graph.add_node("approval", approval)
     graph.add_edge(START, "supervisor")
     for source, target in [
-        ("confirm_task", "retrieval"),
+        ("confirm_task", "inspect_image"),
+        ("inspect_image", "retrieval"),
         ("retrieval", "safety_rules"),
         ("safety_rules", "drafter"),
         ("drafter", "verifier"),
     ]:
         graph.add_conditional_edges(source, unless_stopped(target), [target, END])
-    graph.add_conditional_edges("supervisor", after_supervisor, ["confirm_task", "retrieval", END])
+    graph.add_conditional_edges(
+        "supervisor", after_supervisor, ["confirm_task", "inspect_image", END]
+    )
     graph.add_conditional_edges(
         "verifier",
         lambda state: "approval" if state["status"] == "awaiting_approval" else END,
