@@ -36,6 +36,8 @@ def matches(hit: Hit, evidence: dict) -> bool:
 
 def score(hits: list[Hit], evidence: list[dict]) -> dict[str, float]:
     """Each evidence item counts once, at the first rank that satisfies it."""
+    if not evidence:
+        raise ValueError("cannot score a query without evidence")
     found: dict[int, int] = {}
     for rank, hit in enumerate(hits[:10], start=1):
         for index, item in enumerate(evidence):

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from turbine_integrity_copilot import evaluation
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 from turbine_integrity_copilot.retrieval.store import Passage, load_passages
@@ -33,3 +35,27 @@ def test_splits_do_not_share_queries():
     dev = {q["query"] for q in evaluation.load_queries("dev")}
     held_out = {q["query"] for q in evaluation.load_queries("held_out")}
     assert dev and held_out and not dev & held_out
+
+
+def test_scoring_without_evidence_is_rejected():
+    with pytest.raises(ValueError, match="without evidence"):
+        evaluation.score([], [])
+
+
+def test_query_file_is_well_formed():
+    queries = evaluation.load_queries("dev") + evaluation.load_queries("held_out")
+    with evaluation.QUERIES.open(encoding="utf-8") as handle:
+        assert sum(bool(line.strip()) for line in handle) == len(queries), "unknown split"
+    assert len({q["id"] for q in queries}) == len(queries)
+    allowed_filters = {
+        "documents": {"topic", "doc_type"},
+        "work_orders": {"asset_id", "date_from", "date_to"},
+    }
+    doc_ids = {name: {p.doc_id for p in load_passages(name)} for name in allowed_filters}
+    for q in queries:
+        assert q["query"].strip() and q["label_status"], q["id"]
+        assert set(q["filters"]) <= allowed_filters[q["collection"]], q["id"]
+        assert q["answerable"] == bool(q["evidence"]), q["id"]
+        for item in q["evidence"]:
+            assert item["doc_id"] in doc_ids[q["collection"]], q["id"]
+            assert item.get("quote", "").strip(), q["id"]

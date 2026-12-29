@@ -65,12 +65,12 @@ uv run python scripts/evaluate.py          # BM25 metrics on the dev queries
 uv run python scripts/build_corpus.py      # rebuild the corpus from the pinned sources
 ```
 
-| Dev split (32 queries) | Recall@5 | nDCG@10 |
+| Dev split | Recall@5 | nDCG@10 |
 |---|---|---|
-| Documents | 0.54 | 0.50 |
+| Documents | 0.54 | 0.49 |
 | Work orders and incidents | 1.00 | 0.87 |
 
-This is a lexical baseline on AI-drafted, unreviewed labels; see `docs/success-criteria.md` before quoting it.
+Scored on 32 answerable queries; 3 unanswerable ones are excluded from retrieval metrics. This is a lexical baseline on AI-drafted, unreviewed labels; see `docs/success-criteria.md` before quoting it.
 
 ## Data
 

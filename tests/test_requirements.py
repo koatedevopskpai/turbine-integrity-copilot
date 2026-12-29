@@ -8,6 +8,7 @@ ROW = re.compile(r"^\| ([A-Z0-9]+-\d{2}) \|[^|]*\| (Built|Planned) \|([^|]*)\|$"
 
 
 def test_requirement_ids_are_unique_and_built_ones_name_real_tests():
+    """Known limitation: checks that the named files exist, not that they test the requirement."""
     rows = ROW.findall((REPO_ROOT / "docs" / "prd.md").read_text(encoding="utf-8"))
     ids = [row[0] for row in rows]
     assert len(ids) >= 20 and len(ids) == len(set(ids))

@@ -20,6 +20,16 @@ Only text is extracted; images are not copied.
 | HSE INDG422 (lifting equipment) | The PDF excludes commercial reuse |
 | OSHA wind energy pages | The site refused automated download, and no licence statement was confirmed |
 
+### Turbine manuals
+
+No manufacturer manual with a clear redistribution licence has been found. A second review reported the following as needing permission; their terms were not independently checked here.
+
+| Source | Reported position |
+|---|---|
+| Sandia SWiFT Wind Turbine Manual (SAND2016-0746) | "Unlimited Release", but redistribution needs permission |
+| Wind Empowerment Maintenance Manual v3.2.1 | No explicit open licence |
+| Manufacturer PDFs for small turbines | No open licence |
+
 ## Gaps in coverage
 
 No turbine manufacturer manual, no lifting or isolation procedure and no wind-specific safety guidance.
