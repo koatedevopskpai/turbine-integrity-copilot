@@ -64,7 +64,12 @@ def score(hits: list[Hit], evidence: list[dict]) -> dict[str, float]:
 def evaluate(queries: list[dict], search: Callable[[dict], list[Hit]]) -> dict:
     """Mean metrics over answerable queries, overall and per collection."""
     per_query = [
-        {"id": q["id"], "collection": q["collection"], **score(search(q), q["evidence"])}
+        {
+            "id": q["id"],
+            "collection": q["collection"],
+            "group": f"{q['collection']}/{q['style']}",
+            **score(search(q), q["evidence"]),
+        }
         for q in queries
         if q["answerable"]
     ]
@@ -79,6 +84,10 @@ def evaluate(queries: list[dict], search: Callable[[dict], list[Hit]]) -> dict:
         "by_collection": {
             name: mean([r for r in per_query if r["collection"] == name])
             for name in sorted({r["collection"] for r in per_query})
+        },
+        "by_group": {
+            name: mean([r for r in per_query if r["group"] == name])
+            for name in sorted({r["group"] for r in per_query})
         },
         "unanswerable_not_scored": sum(not q["answerable"] for q in queries),
         "per_query": per_query,

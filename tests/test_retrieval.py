@@ -8,7 +8,7 @@ from turbine_integrity_copilot.retrieval.tools import search_documents, search_w
 
 
 def test_hits_carry_a_citation():
-    hit = search_documents("testing the air with a gas detector")[0]
+    hit = search_documents("testing the air with a gas detector", retriever="bm25")[0]
     assert hit.passage.doc_id == "hse-indg258"
     assert hit.passage.chunk_id in hit.citation
     assert hit.passage.locator in hit.citation
@@ -16,14 +16,19 @@ def test_hits_carry_a_citation():
 
 def test_work_order_filters_are_applied():
     hits = search_work_orders(
-        "blade", asset_id="WT-01", date_from="2025-01-01", date_to="2025-12-31", top_k=20
+        "blade",
+        asset_id="WT-01",
+        date_from="2025-01-01",
+        date_to="2025-12-31",
+        top_k=20,
+        retriever="bm25",
     )
     assert [h.passage.chunk_id for h in hits] == ["WO-004"]
 
 
 def test_query_with_no_matching_terms_returns_nothing():
-    assert search_documents("zzzz qqqq") == []
-    assert search_documents("the and of") == []
+    assert search_documents("zzzz qqqq", retriever="bm25") == []
+    assert search_documents("the and of", retriever="bm25") == []
 
 
 def test_invalid_top_k_is_rejected():

@@ -19,4 +19,6 @@ jobs:
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync pytest
-      - run: uv run --no-sync python scripts/evaluate.py --check
+      - run: uv run --no-sync python scripts/evaluate.py --retriever bm25 --check
+      - run: uv run --no-sync python scripts/evaluate.py --retriever dense --check
+      - run: uv run --no-sync python scripts/evaluate.py --retriever hybrid --check
