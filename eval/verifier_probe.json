@@ -4,7 +4,8 @@
     "WO-004": "Scorch marks and a split receptor on blade C tip after a storm. Receptor replaced and down conductor continuity measured.",
     "hse-hsg85#x": "Before starting work, check that the parts to be worked on or near really are dead.",
     "hse-indg258#x": "Do not enter a confined space until adequate emergency arrangements are in place before the work starts.",
-    "WO-019": "Turbine tripped on grid side overcurrent. Replaced IGBT module and restored converter operation."
+    "WO-019": "Turbine tripped on grid side overcurrent. Replaced IGBT module and restored converter operation.",
+    "hse-indg73#x": "As an employer, you should provide training, supervision, monitoring and support for lone workers."
   },
   "claims": [
     {
@@ -121,6 +122,16 @@
       "cites": "hse-hsg85#x",
       "supported": false,
       "text": "Equipment may be assumed dead if the isolator is labelled off."
+    },
+    {
+      "cites": "hse-indg73#x",
+      "supported": true,
+      "text": "Employers should provide training, supervision, monitoring and support for lone workers."
+    },
+    {
+      "cites": "hse-indg73#x",
+      "supported": false,
+      "text": "Employers must by law provide training, supervision, monitoring and support for lone workers."
     }
   ]
 }
