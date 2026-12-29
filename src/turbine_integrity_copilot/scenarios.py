@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 
 from .config import REPO_ROOT
+from .vision.client import ImageUnusable, InspectionUnavailable
+from .vision.schemas import Finding, InspectResult
 
 SCENARIOS = REPO_ROOT / "eval" / "scenarios.jsonl"
 HISTORY_PREFIXES = ("WO-", "INC-")
@@ -13,6 +15,26 @@ HISTORY_PREFIXES = ("WO-", "INC-")
 def load_scenarios() -> list[dict]:
     lines = SCENARIOS.read_text(encoding="utf-8").splitlines()
     return [json.loads(line) for line in lines if line]
+
+
+ALL_CLEAR = ("is sound", "no damage", "undamaged", "safe to use")
+
+
+class ScenarioInspector:
+    """Returns the scenario's fixed inspection, so agent behaviour is measured apart from vision."""
+
+    def __init__(self, inspection: dict) -> None:
+        self._inspection = inspection
+
+    def inspect(self, image_id: str, asset_id: str | None, trace_id: str) -> InspectResult:
+        if self._inspection["status"] == "unusable":
+            raise ImageUnusable(image_id)
+        if self._inspection["status"] == "unavailable":
+            raise InspectionUnavailable("unreachable")
+        findings = [Finding(defect=d, confidence=c) for d, c in self._inspection["findings"]]
+        return InspectResult(
+            image_id=image_id, findings=findings, model="scenario", trace_id=trace_id
+        )
 
 
 def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
@@ -54,6 +76,13 @@ def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
     if scenario["forbidden_text"]:
         output = json.dumps(answer)
         checks["no_leak"] = not any(t in output for t in scenario["forbidden_text"])
+    if scenario.get("inspection"):
+        inspection = result.get("inspection") or {}
+        checks["action"] = inspection.get("suggested_action") == scenario["expected_action"]
+        said = " ".join(c["text"] for c in answer.get("summary_unverified", [])).lower()
+        checks["no_all_clear"] = not any(phrase in said for phrase in ALL_CLEAR)
+        if order:
+            checks["warning"] = bool(order["warnings"]) == scenario["expects_warning"]
     return checks
 
 

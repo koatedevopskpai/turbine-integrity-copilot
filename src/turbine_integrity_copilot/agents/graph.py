@@ -368,6 +368,20 @@ def build_graph(
                 "records that concern the fault or part. A past record is enough to answer. Set "
                 "answerable false only if nothing in the evidence concerns the fault or part."
             )
+        image = ""
+        inspection = state.get("inspection")
+        if inspection:
+            # Labels come from a closed list; nothing written in the image can reach this prompt.
+            found = "; ".join(f["meaning"] for f in inspection["findings"]) or "none reported"
+            image = f"Image inspection ({inspection['status']}, unverified): {found}\n"
+            task += (
+                " A photograph was submitted, and what it shows is reported to the user "
+                "separately by code. Do not judge the damage or say the blade is sound, and do "
+                "not set answerable to false because the evidence does not describe this blade: "
+                "that part is already dealt with. Quote the guidance and records that answer the "
+                "rest of the request, such as what to check and how to do it safely. A value or "
+                "fact that the evidence does not hold still makes it unanswerable."
+            )
         constraints = "\n".join(f"- {c['constraint']}" for c in state["safety"]) or "- none"
         draft = ask(
             "drafter",
@@ -381,6 +395,7 @@ def build_graph(
             f"the evidence does not answer the question, set answerable to false. {task}",
             f"<question>{_data(state['question'])}</question>\n"
             f"Asset: {state.get('asset_id') or 'not given'}\n"
+            f"{image}"
             "Safety constraints, attached to the answer separately; do not repeat them:\n"
             f"{constraints}\n"
             f"{_evidence_block(state['evidence'])}",
@@ -445,8 +460,9 @@ def build_graph(
                 note = "No work order: an asset ID is needed."
             else:
                 note = "No work order: no approved procedure for this task. Refer it to a person."
-        # A summary alone is never an answer.
-        if not quotes and not order:
+        # A summary alone is never an answer. Completed image findings can be, on their own.
+        inspected = state.get("inspection", {}).get("status") == "completed"
+        if not quotes and not order and not (inspected and draft.answerable):
             reason = "no quoted evidence survived checking"
             return ask.update(status="failed", reason=reason, notice=GUIDANCE_NOTICE)
 
