@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import html
 import operator
+import re
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
@@ -20,8 +21,9 @@ from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 
 from . import safety
-from .figures import unsupported_figures
-from .schemas import Draft, Plan, SearchQueries, Verdicts
+from .figures import figures, unsupported_figures
+from .quotes import resolve
+from .schemas import Draft, Plan, Quote, SearchQueries, Verdicts
 
 PASSAGES_PER_QUERY = 5
 MAX_EVIDENCE = 12
@@ -37,6 +39,9 @@ DATA_RULE = (
 )
 
 VERIFIER_PROMPT = "List the indexes of claims that their cited evidence does not support."
+
+# Obligations and values are safety content: they may only appear as quotes (ADR-015).
+OBLIGATION = re.compile(r"\b(must|shall|should|never|always|required|mandatory)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -146,8 +151,16 @@ def _confirm_first(steps: list[dict]) -> list[dict]:
     return [check, *steps]
 
 
-def _claims(draft: Draft) -> list:
-    return [*draft.statements, *(draft.work_order.steps if draft.work_order else [])]
+def _quoted(quote: Quote, texts: dict[str, str]) -> dict | None:
+    """A quote as shown to the user, or None if the source does not hold it."""
+    passage = texts.get(quote.source)
+    if passage is None:
+        return None
+    record = quote.source.startswith(("WO-", "INC-"))
+    text = resolve(quote.text, passage, whole=record)
+    if text is None:
+        return None
+    return {"text": text, "citations": [quote.source], "basis": _basis([quote.source])}
 
 
 def build_graph(
@@ -243,26 +256,24 @@ def build_graph(
                 " This is a request for a job, not for a fact. A past work record about the same "
                 "fault or part is enough to answer: set answerable to true and record the missing "
                 "procedure in gaps. If a work order was asked for and an asset is given, always "
-                "include it, with steps reporting what past jobs did. "
-                "From a work record, write only what it reports, as history: "
-                "'On a past job, <finding>; <action taken>.' Do not turn it into an instruction, "
-                "and add no check, cause or action that the evidence does not state. Set "
-                "answerable false only if nothing in the evidence concerns the fault or part."
+                "include it. Set answerable false only if nothing in the evidence concerns the "
+                "fault or part."
             )
         constraints = "\n".join(f"- {c['constraint']}" for c in state["safety"]) or "- none"
         draft = ask(
             "drafter",
-            "Answer only from the evidence. Every statement and work order step must cite the "
-            "evidence IDs that support it. Keep the strength of the source: never turn 'should', "
-            "'may' or 'consider' into 'must' or a requirement. "
-            "General safety guidance applies to specific equipment "
-            "of that type: answer from it, and record in gaps that no equipment-specific "
-            "procedure was found. Never supply a value or step the evidence does not give. If "
+            "Answer only from the evidence. Put the answer in quotes: sentences copied exactly, "
+            "word for word and complete, from one passage each, with that passage's ID. Every "
+            "obligation, value and step belongs in a quote. Work order steps are quotes too. "
+            "The summary is optional orientation in your own words, with citations; it must not "
+            "contain numbers or the words must, shall, should, never, always, required or "
+            "mandatory. General safety guidance applies to specific equipment of that type: "
+            "quote it, and record in gaps that no equipment-specific procedure was found. If "
             f"the evidence does not answer the question, set answerable to false. {task}",
             f"<question>{_data(state['question'])}</question>\n"
             f"Asset: {state.get('asset_id') or 'not given'}\n"
-            "Safety constraints, attached to the answer separately; do not repeat them in "
-            f"statements or steps:\n{constraints}\n"
+            "Safety constraints, attached to the answer separately; do not repeat them:\n"
+            f"{constraints}\n"
             f"{_evidence_block(state['evidence'])}",
             Draft,
         )
@@ -280,20 +291,32 @@ def build_graph(
     def verifier(state: State, ask: _Meter) -> dict:
         draft = Draft.model_validate(state["draft"])
         texts = {e["id"]: e["text"] for e in state["evidence"]}
-        claims = _claims(draft)
-        # Code first: a claim must cite passages we retrieved, and they must hold its numbers.
+        withheld: list[str] = []
+
+        # Quotes are checked by code alone: the text shown is the source's own.
+        quotes: list[dict] = []
+        for quote in draft.quotes:
+            found = _quoted(quote, texts)
+            if found is None:
+                withheld.append(quote.text)
+            elif found not in quotes:
+                quotes.append(found)
+
+        # Summaries are the model's words: code rules first, then the model verifier.
+        summary = draft.summary
         bad = {
             i
-            for i, claim in enumerate(claims)
+            for i, claim in enumerate(summary)
             if not claim.citations
             or any(c not in texts for c in claim.citations)
-            or unsupported_figures(claim.text, [texts[c] for c in claim.citations])
+            or OBLIGATION.search(claim.text)
+            or figures(claim.text)
         }
-        checkable = [i for i in range(len(claims)) if i not in bad]
+        checkable = [i for i in range(len(summary)) if i not in bad]
         if checkable:
             listing = "\n".join(
-                f'<claim index="{i}" cites="{",".join(claims[i].citations)}">'
-                f"{_data(claims[i].text)}</claim>"
+                f'<claim index="{i}" cites="{",".join(summary[i].citations)}">'
+                f"{_data(summary[i].text)}</claim>"
                 for i in checkable
             )
             verdicts = ask(
@@ -303,39 +326,45 @@ def build_graph(
                 Verdicts,
             )
             bad |= {i for i in verdicts.unsupported if i in checkable}
-        supported = [s for i, s in enumerate(draft.statements) if i not in bad]
-        offset = len(draft.statements)
-        order = draft.work_order
-        note = None
-        # A work order with any unsupported step is withheld whole, not silently shortened.
-        if order and any(offset + i in bad for i in range(len(order.steps))):
-            order, note = None, "Work order withheld: a step was not supported by its citations."
-        elif order and unsupported_figures(
-            order.title, [texts[c] for step in order.steps for c in step.citations]
-        ):
-            order, note = None, "Work order withheld: its title has a number with no source."
-        elif not order and state["plan"]["wants_work_order"]:
+        withheld += [summary[i].text for i in sorted(bad)]
+
+        order, note, steps = draft.work_order, None, []
+        if order:
+            steps = [_quoted(step, texts) for step in order.steps]
+            # A work order with any unverified step is withheld whole, not silently shortened.
+            if None in steps:
+                order, note = None, "Work order withheld: a step is not quoted from its source."
+                withheld += [
+                    s.text
+                    for s, found in zip(draft.work_order.steps, steps, strict=True)
+                    if not found
+                ]
+            elif unsupported_figures(order.title, [s["text"] for s in steps]):
+                order, note = None, "Work order withheld: its title has a number with no source."
+        elif state["plan"]["wants_work_order"]:
             note = (
                 "No work order: the drafter did not produce one."
                 if state.get("asset_id")
                 else "No work order: an asset ID is needed."
             )
-        if not supported and not order:
-            reason = "no claim survived verification"
+        # A summary alone is never an answer.
+        if not quotes and not order:
+            reason = "no quoted evidence survived checking"
             return ask.update(status="failed", reason=reason, notice=GUIDANCE_NOTICE)
-
-        def labelled(claim) -> dict:
-            return {**claim.model_dump(), "basis": _basis(claim.citations)}
 
         work_order = None
         if order:
-            steps = _confirm_first([labelled(s) for s in order.steps])
-            work_order = {"title": order.title, "steps": steps}
+            work_order = {"title": order.title, "steps": _confirm_first(steps)}
         answer = {
-            "statements": [labelled(s) for s in supported],
+            "quotes": quotes,
+            "summary_unverified": [
+                {**s.model_dump(), "basis": _basis(s.citations)}
+                for i, s in enumerate(summary)
+                if i not in bad
+            ],
             "work_order": work_order,
             "work_order_note": note,
-            "withheld_claims": [claims[i].text for i in sorted(bad)],
+            "withheld_claims": withheld,
             "gaps": draft.gaps,
             "notice": GUIDANCE_NOTICE,
         }

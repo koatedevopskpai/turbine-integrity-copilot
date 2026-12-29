@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+import pytest
+
+from turbine_integrity_copilot.agents.quotes import resolve
+from turbine_integrity_copilot.retrieval.store import load_passages
+
+PASSAGE = (
+    "Safe work matters. Never work on equipment that is energised. "
+    "You should not: \u25a0 enter a tank without a permit; \u25a0 work alone inside it."
+)
+
+
+def test_a_fragment_is_widened_to_the_whole_sentence():
+    assert resolve("work on equipment that is energised", PASSAGE) == (
+        "Never work on equipment that is energised."
+    )
+
+
+def test_a_list_item_keeps_the_line_that_introduces_it():
+    shown = resolve("enter a tank without a permit", PASSAGE)
+    assert shown.startswith("You should not:") and "without a permit" in shown
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Always work on equipment that is energised",
+        "work on equipment that is energised safely",
+        "tank permit",
+        "ever work on equip",
+    ],
+)
+def test_text_that_is_not_in_the_source_word_for_word_is_refused(quote):
+    assert resolve(quote, PASSAGE) is None
+
+
+def test_sentences_cut_by_the_passage_edge_are_refused():
+    assert resolve("be replaced while energised", "be replaced while energised. Next.") is None
+    assert resolve("Do not ever remove the", "Stop. Do not ever remove the") is None
+    # A list item whose introduction is in another passage.
+    assert resolve("enter a tank alone", "\u25a0 enter a tank alone;") is None
+
+
+def test_the_source_wording_is_returned_not_the_model_wording():
+    assert resolve("NEVER WORK ON equipment", PASSAGE).startswith("Never work on")
+
+
+def test_quotes_resolve_against_the_real_corpus():
+    passages = {p.chunk_id: p.text for p in load_passages("documents")}
+    shown = resolve(
+        "you should provide training, supervision, monitoring and support",
+        passages["hse-indg73#001"],
+    )
+    assert shown == (
+        "As an employer, you should provide training, supervision, monitoring and support "
+        "for lone workers."
+    )

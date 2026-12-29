@@ -101,7 +101,8 @@ flowchart LR
 uv run python scripts/ask.py "What must be done before anyone works on the converter cabinet?" --asset WT-02
 ```
 
-- Every statement must cite a retrieved passage that contains any number it states; unsupported ones are withheld, and a work order with any unsupported step is withheld whole.
+- Obligations, values and steps are shown as quotes, checked word for word against the cited passage and widened to whole sentences (ADR-015). Model summaries are labelled unverified, and a work order with any unquoted step is withheld whole.
+- This shows the words are in the source, not that the source applies to the equipment or that nothing is missing.
 - Every terminal result and approval request says the guidance is not a turbine manufacturer's procedure.
 - A work order stops for a named approver. Nothing is sent or submitted. The approver name is typed and not authenticated until SEC-04 is built.
 - Model calls and tokens are budgeted per request, and errors end the run without a draft.

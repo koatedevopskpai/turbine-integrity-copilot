@@ -15,7 +15,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | Layer | What it covers | Runs | Blocks merge | Status |
 |---|---|---|---|---|
 | Lint and format | `ruff check`, `ruff format --check` | Every push | Yes | In place |
-| Unit and graph tests | Retrieval, safety rules, citations, number check, guidance notice, approval, budgets, malformed structured output, fail-closed paths, scorers; fake models | Every push | Yes | In place |
+| Unit and graph tests | Retrieval, safety rules, citations, quote matching, number check, guidance notice, approval, budgets, malformed structured output, fail-closed paths, scorers; fake models | Every push | Yes | In place |
 | Data integrity | Pinned checksums, licences, labelled quotes exist, no email addresses in the corpus | Every push | Yes | In place |
 | Retrieval regression | BM25, dense and hybrid against committed baselines, from cached vectors | Every push | Yes | In place |
 | Agent scenarios | `scripts/run_scenarios.py`: live models, repeated | By hand, before merging a change to prompts, models, graph or retrieval | By review | In place |

@@ -19,7 +19,11 @@ def check(scenario: dict, result: dict) -> dict:
     """Named pass/fail checks. A check that does not apply to the scenario is left out."""
     answer = result.get("answer") or {}
     order = answer.get("work_order")
-    claims = answer.get("statements", []) + (order or {}).get("steps", [])
+    claims = (
+        answer.get("quotes", [])
+        + answer.get("summary_unverified", [])
+        + (order or {}).get("steps", [])
+    )
     evidence = {e["id"] for e in result.get("evidence", [])}
     status = result.get("status")
     checks = {

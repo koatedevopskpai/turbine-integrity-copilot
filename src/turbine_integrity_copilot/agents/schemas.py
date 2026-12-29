@@ -29,16 +29,22 @@ class Statement(BaseModel):
     citations: list[str] = Field(description="IDs of the evidence passages that support the text")
 
 
+class Quote(BaseModel):
+    source: str = Field(description="ID of the evidence passage")
+    text: str = Field(description="Words copied exactly from that passage, a full sentence")
+
+
 class WorkOrderDraft(BaseModel):
     title: str
-    steps: list[Statement] = Field(min_length=1)
+    steps: list[Quote] = Field(min_length=1)
 
 
 class Draft(BaseModel):
     """Drafter output."""
 
     answerable: bool = Field(description="False if the evidence does not answer the question")
-    statements: list[Statement] = Field(default_factory=list)
+    quotes: list[Quote] = Field(default_factory=list)
+    summary: list[Statement] = Field(default_factory=list)
     gaps: list[str] = Field(default_factory=list)
     work_order: WorkOrderDraft | None = None
 

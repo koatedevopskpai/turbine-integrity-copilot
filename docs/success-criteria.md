@@ -6,7 +6,8 @@
 |---|---|
 | No unapproved write; no send or submit tool exposed to any model | Tested |
 | Every terminal result (answered, refused, unanswered, failed) and approval request carries the guidance notice | Tested |
-| Every statement cites retrieved evidence | Tested |
+| Every quote, summary and work order step cites retrieved evidence | Tested |
+| Obligations, values and steps appear only as quotes found word for word in the source | Tested |
 | Malformed structured model output is rejected or fails closed without a draft | Tested |
 | Model errors and exhausted budgets end without a draft | Tested |
 | Human approval identity | Typed name only; not authenticated until SEC-04 is built |
