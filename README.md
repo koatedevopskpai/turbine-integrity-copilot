@@ -171,3 +171,7 @@ Synthetic records and openly licensed documents only; no customer data. See `doc
 ## Licence
 
 The code is MIT licensed (see `LICENSE`). Documents and datasets keep their own licences: see `docs/data-licences.md`.
+
+## Search at scale
+
+On 1,000,000 synthetic vectors on a laptop, HNSW kept recall@10 at 1.00 with p95 under 1 ms, against 98 ms for exact search. FAISS only, and synthetic data makes recall optimistic: see [docs/scale-benchmark.md](docs/scale-benchmark.md).

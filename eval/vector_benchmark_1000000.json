@@ -1,0 +1,161 @@
+{
+  "size": 1000000,
+  "dim": 768,
+  "queries": 200,
+  "generate_and_exact_seconds": 37.9,
+  "real_nearest_neighbour_cosine": 0.909,
+  "synthetic_nearest_in_5000_cosine": 0.92,
+  "date": "2026-12-29",
+  "top_k": 10,
+  "filter": "one of 20 sites, about 5% of vectors",
+  "machine": {
+    "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "cores": 6,
+    "ram_gb": 15.3,
+    "os": "Windows"
+  },
+  "faiss": "1.16.1",
+  "settings": {
+    "hnsw_m": 32,
+    "ef_construction": 200,
+    "pq_bytes": 96,
+    "rerank": 100,
+    "query_threads": 1
+  },
+  "results": [
+    {
+      "index": "exact",
+      "build_seconds": 3.8,
+      "index_mb": 2930,
+      "process_memory_growth_mb": 2929,
+      "vectors_needed_at_query_mb": 0,
+      "settings": [
+        {
+          "recall_at_10": 1.0,
+          "p50_ms": 77.98,
+          "p95_ms": 97.97,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 23.57,
+          "p95_ms_filtered": 26.91
+        }
+      ],
+      "free_gb_before": 4.8
+    },
+    {
+      "index": "hnsw",
+      "build_seconds": 189.4,
+      "index_mb": 3189,
+      "process_memory_growth_mb": 3168,
+      "vectors_needed_at_query_mb": 0,
+      "settings": [
+        {
+          "ef_search": 64,
+          "recall_at_10": 1.0,
+          "p50_ms": 0.28,
+          "p95_ms": 0.37,
+          "recall_at_10_filtered": 0.9325,
+          "p50_ms_filtered": 0.28,
+          "p95_ms_filtered": 0.51
+        },
+        {
+          "ef_search": 256,
+          "recall_at_10": 1.0,
+          "p50_ms": 0.63,
+          "p95_ms": 0.85,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.64,
+          "p95_ms_filtered": 1.07
+        }
+      ],
+      "free_gb_before": 5.3
+    },
+    {
+      "index": "hnsw_sq8",
+      "build_seconds": 424.3,
+      "index_mb": 992,
+      "process_memory_growth_mb": 1119,
+      "vectors_needed_at_query_mb": 0,
+      "settings": [
+        {
+          "ef_search": 64,
+          "recall_at_10": 0.975,
+          "p50_ms": 0.68,
+          "p95_ms": 0.96,
+          "recall_at_10_filtered": 0.9305,
+          "p50_ms_filtered": 0.79,
+          "p95_ms_filtered": 1.09
+        },
+        {
+          "ef_search": 256,
+          "recall_at_10": 0.975,
+          "p50_ms": 1.35,
+          "p95_ms": 1.98,
+          "recall_at_10_filtered": 0.99,
+          "p50_ms_filtered": 1.34,
+          "p95_ms_filtered": 1.88
+        }
+      ],
+      "free_gb_before": 5.3
+    },
+    {
+      "index": "ivfpq",
+      "build_seconds": 81.0,
+      "index_mb": 112,
+      "process_memory_growth_mb": 1055,
+      "vectors_needed_at_query_mb": 2930,
+      "settings": [
+        {
+          "nprobe": 16,
+          "rerank": 100,
+          "recall_at_10": 0.986,
+          "p50_ms": 0.92,
+          "p95_ms": 1.08,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.66,
+          "p95_ms_filtered": 0.77
+        },
+        {
+          "nprobe": 64,
+          "rerank": 100,
+          "recall_at_10": 0.986,
+          "p50_ms": 1.72,
+          "p95_ms": 1.96,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.8,
+          "p95_ms_filtered": 0.99
+        }
+      ],
+      "free_gb_before": 5.6
+    },
+    {
+      "index": "ivfpq_sharded",
+      "build_seconds": 105.3,
+      "index_mb": 355,
+      "process_memory_growth_mb": 1316,
+      "vectors_needed_at_query_mb": 2930,
+      "settings": [
+        {
+          "nprobe": 16,
+          "rerank": 100,
+          "recall_at_10": 1.0,
+          "p50_ms": 12.81,
+          "p95_ms": 13.97,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.49,
+          "p95_ms_filtered": 0.6
+        },
+        {
+          "nprobe": 64,
+          "rerank": 100,
+          "recall_at_10": 1.0,
+          "p50_ms": 12.77,
+          "p95_ms": 13.47,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.57,
+          "p95_ms_filtered": 0.63
+        }
+      ],
+      "free_gb_before": 5.5
+    }
+  ]
+}
