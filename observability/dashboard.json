@@ -24,18 +24,31 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
       "targets": [
         {
-          "expr": "sum by (outcome) (max_over_time(tic_outcomes_total[$__range]))",
+          "expr": "sum by (outcome) (max_over_time(tic_outcomes_total{outcome!=\"running\"}[$__range]))",
           "legendFormat": "{{outcome}}",
           "instant": true,
           "refId": "A"
         }
-      ]
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
     },
     {
       "id": 2,
@@ -53,7 +66,11 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD"
+          "unit": "currencyUSD",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -64,7 +81,16 @@
           "instant": true,
           "refId": "A"
         }
-      ]
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
     },
     {
       "id": 3,
@@ -82,7 +108,11 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -93,7 +123,16 @@
           "instant": true,
           "refId": "A"
         }
-      ]
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
     },
     {
       "id": 4,
@@ -111,7 +150,11 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -122,7 +165,16 @@
           "instant": true,
           "refId": "A"
         }
-      ]
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
     },
     {
       "id": 5,
@@ -132,7 +184,7 @@
         "x": 0,
         "y": 16,
         "w": 12,
-        "h": 8
+        "h": 11
       },
       "datasource": {
         "type": "prometheus",
@@ -140,7 +192,11 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -151,7 +207,16 @@
           "instant": true,
           "refId": "A"
         }
-      ]
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
     },
     {
       "id": 6,
@@ -161,7 +226,7 @@
         "x": 12,
         "y": 16,
         "w": 12,
-        "h": 8
+        "h": 11
       },
       "datasource": {
         "type": "prometheus",
@@ -169,7 +234,20 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
         },
         "overrides": []
       },

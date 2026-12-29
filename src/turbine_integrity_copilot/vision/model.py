@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from threading import Lock
 from typing import Protocol
 
@@ -72,20 +73,32 @@ class GeminiVision:
 
     def inspect(self, image: bytes, checklist: list[str]) -> VisionOutput:
         listing = "\n".join(f"- {d}: {DESCRIPTIONS[d]}" for d in checklist)
-        response = self._client.models.generate_content(
-            model=self.name,
-            contents=[
-                self._types.Part.from_bytes(data=image, mime_type="image/jpeg"),
-                f"Defect types:\n{listing}",
-            ],
-            config=self._types.GenerateContentConfig(
-                system_instruction=PROMPT,
-                response_mime_type="application/json",
-                response_schema=VisionOutput,
-                temperature=0.0,
-                max_output_tokens=4096,
-            ),
-        )
+        started = time.perf_counter()
+        try:
+            response = self._client.models.generate_content(
+                model=self.name,
+                contents=[
+                    self._types.Part.from_bytes(data=image, mime_type="image/jpeg"),
+                    f"Defect types:\n{listing}",
+                ],
+                config=self._types.GenerateContentConfig(
+                    system_instruction=PROMPT,
+                    response_mime_type="application/json",
+                    response_schema=VisionOutput,
+                    temperature=0.0,
+                    max_output_tokens=4096,
+                ),
+            )
+        except Exception as exc:
+            observability.event(
+                "llm_call",
+                node="vision_service",
+                role="vision-inspector",
+                status="error",
+                ms=round((time.perf_counter() - started) * 1000),
+                **observability.error_fields(exc),
+            )
+            raise
         usage = response.usage_metadata
         if usage:
             used_in = usage.prompt_token_count or 0
@@ -97,6 +110,8 @@ class GeminiVision:
                 "llm_call",
                 node="vision_service",
                 role="vision-inspector",
+                status="ok",
+                ms=round((time.perf_counter() - started) * 1000),
                 model=self.name,
                 input_tokens=used_in,
                 output_tokens=used_out,
