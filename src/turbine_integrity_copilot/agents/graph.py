@@ -1,4 +1,4 @@
-"""Supervisor -> task confirmation -> image inspection -> retrieval -> safety rules -> drafter
+"""Supervisor -> image inspection -> task confirmation -> retrieval -> safety rules -> drafter
 -> verifier -> approval.
 
 The graph has no send or submit step. Every failure ends without a draft.
@@ -145,6 +145,21 @@ def _basis(citations: list[str]) -> str:
     return "past work record and published source" if any(records) else "published source"
 
 
+def _warnings(inspection: dict | None) -> list[str]:
+    """What an approver must be told about the image. The procedure steps never change."""
+    if not inspection:
+        return []
+    if inspection["status"] != "completed":
+        return ["The image was not inspected. A person must inspect it before approving."]
+    if inspection["suggested_action"] != "urgent review":
+        return []
+    found = ", ".join(f["meaning"] for f in inspection["findings"])
+    return [
+        f"The image inspection suggests an urgent finding (unverified): {found}. "
+        "Check that this procedure is the right one before approving."
+    ]
+
+
 def _work_order(procedure: dict) -> dict:
     """Every required step of the approved procedure, in order and word for word.
 
@@ -234,6 +249,8 @@ def build_graph(
                 "suggested_task_type": state["plan"]["task_type"],
                 "options": options,
                 "asset_id": state["asset_id"],
+                "inspection": state.get("inspection"),
+                "warnings": _warnings(state.get("inspection")),
             }
         )
         decision = decision if isinstance(decision, dict) else {}
@@ -423,6 +440,7 @@ def build_graph(
         if state["plan"]["wants_work_order"]:
             if state.get("procedure"):
                 order = _work_order(state["procedure"])
+                order["warnings"] = _warnings(state.get("inspection"))
             elif not state.get("asset_id"):
                 note = "No work order: an asset ID is needed."
             else:
@@ -478,9 +496,14 @@ def build_graph(
     def after_supervisor(state: State) -> str:
         if state.get("status") != "running":
             return END
+        return "inspect_image"
+
+    def after_inspection(state: State) -> str:
+        if state.get("status") != "running":
+            return END
         if state["plan"]["wants_work_order"] and state.get("asset_id"):
             return "confirm_task"
-        return "inspect_image"
+        return "retrieval"
 
     graph = StateGraph(State)
     graph.add_node("supervisor", guarded("supervisor", supervisor))
@@ -493,15 +516,15 @@ def build_graph(
     graph.add_node("approval", approval)
     graph.add_edge(START, "supervisor")
     for source, target in [
-        ("confirm_task", "inspect_image"),
-        ("inspect_image", "retrieval"),
+        ("confirm_task", "retrieval"),
         ("retrieval", "safety_rules"),
         ("safety_rules", "drafter"),
         ("drafter", "verifier"),
     ]:
         graph.add_conditional_edges(source, unless_stopped(target), [target, END])
+    graph.add_conditional_edges("supervisor", after_supervisor, ["inspect_image", END])
     graph.add_conditional_edges(
-        "supervisor", after_supervisor, ["confirm_task", "inspect_image", END]
+        "inspect_image", after_inspection, ["confirm_task", "retrieval", END]
     )
     graph.add_conditional_edges(
         "verifier",

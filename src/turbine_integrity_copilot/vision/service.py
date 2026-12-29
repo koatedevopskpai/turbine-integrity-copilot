@@ -28,11 +28,11 @@ from starlette.middleware import Middleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from .images import read_jpeg
 from .model import VisionModel
 from .schemas import InspectRequest, InspectResult, VisionOutput
 
 CARD_PATH = "/.well-known/agent-card.json"
-MAX_IMAGE_BYTES = 10_000_000
 MAX_CACHED = 256
 log = logging.getLogger(__name__)
 
@@ -88,16 +88,14 @@ class InspectExecutor(AgentExecutor):
         try:
             data = get_data_parts(context.message.parts)
             request = InspectRequest.model_validate(data[0] if len(data) == 1 else None)
-            path = self._images / f"{request.image_id}.jpg"
-            if not path.is_file() or path.stat().st_size > MAX_IMAGE_BYTES:
-                raise ValueError("no such image")
+            image = await asyncio.to_thread(read_jpeg, self._images / f"{request.image_id}.jpg")
         except ValueError:
             await updater.reject()
             return
         await updater.start_work()
         try:
             key = f"{context.message.message_id}:{request.image_id}"
-            call = self._call(key, path.read_bytes(), list(request.checklist))
+            call = self._call(key, image, list(request.checklist))
             output = await asyncio.shield(call)
         except Exception as exc:  # noqa: BLE001 - details stay in the server log
             log.error("inspection %s failed: %s", request.trace_id, type(exc).__name__)

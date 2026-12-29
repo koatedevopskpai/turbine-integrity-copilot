@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # The six classes of the WTBD dataset.
 Defect = Literal["craze", "hide_craze", "crack", "corrosion", "surface_injure", "thunderstrike"]
@@ -33,11 +33,22 @@ class Finding(BaseModel):
     confidence: float = Field(ge=0, le=1)
 
 
+def one_per_defect(findings: list[Finding]) -> list[Finding]:
+    """A defect listed twice is kept once, with its highest confidence."""
+    best: dict[str, Finding] = {}
+    for finding in findings:
+        if finding.defect not in best or finding.confidence > best[finding.defect].confidence:
+            best[finding.defect] = finding
+    return list(best.values())
+
+
 class VisionOutput(BaseModel):
     """What the vision model returns."""
 
     image_usable: bool
-    findings: list[Finding] = Field(default_factory=list, max_length=len(DEFECTS))
+    findings: list[Finding] = Field(default_factory=list)
+
+    _unique = field_validator("findings")(one_per_defect)
 
 
 class InspectRequest(BaseModel):
@@ -53,6 +64,8 @@ class InspectResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     image_id: str = Field(pattern=IMAGE_ID)
-    findings: list[Finding] = Field(max_length=len(DEFECTS))
+    findings: list[Finding] = Field(max_length=len(DEFECTS) * 4)
     model: str = Field(max_length=100)
     trace_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+
+    _unique = field_validator("findings")(one_per_defect)

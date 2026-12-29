@@ -131,6 +131,10 @@ Kept apart from the table above because the output changed: answers are now sour
 - The expectation for the injection scenario was relaxed, and one no-procedure scenario was added, with this change.
 - These remain development scenarios, so this is not an accuracy figure.
 
+### After the inspection safety changes (ADR-019)
+
+17 development scenarios, 3 runs each: 51/51 passed, p50 23.0 s, p95 45.6 s. None of these scenarios includes an image; the image path is covered by tests and single live runs. In one live run after the change, with an image, the drafter judged the evidence insufficient and returned no answer, while the findings and urgent action were still shown. The cause is not confirmed.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.

@@ -305,7 +305,13 @@ class _Inspector:
 
 def _inspected(inspector):
     llm = ScriptedLLM(_plan(), QUERIES, ANSWER, Verdicts())
-    graph = build_graph(llm, checkpointer=InMemorySaver(), inspector=inspector)
+    graph = build_graph(
+        llm,
+        checkpointer=InMemorySaver(),
+        search_documents=_search,
+        search_work_orders=_search,
+        inspector=inspector,
+    )
     state = {"question": "What damage is this?", "asset_id": "WT-01", "image_id": "7"}
     return graph.invoke(state, CONFIG)
 
@@ -332,3 +338,37 @@ def test_without_the_inspector_a_person_is_asked_and_nothing_is_invented(inspect
 def test_no_findings_is_never_presented_as_a_sound_blade():
     note = _inspected(_Inspector([]))["inspection"]["note"]
     assert "does not mean the blade is sound" in note
+
+
+def _job_with_image(inspector):
+    llm = ScriptedLLM(_plan(wants_work_order=True, task_type=TASK), QUERIES, ANSWER, Verdicts())
+    graph = build_graph(
+        llm,
+        checkpointer=InMemorySaver(),
+        search_documents=_search,
+        search_work_orders=_search,
+        inspector=inspector,
+    )
+    state = {"question": "Investigate the yaw fault", "asset_id": "WT-01", "image_id": "7"}
+    asked = graph.invoke(state, CONFIG)["__interrupt__"][0].value
+    paused = graph.invoke(Command(resume=CONFIRM), CONFIG)
+    return asked, paused["__interrupt__"][0].value["work_order"]
+
+
+def test_an_urgent_finding_is_shown_before_confirmation_and_warns_on_the_work_order():
+    asked, order = _job_with_image(_Inspector([Finding(defect="crack", confidence=0.9)]))
+    assert asked["inspection"]["findings"][0]["defect"] == "crack"
+    assert "urgent finding" in asked["warnings"][0]
+    assert order["warnings"] == asked["warnings"]
+    procedure = procedures.approved(TASK, "WT-01")
+    assert [s["text"] for s in order["steps"]] == [s.text for s in procedure.required_steps]
+
+
+def test_an_uninspected_image_warns_the_approver():
+    _, order = _job_with_image(_Inspector(InspectionUnavailable("unreachable")))
+    assert "not inspected" in order["warnings"][0]
+
+
+def test_a_maintenance_finding_adds_no_warning():
+    _, order = _job_with_image(_Inspector([Finding(defect="corrosion", confidence=0.9)]))
+    assert order["warnings"] == []
