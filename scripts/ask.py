@@ -40,7 +40,17 @@ def main() -> int:
         decision = {"approved": bool(name), "approver": name}
         result = graph.invoke(Command(resume=decision), config)
 
-    keys = ("status", "reason", "answer", "safety", "approval", "llm_calls", "tokens", "trace")
+    keys = (
+        "status",
+        "reason",
+        "notice",
+        "answer",
+        "safety",
+        "approval",
+        "llm_calls",
+        "tokens",
+        "trace",
+    )
     print(json.dumps({k: result[k] for k in keys if k in result}, indent=2, ensure_ascii=False))
     return 0 if result.get("status") != "failed" else 1
 

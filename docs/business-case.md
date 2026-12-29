@@ -39,6 +39,6 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 |---|---|
 | Unsupported or invented findings | Citations, claim checks, low-confidence escalation, human approval |
 | Over-reliance on the draft | Nothing is sent; gaps are stated |
-| Guidance used outside its scope | General UK safety guidance is not a turbine manufacturer's procedure, and the output must say so |
+| Guidance used outside its scope | General UK safety guidance is not a turbine manufacturer's procedure, and every response carries that notice |
 | Licence breach | Pinned sources with recorded licences; exclusions documented |
 | Model retirement or cost change | Model IDs in configuration; evaluation rerun before switching |

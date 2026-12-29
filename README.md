@@ -102,7 +102,8 @@ uv run python scripts/ask.py "What must be done before anyone works on the conve
 ```
 
 - Every statement must cite a retrieved passage; unsupported ones are withheld, and a work order with any unsupported step is withheld whole.
-- A work order stops for a named approver. Nothing is sent or submitted.
+- Every terminal result and approval request says the guidance is not a turbine manufacturer's procedure.
+- A work order stops for a named approver. Nothing is sent or submitted. The approver name is typed and not authenticated until SEC-04 is built.
 - Model calls and tokens are budgeted per request, and errors end the run without a draft.
 
 On 16 development scenarios run 3 times, 46 of 48 runs passed every check. These scenarios were used to fix faults, so the figure is optimistic; see `docs/success-criteria.md` and `docs/testing-strategy.md`.

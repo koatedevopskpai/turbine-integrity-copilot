@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
@@ -65,15 +67,18 @@ def test_answer_is_cited_and_adds_safety_rules():
     assert [c["hazard"] for c in result["safety"]] == ["electrical"]
     assert result["llm_calls"] == 4
     assert "not a turbine manufacturer's procedure" in result["answer"]["notice"]
+    assert "not a turbine manufacturer's procedure" in result["notice"]
 
 
 def test_work_order_waits_for_a_named_approval():
     graph, paused = _run(_order_llm())
     assert paused["__interrupt__"][0].value["asset_id"] == "WT-01"
     assert paused["status"] == "awaiting_approval"
+    assert "not a turbine manufacturer's procedure" in paused["notice"]
     assert "competent person" in paused["__interrupt__"][0].value["notice"]
     done = graph.invoke(Command(resume={"approved": True, "approver": "A. Planner"}), CONFIG)
     assert done["status"] == "approved"
+    assert "not a turbine manufacturer's procedure" in done["notice"]
 
 
 def test_anything_but_an_explicit_named_yes_rejects():
@@ -115,20 +120,42 @@ def test_nothing_supported_fails_closed():
     _, result = _run(ScriptedLLM(_plan(), QUERIES, draft, Verdicts(unsupported=[0])))
     assert result["status"] == "failed"
     assert "answer" not in result
+    assert "not a turbine manufacturer's procedure" in result["notice"]
 
 
 def test_out_of_scope_and_unanswerable_stop_early():
     llm = ScriptedLLM(_plan(in_scope=False))
     _, refused = _run(llm)
     assert refused["status"] == "refused" and len(llm.calls) == 1
+    assert "not a turbine manufacturer's procedure" in refused["notice"]
     _, unanswered = _run(ScriptedLLM(_plan(), QUERIES, Draft(answerable=False)))
     assert unanswered["status"] == "unanswered" and "answer" not in unanswered
+    assert "not a turbine manufacturer's procedure" in unanswered["notice"]
 
 
 def test_model_errors_fail_closed_without_leaking_the_message():
     _, result = _run(ScriptedLLM(_plan(), RuntimeError("secret-project-id")))
     assert result["status"] == "failed"
     assert result["reason"] == "retrieval: RuntimeError"
+    assert "not a turbine manufacturer's procedure" in result["notice"]
+
+
+def test_malformed_structured_output_fails_closed_without_a_draft():
+    class MalformedLLM:
+        def generate(self, role, system, prompt, schema):
+            return SimpleNamespace(value=object(), model="bad", input_tokens=1, output_tokens=1)
+
+    graph = build_graph(
+        MalformedLLM(),
+        checkpointer=InMemorySaver(),
+        search_documents=_search,
+        search_work_orders=_search,
+    )
+    result = graph.invoke({"question": "Check the converter cabinet", "asset_id": "WT-01"}, CONFIG)
+    assert result["status"] == "failed"
+    assert result["reason"] == "supervisor: AttributeError"
+    assert "answer" not in result and "draft" not in result
+    assert "not a turbine manufacturer's procedure" in result["notice"]
 
 
 def test_question_cannot_close_its_data_tag():

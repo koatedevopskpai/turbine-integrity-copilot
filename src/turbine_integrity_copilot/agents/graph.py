@@ -53,6 +53,7 @@ class State(TypedDict, total=False):
     answer: dict
     status: str
     reason: str
+    notice: str
     approval: dict
     llm_calls: int
     tokens: int
@@ -135,7 +136,11 @@ def build_graph(
                 return step(state, meter)
             except Exception as exc:  # noqa: BLE001 - fail closed on any step error
                 # The message may hold request details, so only the type is kept.
-                return meter.update(status="failed", reason=f"{name}: {type(exc).__name__}")
+                return meter.update(
+                    status="failed",
+                    reason=f"{name}: {type(exc).__name__}",
+                    notice=GUIDANCE_NOTICE,
+                )
 
         return node
 
@@ -147,7 +152,11 @@ def build_graph(
             Plan,
         )
         if not plan.in_scope:
-            return ask.update(status="refused", reason="outside the scope of this assistant")
+            return ask.update(
+                status="refused",
+                reason="outside the scope of this assistant",
+                notice=GUIDANCE_NOTICE,
+            )
         return ask.update(plan=plan.model_dump(), status="running")
 
     def retrieval(state: State, ask: _Meter) -> dict:
@@ -175,7 +184,9 @@ def build_graph(
                         ranking[position].passage.chunk_id, _passage(ranking[position])
                     )
         if not found:
-            return ask.update(status="unanswered", reason="no evidence found")
+            return ask.update(
+                status="unanswered", reason="no evidence found", notice=GUIDANCE_NOTICE
+            )
         return ask.update(evidence=list(found.values()))
 
     def safety_rules(state: State, ask: _Meter) -> dict:
@@ -213,7 +224,10 @@ def build_graph(
             draft.work_order = None
         if not draft.answerable:
             return ask.update(
-                status="unanswered", reason="evidence does not answer", draft=draft.model_dump()
+                status="unanswered",
+                reason="evidence does not answer",
+                draft=draft.model_dump(),
+                notice=GUIDANCE_NOTICE,
             )
         return ask.update(draft=draft.model_dump())
 
@@ -256,7 +270,7 @@ def build_graph(
             )
         if not supported and not order:
             reason = "no claim survived verification"
-            return ask.update(status="failed", reason=reason)
+            return ask.update(status="failed", reason=reason, notice=GUIDANCE_NOTICE)
         answer = {
             "statements": [s.model_dump() for s in supported],
             "work_order": order.model_dump() if order else None,
@@ -265,7 +279,11 @@ def build_graph(
             "gaps": draft.gaps,
             "notice": GUIDANCE_NOTICE,
         }
-        return ask.update(answer=answer, status="awaiting_approval" if order else "answered")
+        return ask.update(
+            answer=answer,
+            status="awaiting_approval" if order else "answered",
+            notice=GUIDANCE_NOTICE,
+        )
 
     def approval(state: State) -> dict:
         decision = interrupt(
@@ -283,6 +301,7 @@ def build_graph(
         return {
             "approval": record,
             "status": "approved" if approved else "rejected",
+            "notice": GUIDANCE_NOTICE,
             "trace": [{"node": "approval", **record}],
         }
 

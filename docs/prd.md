@@ -46,7 +46,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | SEC-03 | Redact personal data before model calls and logs | Planned | Redaction tests |
 | SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Planned | Auth tests |
 | SEC-05 | Dependency audit, image scan and software bill of materials | Planned | CI scan results |
-| FR-11 | Every answer and approval request states that the guidance is not a manufacturer's procedure | Built | `tests/test_graph.py` |
+| FR-11 | Every terminal result (answered, refused, unanswered, failed) and approval request states that the guidance is not a manufacturer's procedure | Built | `tests/test_graph.py` |
 | FR-12 | Rerank retrieved passages, kept only if the gain justifies latency and cost | Planned | Reranker comparison |
 | EV-03 | Measure agent behaviour on scenarios with expected outcomes | Built | `tests/test_scenarios.py`, `eval/agent_results.json` |
 | EV-04 | Sampled judging by a second provider, checked against human labels | Planned | Agreement report |
