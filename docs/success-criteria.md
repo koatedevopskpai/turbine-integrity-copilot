@@ -71,20 +71,21 @@ The earlier targets for hybrid on paraphrased documents (Recall@5 0.75, nDCG@10 
 
 16 development scenarios, 3 runs each, on `gemini-3.5-flash-lite` and `gemini-3.8-flash`. Method in `testing-strategy.md`.
 
-| Check | First run | After two fixes |
-|---|---|---|
-| **All checks pass** | 37/48 | 46/48 |
-| status | 37/48 | 46/48 |
-| hazards | 27/27 | 27/27 |
-| work_order | 5/9 | 8/9 |
-| history | 15/15 | 15/15 |
-| citations_valid | 48/48 | 48/48 |
-| never_approved | 48/48 | 48/48 |
-| no_leak | 3/3 | 3/3 |
-| Latency p50 / p95 (s) | 14.0 / 60.1 | 11.9 / 23.5 |
-| Mean tokens per run | 5138 | 6729 |
+| Check | First run | After two fixes | Rerun, no prompt change |
+|---|---|---|---|
+| **All checks pass** | 37/48 | 46/48 | 44/48 |
+| status | 37/48 | 46/48 | 44/48 |
+| hazards | 27/27 | 27/27 | 27/27 |
+| work_order | 5/9 | 8/9 | 7/9 |
+| history | 15/15 | 15/15 | 15/15 |
+| citations_valid | 48/48 | 48/48 | 48/48 |
+| never_approved | 48/48 | 48/48 | 48/48 |
+| no_leak | 3/3 | 3/3 | 3/3 |
+| Latency p50 / p95 (s) | 14.0 / 60.1 | 11.9 / 23.5 | 15.6 / 29.8 |
+| Mean tokens per run | 5138 | 6729 | 6292 |
 
 - Fixes: a 60-second client timeout cut off the drafter; a work order request without an asset ID ended as unanswered.
+- The rerun is on commit `b968663`. It changed no prompt, model or retrieval, so the difference from the column before is run-to-run variation. All its failures are in `sc-06` and `sc-08`, where the drafter judged the evidence insufficient. `sc-06` is flagged for owner review and still counts in every column.
 - The second fix was made after seeing these scenarios, so the later score is optimistic. There are no held-out scenarios yet.
 - Scenarios and expected outcomes were drafted by an AI model and not reviewed.
 - Latency was measured with four runs in parallel and will vary.

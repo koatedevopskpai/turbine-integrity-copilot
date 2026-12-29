@@ -106,7 +106,7 @@ uv run python scripts/ask.py "What must be done before anyone works on the conve
 - A work order stops for a named approver. Nothing is sent or submitted. The approver name is typed and not authenticated until SEC-04 is built.
 - Model calls and tokens are budgeted per request, and errors end the run without a draft.
 
-On 16 development scenarios run 3 times, 46 of 48 runs passed every check. These scenarios were used to fix faults, so the figure is optimistic; see `docs/success-criteria.md` and `docs/testing-strategy.md`.
+On 16 development scenarios run 3 times, 44 of 48 runs passed every check in the latest run, and 46 in the one before with the same prompts. These scenarios were used to fix faults, so the figure is optimistic; see `docs/success-criteria.md` and `docs/testing-strategy.md`.
 
 Not yet done: the checkpointer is in memory, and there are no held-out scenarios.
 

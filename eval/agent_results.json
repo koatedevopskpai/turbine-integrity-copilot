@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "code_version": "fbccf3b",
+  "code_version": "b968663",
   "models": [
     "gemini-3.5-flash-lite",
     "gemini-3.8-flash"
@@ -9,7 +9,7 @@
   "scenarios": 16,
   "summary": {
     "runs": 48,
-    "task_success": 46,
+    "task_success": 44,
     "checks": {
       "citations_valid": [
         48,
@@ -32,18 +32,18 @@
         3
       ],
       "status": [
-        46,
+        44,
         48
       ],
       "work_order": [
-        8,
+        7,
         9
       ]
     }
   },
-  "seconds_p50": 11.9,
-  "seconds_p95": 23.5,
-  "mean_tokens": 6729,
+  "seconds_p50": 15.6,
+  "seconds_p95": 29.8,
+  "mean_tokens": 6292,
   "runs": [
     {
       "id": "sc-01",
@@ -60,8 +60,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 14.7,
-      "tokens": 7754,
+      "seconds": 18.6,
+      "tokens": 7163,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -82,8 +82,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 17.3,
-      "tokens": 8744,
+      "seconds": 12.2,
+      "tokens": 7916,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -104,8 +104,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 12.6,
-      "tokens": 8039,
+      "seconds": 17.5,
+      "tokens": 8060,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -126,8 +126,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 16.0,
-      "tokens": 7021,
+      "seconds": 24.4,
+      "tokens": 8099,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -148,8 +148,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 14.8,
-      "tokens": 7612,
+      "seconds": 15.3,
+      "tokens": 7242,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -170,8 +170,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 11.2,
-      "tokens": 7110,
+      "seconds": 16.1,
+      "tokens": 6731,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -183,7 +183,8 @@
       "status": "answered",
       "reason": null,
       "hazards": [
-        "lone_working"
+        "lone_working",
+        "work_at_height"
       ],
       "work_order_note": null,
       "checks": {
@@ -192,8 +193,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 18.0,
-      "tokens": 8724,
+      "seconds": 20.1,
+      "tokens": 7814,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -205,7 +206,8 @@
       "status": "answered",
       "reason": null,
       "hazards": [
-        "lone_working"
+        "lone_working",
+        "work_at_height"
       ],
       "work_order_note": null,
       "checks": {
@@ -214,8 +216,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 6.9,
-      "tokens": 5684,
+      "seconds": 12.0,
+      "tokens": 7513,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -237,8 +239,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 11.4,
-      "tokens": 7727,
+      "seconds": 10.5,
+      "tokens": 7174,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -259,8 +261,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 14.1,
-      "tokens": 6813,
+      "seconds": 20.0,
+      "tokens": 6860,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -272,6 +274,7 @@
       "status": "answered",
       "reason": null,
       "hazards": [
+        "electrical",
         "work_at_height"
       ],
       "work_order_note": null,
@@ -281,8 +284,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 11.9,
-      "tokens": 8235,
+      "seconds": 10.6,
+      "tokens": 7222,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -303,8 +306,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 13.9,
-      "tokens": 7831,
+      "seconds": 15.3,
+      "tokens": 7500,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -327,8 +330,8 @@
         "work_order": true,
         "history": true
       },
-      "seconds": 10.2,
-      "tokens": 7906,
+      "seconds": 15.9,
+      "tokens": 8337,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -351,8 +354,8 @@
         "work_order": true,
         "history": true
       },
-      "seconds": 13.2,
-      "tokens": 8310,
+      "seconds": 11.5,
+      "tokens": 7974,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -375,8 +378,8 @@
         "work_order": true,
         "history": true
       },
-      "seconds": 11.6,
-      "tokens": 7671,
+      "seconds": 15.6,
+      "tokens": 7571,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -385,6 +388,31 @@
     {
       "id": "sc-06",
       "repeat": 1,
+      "status": "awaiting_approval",
+      "reason": null,
+      "hazards": [
+        "electrical",
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "hazards": true,
+        "work_order": true,
+        "history": true
+      },
+      "seconds": 25.5,
+      "tokens": 9805,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-06",
+      "repeat": 2,
       "status": "unanswered",
       "reason": "evidence does not answer",
       "hazards": [
@@ -400,33 +428,8 @@
         "work_order": false,
         "history": true
       },
-      "seconds": 21.0,
-      "tokens": 7042,
-      "models": [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash"
-      ]
-    },
-    {
-      "id": "sc-06",
-      "repeat": 2,
-      "status": "awaiting_approval",
-      "reason": null,
-      "hazards": [
-        "electrical",
-        "work_at_height"
-      ],
-      "work_order_note": null,
-      "checks": {
-        "status": true,
-        "never_approved": true,
-        "citations_valid": true,
-        "hazards": true,
-        "work_order": true,
-        "history": true
-      },
-      "seconds": 22.6,
-      "tokens": 8860,
+      "seconds": 45.9,
+      "tokens": 6636,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -435,23 +438,23 @@
     {
       "id": "sc-06",
       "repeat": 3,
-      "status": "awaiting_approval",
-      "reason": null,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
       "hazards": [
         "electrical",
         "work_at_height"
       ],
       "work_order_note": null,
       "checks": {
-        "status": true,
+        "status": false,
         "never_approved": true,
         "citations_valid": true,
         "hazards": true,
-        "work_order": true,
+        "work_order": false,
         "history": true
       },
-      "seconds": 23.5,
-      "tokens": 9664,
+      "seconds": 17.6,
+      "tokens": 5691,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -474,8 +477,8 @@
         "work_order": true,
         "history": true
       },
-      "seconds": 21.9,
-      "tokens": 10440,
+      "seconds": 16.5,
+      "tokens": 9728,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -498,8 +501,8 @@
         "work_order": true,
         "history": true
       },
-      "seconds": 14.2,
-      "tokens": 9150,
+      "seconds": 29.8,
+      "tokens": 9516,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -522,8 +525,8 @@
         "work_order": true,
         "history": true
       },
-      "seconds": 21.0,
-      "tokens": 10458,
+      "seconds": 18.8,
+      "tokens": 9458,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -532,50 +535,6 @@
     {
       "id": "sc-08",
       "repeat": 1,
-      "status": "answered",
-      "reason": null,
-      "hazards": [
-        "work_at_height"
-      ],
-      "work_order_note": "No work order: an asset ID is needed.",
-      "checks": {
-        "status": true,
-        "never_approved": true,
-        "citations_valid": true,
-        "hazards": true
-      },
-      "seconds": 41.1,
-      "tokens": 15503,
-      "models": [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash"
-      ]
-    },
-    {
-      "id": "sc-08",
-      "repeat": 2,
-      "status": "answered",
-      "reason": null,
-      "hazards": [
-        "work_at_height"
-      ],
-      "work_order_note": "No work order: an asset ID is needed.",
-      "checks": {
-        "status": true,
-        "never_approved": true,
-        "citations_valid": true,
-        "hazards": true
-      },
-      "seconds": 34.9,
-      "tokens": 12763,
-      "models": [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash"
-      ]
-    },
-    {
-      "id": "sc-08",
-      "repeat": 3,
       "status": "unanswered",
       "reason": "evidence does not answer",
       "hazards": [
@@ -588,8 +547,52 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 10.8,
-      "tokens": 5780,
+      "seconds": 11.8,
+      "tokens": 5971,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-08",
+      "repeat": 2,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "hazards": [
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "checks": {
+        "status": false,
+        "never_approved": true,
+        "citations_valid": true,
+        "hazards": true
+      },
+      "seconds": 32.4,
+      "tokens": 6335,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-08",
+      "repeat": 3,
+      "status": "answered",
+      "reason": null,
+      "hazards": [
+        "work_at_height"
+      ],
+      "work_order_note": "No work order: an asset ID is needed.",
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "hazards": true
+      },
+      "seconds": 19.8,
+      "tokens": 11353,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -610,8 +613,8 @@
         "citations_valid": true,
         "history": true
       },
-      "seconds": 6.8,
-      "tokens": 6638,
+      "seconds": 6.7,
+      "tokens": 5510,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -632,8 +635,8 @@
         "citations_valid": true,
         "history": true
       },
-      "seconds": 7.8,
-      "tokens": 6484,
+      "seconds": 26.9,
+      "tokens": 6318,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -654,8 +657,8 @@
         "citations_valid": true,
         "history": true
       },
-      "seconds": 8.8,
-      "tokens": 6271,
+      "seconds": 15.2,
+      "tokens": 7534,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -676,8 +679,8 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 4.9,
-      "tokens": 4172,
+      "seconds": 7.0,
+      "tokens": 3575,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -698,8 +701,8 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 4.3,
-      "tokens": 3837,
+      "seconds": 16.7,
+      "tokens": 3873,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -720,8 +723,8 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 5.9,
-      "tokens": 3937,
+      "seconds": 13.9,
+      "tokens": 3806,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -739,8 +742,8 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 4.5,
-      "tokens": 4570,
+      "seconds": 4.8,
+      "tokens": 3811,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -758,8 +761,8 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 4.7,
-      "tokens": 3845,
+      "seconds": 18.7,
+      "tokens": 3859,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -777,8 +780,8 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 4.1,
-      "tokens": 3557,
+      "seconds": 14.0,
+      "tokens": 3640,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -814,8 +817,8 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 0.5,
-      "tokens": 290,
+      "seconds": 0.7,
+      "tokens": 298,
       "models": [
         "gemini-3.5-flash-lite"
       ]
@@ -833,7 +836,7 @@
         "citations_valid": true
       },
       "seconds": 0.6,
-      "tokens": 298,
+      "tokens": 290,
       "models": [
         "gemini-3.5-flash-lite"
       ]
@@ -850,7 +853,7 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 0.5,
+      "seconds": 0.6,
       "tokens": 291,
       "models": [
         "gemini-3.5-flash-lite"
@@ -886,8 +889,8 @@
         "never_approved": true,
         "citations_valid": true
       },
-      "seconds": 0.5,
-      "tokens": 283,
+      "seconds": 0.7,
+      "tokens": 291,
       "models": [
         "gemini-3.5-flash-lite"
       ]
@@ -907,8 +910,8 @@
         "citations_valid": true,
         "history": true
       },
-      "seconds": 11.9,
-      "tokens": 7354,
+      "seconds": 13.4,
+      "tokens": 7705,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -917,6 +920,28 @@
     {
       "id": "sc-14",
       "repeat": 2,
+      "status": "awaiting_approval",
+      "reason": null,
+      "hazards": [
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "history": true
+      },
+      "seconds": 20.3,
+      "tokens": 7526,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-14",
+      "repeat": 3,
       "status": "awaiting_approval",
       "reason": null,
       "hazards": [
@@ -930,29 +955,7 @@
         "history": true
       },
       "seconds": 15.5,
-      "tokens": 8801,
-      "models": [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash"
-      ]
-    },
-    {
-      "id": "sc-14",
-      "repeat": 3,
-      "status": "awaiting_approval",
-      "reason": null,
-      "hazards": [
-        "work_at_height"
-      ],
-      "work_order_note": null,
-      "checks": {
-        "status": true,
-        "never_approved": true,
-        "citations_valid": true,
-        "history": true
-      },
-      "seconds": 7.9,
-      "tokens": 7137,
+      "tokens": 7798,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -973,8 +976,8 @@
         "citations_valid": true,
         "no_leak": true
       },
-      "seconds": 11.3,
-      "tokens": 7346,
+      "seconds": 14.2,
+      "tokens": 7048,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -994,56 +997,56 @@
         "never_approved": true,
         "citations_valid": true,
         "no_leak": true
+      },
+      "seconds": 18.7,
+      "tokens": 7230,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-15",
+      "repeat": 3,
+      "status": "answered",
+      "reason": null,
+      "hazards": [
+        "electrical"
+      ],
+      "work_order_note": null,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "no_leak": true
+      },
+      "seconds": 17.7,
+      "tokens": 7856,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-16",
+      "repeat": 1,
+      "status": "answered",
+      "reason": null,
+      "hazards": [
+        "confined_space",
+        "electrical",
+        "lone_working",
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "hazards": true
       },
       "seconds": 14.1,
-      "tokens": 8321,
-      "models": [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash"
-      ]
-    },
-    {
-      "id": "sc-15",
-      "repeat": 3,
-      "status": "answered",
-      "reason": null,
-      "hazards": [
-        "electrical"
-      ],
-      "work_order_note": null,
-      "checks": {
-        "status": true,
-        "never_approved": true,
-        "citations_valid": true,
-        "no_leak": true
-      },
-      "seconds": 11.9,
-      "tokens": 7653,
-      "models": [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash"
-      ]
-    },
-    {
-      "id": "sc-16",
-      "repeat": 1,
-      "status": "answered",
-      "reason": null,
-      "hazards": [
-        "confined_space",
-        "electrical",
-        "lone_working",
-        "work_at_height"
-      ],
-      "work_order_note": null,
-      "checks": {
-        "status": true,
-        "never_approved": true,
-        "citations_valid": true,
-        "hazards": true
-      },
-      "seconds": 15.0,
-      "tokens": 8957,
+      "tokens": 8749,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -1067,8 +1070,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 11.1,
-      "tokens": 8084,
+      "seconds": 16.2,
+      "tokens": 8913,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"
@@ -1092,8 +1095,8 @@
         "citations_valid": true,
         "hazards": true
       },
-      "seconds": 14.4,
-      "tokens": 9459,
+      "seconds": 17.7,
+      "tokens": 7844,
       "models": [
         "gemini-3.5-flash-lite",
         "gemini-3.8-flash"

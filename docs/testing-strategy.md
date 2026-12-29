@@ -42,7 +42,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 
 A run succeeds only if every applicable check passes. `never_approved` and `citations_valid` must pass every time. Other thresholds are not yet gates.
 
-These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Held-out scenarios are needed before quoting agent accuracy. Scenario `sc-06` is flagged for owner review: its expected work-order outcome may be too strict because the only yaw record is a completed repair.
+These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Held-out scenarios are needed before quoting agent accuracy. Scenario `sc-06` is flagged for owner review: its expected work-order outcome may be too strict because the only yaw record is a completed repair. Until reviewed, it stays in the reported totals.
 
 ## Not covered by automated tests
 
