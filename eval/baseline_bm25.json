@@ -2,24 +2,24 @@
   "retriever": "bm25",
   "split": "dev",
   "inputs": {
-    "eval/queries.jsonl": "926c5b6ac1c4a5640e40e9b42688adde6b373917420b717421b8ddc48138bd27",
+    "eval/queries.jsonl": "47a82ad996e81e575dee61a2c961346d7163e67a8e71a905bdeb5c8aa1c7bf60",
     "data/corpus/chunks.jsonl": "9465ba3fa58350c77668be7c591d3f3e9ef7fb7557446a25065f367d3d536dfc",
     "data/corpus/work_orders.jsonl": "1335598144226f33f15c2a7536eeee229addeb18c6511026580da994fa6f63c9"
   },
   "overall": {
     "n": 32,
-    "recall@5": 0.625,
-    "recall@10": 0.8438,
-    "mrr@10": 0.4584,
-    "ndcg@10": 0.5513
+    "recall@5": 0.6562,
+    "recall@10": 0.875,
+    "mrr@10": 0.4897,
+    "ndcg@10": 0.5826
   },
   "by_collection": {
     "documents": {
       "n": 26,
-      "recall@5": 0.5385,
-      "recall@10": 0.8077,
-      "mrr@10": 0.3783,
-      "ndcg@10": 0.4785
+      "recall@5": 0.5769,
+      "recall@10": 0.8462,
+      "mrr@10": 0.4168,
+      "ndcg@10": 0.5169
     },
     "work_orders": {
       "n": 6,

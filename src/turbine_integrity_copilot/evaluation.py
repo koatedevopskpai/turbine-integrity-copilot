@@ -1,7 +1,8 @@
 """Retrieval metrics over a labelled query set.
 
 Relevance is labelled on evidence (a document plus a quoted phrase), not on chunk
-IDs, so the labels survive changes to chunking.
+IDs, so the labels survive changes to chunking. An evidence item may list `also`
+alternatives: other passages that answer the same point, any one of which counts.
 """
 
 from __future__ import annotations
@@ -33,9 +34,11 @@ def normalise(text: str) -> str:
 
 
 def matches(hit: Hit, evidence: dict) -> bool:
-    return hit.passage.doc_id == evidence["doc_id"] and normalise(
-        evidence.get("quote", "")
-    ) in normalise(hit.passage.text)
+    text = normalise(hit.passage.text)
+    return any(
+        hit.passage.doc_id == option["doc_id"] and normalise(option.get("quote", "")) in text
+        for option in [evidence, *evidence.get("also", [])]
+    )
 
 
 def score(hits: list[Hit], evidence: list[dict]) -> dict[str, float]:

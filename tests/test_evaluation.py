@@ -23,10 +23,11 @@ def test_every_labelled_quote_exists_in_the_corpus():
     passages = load_passages("documents") + load_passages("work_orders")
     queries = evaluation.load_queries("dev") + evaluation.load_queries("held_out")
     missing = [
-        (query["id"], item)
+        (query["id"], option)
         for query in queries
         for item in query["evidence"]
-        if not any(evaluation.matches(Hit(p, 0), item) for p in passages)
+        for option in [item, *item.get("also", [])]
+        if not any(evaluation.matches(Hit(p, 0), {**option, "also": []}) for p in passages)
     ]
     assert missing == []
 
@@ -56,7 +57,8 @@ def test_query_file_is_well_formed():
         assert q["query"].strip() and q["label_status"], q["id"]
         assert set(q["filters"]) <= allowed_filters[q["collection"]], q["id"]
         assert q["answerable"] == bool(q["evidence"]), q["id"]
-        for item in q["evidence"]:
+        options = [o for item in q["evidence"] for o in [item, *item.get("also", [])]]
+        for item in options:
             assert item["doc_id"] in doc_ids[q["collection"]], q["id"]
             assert item.get("quote", "").strip(), q["id"]
 
@@ -64,3 +66,9 @@ def test_query_file_is_well_formed():
 def test_curly_and_straight_quotes_match():
     hit = _hit("a", "Never try to \u2018sweeten\u2019 the \u201cair\u201d")
     assert evaluation.matches(hit, {"doc_id": "a", "quote": "try to 'sweeten' the \"air\""})
+
+
+def test_any_alternative_satisfies_an_evidence_item_once():
+    item = {"doc_id": "a", "quote": "alpha", "also": [{"doc_id": "b", "quote": "beta"}]}
+    result = evaluation.score([_hit("b", "beta"), _hit("a", "alpha")], [item])
+    assert (result["recall@5"], result["mrr@10"], result["ndcg@10"]) == (1.0, 1.0, 1.0)
