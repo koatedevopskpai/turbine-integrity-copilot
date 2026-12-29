@@ -105,9 +105,16 @@ def _measure(name: str, fields: dict) -> None:
         role = {"role": fields["role"]}
         if "ms" in fields:
             _llm_time.record(seconds, role | {"status": fields["status"]})
-        for direction in ("input", "output"):
-            if fields.get(f"{direction}_tokens"):
-                _tokens.add(fields[f"{direction}_tokens"], role | {"direction": direction})
+        # Logged output includes reasoning; the metric keeps them apart.
+        reasoning = fields.get("reasoning_tokens") or 0
+        counts = {
+            "input": fields.get("input_tokens") or 0,
+            "output": (fields.get("output_tokens") or 0) - reasoning,
+            "reasoning": reasoning,
+        }
+        for direction, count in counts.items():
+            if count > 0:
+                _tokens.add(count, role | {"direction": direction})
         if fields.get("cost_usd"):
             _cost.add(fields["cost_usd"], role)
 

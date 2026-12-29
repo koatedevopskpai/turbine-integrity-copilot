@@ -137,6 +137,7 @@ class _Meter:
             model=reply.model,
             input_tokens=reply.input_tokens,
             output_tokens=reply.output_tokens,
+            reasoning_tokens=reply.reasoning_tokens,
             ms=round((time.perf_counter() - started) * 1000),
         )
         self.tokens += reply.input_tokens + reply.output_tokens

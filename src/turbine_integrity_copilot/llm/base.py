@@ -14,6 +14,8 @@ class Reply[Schema]:
     model: str
     input_tokens: int = 0
     output_tokens: int = 0
+    # The part of output_tokens the model spent reasoning.
+    reasoning_tokens: int = 0
 
 
 class OutputTruncated(RuntimeError):

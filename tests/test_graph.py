@@ -209,7 +209,9 @@ def test_reply_of_the_wrong_type_fails_closed_even_with_matching_fields():
     class WrongTypeLLM:
         def generate(self, role, system, prompt, schema):
             lookalike = SimpleNamespace(**_plan().model_dump(), model_dump=_plan().model_dump)
-            return SimpleNamespace(value=lookalike, model="bad", input_tokens=1, output_tokens=1)
+            return SimpleNamespace(
+                value=lookalike, model="bad", input_tokens=1, output_tokens=1, reasoning_tokens=0
+            )
 
     _, result = _run(WrongTypeLLM())
     assert result["status"] == "failed"

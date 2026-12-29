@@ -88,4 +88,5 @@ class GeminiLLM:
             output_tokens=((usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0))
             if usage
             else 0,
+            reasoning_tokens=(usage.thoughts_token_count or 0) if usage else 0,
         )
