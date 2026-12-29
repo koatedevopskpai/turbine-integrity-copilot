@@ -21,6 +21,7 @@ Dev split, 32 answerable queries. Source: `eval/baseline_bm25.json`.
 
 - 2026-12-29, label fixes (dev-017 pointed at the wrong passage; other quotes tightened): documents nDCG@10 0.50 to 0.49, overall 0.57 to 0.56, Recall@5 unchanged.
 - 2026-12-29, McMorland et al. added (489 to 567 passages), no queries added: see the table for the new figures.
+- 2026-12-29, second label review (longer quotes): documents nDCG@10 0.481 to 0.479, overall 0.554 to 0.551, Recall@5 unchanged.
 
 **Read these with care:**
 
@@ -30,7 +31,7 @@ Dev split, 32 answerable queries. Source: `eval/baseline_bm25.json`.
 - One query changes overall Recall@5 by about 0.03.
 - The queries were written to sound like an engineer, after reading samples of the corpus.
 
-The held-out split (17 answerable, 2 unanswerable) has not been run.
+The held-out split (20 answerable, including 3 with metadata filters, and 6 unanswerable) has not been run.
 
 ## Targets for hybrid retrieval (provisional)
 

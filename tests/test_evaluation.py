@@ -59,3 +59,8 @@ def test_query_file_is_well_formed():
         for item in q["evidence"]:
             assert item["doc_id"] in doc_ids[q["collection"]], q["id"]
             assert item.get("quote", "").strip(), q["id"]
+
+
+def test_curly_and_straight_quotes_match():
+    hit = _hit("a", "Never try to \u2018sweeten\u2019 the \u201cair\u201d")
+    assert evaluation.matches(hit, {"doc_id": "a", "quote": "try to 'sweeten' the \"air\""})

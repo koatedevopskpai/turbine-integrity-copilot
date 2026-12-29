@@ -24,8 +24,12 @@ def load_queries(split: str, path: Path = QUERIES) -> list[dict]:
     return [row for row in rows if row["split"] == split]
 
 
+STRAIGHT_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+
+
 def normalise(text: str) -> str:
-    return " ".join(text.lower().split())
+    """Ignore case, spacing and curly versus straight quotation marks."""
+    return " ".join(text.translate(STRAIGHT_QUOTES).lower().split())
 
 
 def matches(hit: Hit, evidence: dict) -> bool:
