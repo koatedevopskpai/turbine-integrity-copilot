@@ -15,7 +15,7 @@ The terabytes are mostly raw images and sensor history. The search indexes are f
 
 ## Sizing
 
-For 768-dimension vectors. The per-vector index sizes are those measured at 1,000,000 and scaled linearly, which is an assumption.
+For 768-dimension vectors. GB means 1024³ bytes. The per-vector index sizes are those measured at 1,000,000 and scaled linearly, which is an assumption.
 
 | Vectors | Raw floats | HNSW index | 8-bit HNSW index | IVF-PQ index, floats kept on disk |
 |---|---|---|---|---|
@@ -23,7 +23,11 @@ For 768-dimension vectors. The per-vector index sizes are those measured at 1,00
 | 10 million | 29 GB | 31 GB | 10 GB | 1.1 GB |
 | 100 million | 286 GB | 311 GB | 97 GB | 11 GB |
 
-At 100 million, full HNSW needs several memory-heavy nodes before replication. 8-bit HNSW or IVF-PQ with re-ranking from SSD is the realistic choice. Building HNSW took 189 s per million on 6 cores, so 100 million is **at least** 5 hours on similar hardware.
+At 100 million, full HNSW needs several memory-heavy nodes before replication. 8-bit HNSW or IVF-PQ with re-ranking from SSD is the realistic choice. 8-bit HNSW took 424 s per million to build on 6 cores (full HNSW 189 s, IVF-PQ 81 s), so 100 million of the 8-bit index is **at least** 12 hours on similar hardware. A distributed build would differ and has not been measured.
+
+**The IVF-PQ latency above is not a disk measurement.** At 1,000,000 the 2.9 GB of full vectors were very likely served from the operating system's cache. At 100 million, 286 GB will not fit, and re-ranking means random reads from SSD: its latency and IOPS are unmeasured.
+
+The point that indexes are far smaller than the raw data holds at this size. At 1 billion vectors, full HNSW would be about 3 TB.
 
 ## Shape
 
@@ -46,6 +50,8 @@ flowchart LR
 ## Sharding and filtering
 
 - **Shard by tenant, then by a hash of the asset.** Sites differ greatly in size, so a shard per site would leave some overloaded. The benchmark sharded by site only to measure the effect of a filter.
+- **Cap the shard size**, for example at a few million vectors, set by what one node can rebuild in a maintenance window. A large tenant spans several shards, and one asset too large for a shard is split by date.
+- **Rebalance by moving whole shards**, using more logical shards than nodes. Splitting a shard means building two new ones beside it and switching the router.
 - **Filter inside each shard** on site, asset, type, date and document version. Filtering after the search can return too few results.
 - **Apply permissions in the router and again in the shard**, so a missing filter does not expose another tenant's data.
 - **Route to as few shards as possible.** Measured with shards searched in turn: 0.6 ms for a one-shard query and 14 ms across 20. Real fan-out would be parallel and add network time, which is unmeasured.
@@ -66,24 +72,50 @@ flowchart LR
 
 The queue's depth is the back-pressure signal: workers scale on it, and embedding quota caps them.
 
+Writing to object storage, the metadata database, vectors and keywords is not one transaction, so:
+
+- **The database is the source of truth.** A change is recorded there with an outbox entry, in one transaction, and workers apply it to the indexes.
+- **A version goes live in one step.** Its chunks stay hidden until every index has them; then the current-version flag flips. A partial failure leaves the old version visible.
+- **Deletion writes a tombstone first.** Search excludes it at once, and a late worker checks it, so an in-flight ingest cannot bring the document back.
+
 ## Changing the embedding model
 
-Vectors from two models cannot be mixed. Build a second index beside the live one, backfill it from the stored originals, compare both on a fixed evaluation set, switch the router, and keep the old index until the new one is trusted. This doubles index storage for the duration.
+Vectors from two models cannot be mixed. Build a second index beside the live one and write new changes to both while it is backfilled from the stored originals. Compare both on a fixed evaluation set, switch the router in one step, and keep the old index, still updated, until the new one is trusted, so that rolling back is another switch. This doubles index storage and write cost for the duration.
 
 ## Failure
 
 - Each shard has at least two replicas; the router retries the other one.
 - If a shard is still unavailable, the built code fails the whole search. A production system might instead answer with a clear "results are incomplete" notice. For safety questions I would keep failing.
 - Cache query embeddings and frequent results, keyed by tenant, permissions and index version.
+- Back up the database and originals; indexes can be rebuilt from them, but at this size a rebuild takes hours, so snapshot them too. Recovery time and data-loss targets are to be agreed with the client and tested by restoring.
+- Permissions are mastered in the client's identity system and the metadata database. Shards hold a copy, and a revoked permission must reach them before it counts as revoked.
 
 ## What to measure
 
 Recall against exact search on real data, p50 and p95 under concurrent load, filtered recall, ingestion rate, index build and restore time, and cost per million vectors and per thousand queries.
 
+## Engine: a provisional view
+
+| If | I would try first |
+|---|---|
+| The product stays in Postgres with up to about 10 million vectors | pgvector |
+| Filtered, multi-tenant search at around 100 million | Qdrant, self-hosted (my working hypothesis) |
+| A managed Google Cloud service is wanted | Vertex AI Vector Search |
+
+None has been run here, and the 10 million figure is a rule of thumb, not a measurement. No choice is firm until they are compared on the same ground truth.
+
+## Cost drivers
+
+Not estimated. What it depends on:
+
+- index memory times the number of replicas;
+- SSD for full vectors (286 GB at 100 million) and database storage;
+- embedding the corpus once, and again at each model change;
+- per query: an embedding call, and any language model calls;
+- object storage and transfer for images and sensor history.
+
 ## Not decided
 
-- **Engine.** pgvector, Qdrant and a managed service such as Vertex AI Vector Search are candidates. None has been run here.
-- **Cost.** Not estimated: it depends on the engine, replicas and query volume.
 - **Images.** The product has no image vectors yet, and their size and recall are unmeasured.
 - **Offline or edge sites.** A local subset of the index is possible but not designed.
 
