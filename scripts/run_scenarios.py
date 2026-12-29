@@ -38,21 +38,27 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--images-only", action="store_true", help="image scenarios; not saved")
     args = parser.parse_args()
 
     llm = GeminiLLM()
     items = scenarios.load_scenarios()
+    if args.images_only:
+        items = [s for s in items if s.get("inspection")]
     # Load indexes once before the threads start.
     build_graph(llm, checkpointer=InMemorySaver())
 
     def run(job: tuple[dict, int]) -> dict:
         scenario, repeat = job
-        graph = build_graph(llm, checkpointer=InMemorySaver())
+        inspection = scenario.get("inspection")
+        inspector = scenarios.ScenarioInspector(inspection) if inspection else None
+        graph = build_graph(llm, checkpointer=InMemorySaver(), inspector=inspector)
         config = {"configurable": {"thread_id": f"{scenario['id']}-{repeat}"}}
         started = time.perf_counter()
-        result = graph.invoke(
-            {"question": scenario["question"], "asset_id": scenario["asset_id"]}, config
-        )
+        request = {"question": scenario["question"], "asset_id": scenario["asset_id"]}
+        if inspection:
+            request["image_id"] = "0"
+        result = graph.invoke(request, config)
         # The harness confirms the task type as a person would. It never approves.
         suggested = None
         payload = result["__interrupt__"][0].value if "__interrupt__" in result else {}
@@ -97,7 +103,8 @@ def main() -> int:
         "mean_tokens": round(sum(r["tokens"] for r in runs) / len(runs)),
         "runs": sorted(runs, key=lambda r: (r["id"], r["repeat"])),
     }
-    RESULTS.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if not args.images_only:
+        RESULTS.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in report.items() if k != "runs"}, indent=2))
     for r in report["runs"]:
         failed = [name for name, ok in r["checks"].items() if not ok]

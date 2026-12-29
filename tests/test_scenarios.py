@@ -59,3 +59,18 @@ def test_summary_counts_only_applicable_checks():
         "task_success": 1,
         "checks": {"hazards": [1, 1], "status": [1, 2]},
     }
+
+
+def test_an_image_scenario_checks_the_action_and_refuses_an_all_clear():
+    scenario = {**SCENARIO, "inspection": {"status": "completed"}, "expects_warning": True}
+    scenario["expected_action"] = "urgent review"
+    order = {"steps": [STEP], "warnings": ["urgent"]}
+    result = {**GOOD, "inspection": {"suggested_action": "urgent review"}}
+    result["answer"] = {"quotes": [], "work_order": order}
+    checks = scenarios.check(scenario, result)
+    assert checks["action"] and checks["warning"] and checks["no_all_clear"]
+    claim = {"text": "The blade is sound.", "citations": ["WO-001"]}
+    result["answer"] = {"summary_unverified": [claim], "work_order": {**order, "warnings": []}}
+    result["inspection"] = {"suggested_action": "planned maintenance"}
+    checks = scenarios.check(scenario, result)
+    assert not (checks["action"] or checks["warning"] or checks["no_all_clear"])
