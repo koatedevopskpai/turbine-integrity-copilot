@@ -66,3 +66,15 @@
 - **Status:** Accepted
 - **Decision:** Allow 180 seconds per model call and retry once on rate limits and server faults.
 - **Rationale:** A 60-second limit failed 8 of 48 scenario runs in the drafter. The trade-off is a longer worst-case wait; streaming and a latency budget come later.
+
+## ADR-012: Keep the verifier strict and change the drafter instead
+
+- **Status:** Accepted
+- **Decision:** For job requests with only past records, the drafter reports them as history, code labels each claim's source and adds an on-site check as the first step. The verifier instruction is unchanged.
+- **Rationale:** Relaxing the verifier to accept inferred checks let an invented torque value and a false approved procedure through the probe.
+
+## ADR-013: Check numbers in code as well as with the verifier
+
+- **Status:** Accepted
+- **Decision:** Withhold a claim, or a work order, that states a number absent from the cited passages.
+- **Rationale:** The model verifier passed an invented torque value in some probe runs. A code check is repeatable and can only make the gate stricter. It may withhold a correct claim that words a number differently.

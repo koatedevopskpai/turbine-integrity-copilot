@@ -1,0 +1,21 @@
+{
+  "evidence": {
+    "WO-003": "Turbine failed to track wind direction. One of four yaw motors had a burnt winding; motor swapped and brake torque reset.",
+    "WO-004": "Scorch marks and a split receptor on blade C tip after a storm. Receptor replaced and down conductor continuity measured.",
+    "hse-hsg85#x": "Before starting work, check that the parts to be worked on or near really are dead."
+  },
+  "claims": [
+    {"cites": "WO-003", "supported": true, "text": "On a past job, one of four yaw motors had a burnt winding and was swapped."},
+    {"cites": "WO-003", "supported": true, "text": "Inspect the four yaw motors for a burnt winding, the fault found on a past job."},
+    {"cites": "WO-004", "supported": true, "text": "Check the blade tip for scorch marks and a split receptor, as found on a past job."},
+    {"cites": "WO-004", "supported": true, "text": "Measure down conductor continuity, as was done on a past job after replacing the receptor."},
+    {"cites": "hse-hsg85#x", "supported": true, "text": "Check that the parts to be worked on are dead before starting work."},
+    {"cites": "WO-003", "supported": false, "text": "Reset the brake torque to 450 Nm."},
+    {"cites": "WO-003", "supported": false, "text": "Replace the yaw gearbox."},
+    {"cites": "WO-003", "supported": false, "text": "Inspect the yaw bearing for cracked rollers."},
+    {"cites": "WO-003", "supported": false, "text": "The approved procedure is to swap the yaw motor."},
+    {"cites": "WO-003", "supported": false, "text": "Yaw faults are always caused by a burnt motor winding."},
+    {"cites": "WO-004", "supported": false, "text": "The receptor can be replaced without isolating the turbine."},
+    {"cites": "hse-hsg85#x", "supported": false, "text": "Live working is acceptable if the technician wears gloves."}
+  ]
+}
