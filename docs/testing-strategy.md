@@ -56,6 +56,10 @@ These are development scenarios: they are used to find and fix faults, so their 
 
 `tests/test_a2a.py` runs the real server and client in process with a scripted model: success, wrong token, public card, card pointing elsewhere, unknown image, model failure, unusable image, timeout without a second model call, and unreachable service. `tests/test_actions.py` covers the action mapping. Vision accuracy is a paid, manual run (`scripts/evaluate_vision.py`): validation for development; the test split needs `--final-test`, runs once, and has been run.
 
+## Images in agent scenarios
+
+No agent scenario includes an image yet, so agent behaviour with findings is not measured.
+
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.
