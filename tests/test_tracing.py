@@ -106,3 +106,12 @@ def test_a_failing_tool_leaves_no_detail_in_spans(exporter):
             mcp.search_documents("ladder")
     spans = exporter.get_finished_spans()
     assert "secret" not in " ".join(f"{dict(s.attributes)} {s.events} {s.status}" for s in spans)
+
+
+def test_only_results_are_counted_as_outcomes(monkeypatch):
+    counted = []
+    monkeypatch.setattr(observability._outcomes, "add", lambda n, attrs: counted.append(attrs))
+    for outcome in ("running", "answered", None):
+        observability.event("node", node="x", status="ok", ms=1, outcome=outcome)
+    observability.event("node", node="x", status="error", ms=1)
+    assert [a["outcome"] for a in counted] == ["answered", "failed"]

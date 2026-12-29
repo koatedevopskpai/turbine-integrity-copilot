@@ -36,7 +36,12 @@ from turbine_integrity_copilot.vision.client import A2AInspector  # noqa: E402
 
 def stdio_server() -> StdioServerParameters:
     """Start the tool server as a child process, passing only what Vertex needs."""
-    names = ("GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION", "GOOGLE_APPLICATION_CREDENTIALS")
+    names = (
+        "GOOGLE_CLOUD_PROJECT",
+        "GOOGLE_CLOUD_LOCATION",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "OTEL_EXPORTER_OTLP_ENDPOINT",
+    )
     env = get_default_environment() | {n: os.environ[n] for n in names if os.environ.get(n)}
     return StdioServerParameters(
         command=sys.executable, args=[str(ROOT / "scripts" / "run_mcp_server.py")], env=env

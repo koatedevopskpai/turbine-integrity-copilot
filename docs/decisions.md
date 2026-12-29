@@ -159,3 +159,11 @@
 - **Decision:** `config/prices.toml` holds dated list prices for non-global endpoints. Each model call is priced by the model reported and the day. The request total is kept in state, logged and capped at USD 0.25, checked before each call. A model with no price is counted as unpriced, never as free.
 - **Consequences:** Prices must be maintained by hand.
 - **Limits:** An estimate, not a bill: discounts, cached input and long-context rates are ignored. The request total leaves out the vision call (logged by that service) and query embeddings (not logged). Failed or truncated calls are not priced, though some are billed. One call can take a request past the cap.
+
+## ADR-023: OpenTelemetry with a local dashboard
+
+- **Status:** Accepted
+- **Context:** Event logs gave one trace ID but no timing view, nesting or aggregate measures.
+- **Decision:** Spans for each request, node and model call, using the request's trace ID; the A2A request carries a W3C trace header, and the MCP SDK carries its own. Metrics for step and model latency, tokens, estimated cost and outcomes. Export is OTLP over HTTP and off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. Locally, `grafana/otel-lgtm` 0.44.0 holds traces and metrics with one provisioned dashboard. The A2A SDK's own tracing is switched off as too noisy.
+- **Consequences:** Spans and metrics carry only the fields the event logs carry, and never exception messages.
+- **Limits:** Local only, with Grafana's default login, bound to this machine. No alerts, service-level objectives, sampling or retention policy. No cloud export. Query embeddings have no span or cost. Short-lived processes make separate metric series, so the dashboard sums their last values rather than showing rates.

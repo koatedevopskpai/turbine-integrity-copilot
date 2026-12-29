@@ -68,6 +68,10 @@ Six scenarios supply a fixed inspection: urgent, non-urgent, unusable, no findin
 
 `tests/test_observability.py` checks that one trace ID reaches the graph events, the inspector and the MCP audit, that question text is not logged, that a malformed ID from a caller is replaced, and that a truncated reply is named and fails closed.
 
+## Tracing
+
+`tests/test_tracing.py` uses an in-memory exporter to check one trace across the workflow, the vision service and MCP, the nesting of the vision span, and that questions, passages and exception messages are absent from spans. The dashboard queries are not tested automatically; they were checked once by hand against live traffic.
+
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.

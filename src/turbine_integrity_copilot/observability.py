@@ -98,7 +98,8 @@ def _measure(name: str, fields: dict) -> None:
     if name == "node":
         _node_time.record(seconds, {"node": fields["node"], "status": fields["status"]})
         outcome = "failed" if fields["status"] == "error" else fields.get("outcome")
-        if outcome:
+        # "running" is the state between steps, not a result.
+        if outcome and outcome != "running":
             _outcomes.add(1, {"outcome": outcome})
     elif name == "llm_call":
         role = {"role": fields["role"]}
