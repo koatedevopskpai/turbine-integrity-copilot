@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import hmac
 from pathlib import Path
 
 from a2a.helpers import get_data_parts, new_data_part, new_task_from_user_message
@@ -27,7 +26,7 @@ from starlette.middleware import Middleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from turbine_integrity_copilot import observability
+from turbine_integrity_copilot import auth, observability
 
 from .images import read_jpeg
 from .model import VisionModel
@@ -135,24 +134,30 @@ class InspectExecutor(AgentExecutor):
 
 
 class BearerAuth:
-    """Everything except the public Agent Card needs the token."""
+    """Everything except the public Agent Card needs a signed token with the inspection scope."""
 
-    def __init__(self, app, token: str) -> None:
-        self.app, self.expected = app, f"Bearer {token}".encode()
+    def __init__(self, app, verifier: auth.TokenVerifier) -> None:
+        self.app, self.verifier = app, verifier
 
     async def __call__(self, scope, receive, send) -> None:
         if scope["type"] == "http" and scope["path"] != CARD_PATH:
-            given = Request(scope).headers.get("authorization", "").encode()
-            if not hmac.compare_digest(given, self.expected):
+            given = Request(scope).headers.get("authorization", "")
+            kind, _, token = given.partition(" ")
+            try:
+                who = self.verifier.verify(token if kind == "Bearer" else None)
+            except auth.AuthError:
                 await JSONResponse({"error": "unauthorised"}, 401)(scope, receive, send)
+                return
+            if auth.VISION_SCOPE not in who.scopes:
+                await JSONResponse({"error": "forbidden"}, 403)(scope, receive, send)
                 return
         await self.app(scope, receive, send)
 
 
-def build_app(*, model: VisionModel, image_dir: Path, token: str, url: str) -> Starlette:
-    if len(token) < 16:
-        raise ValueError("the service token must be at least 16 characters")
+def build_app(
+    *, model: VisionModel, image_dir: Path, verifier: auth.TokenVerifier, url: str
+) -> Starlette:
     card = agent_card(url)
     handler = DefaultRequestHandler(InspectExecutor(model, image_dir), InMemoryTaskStore(), card)
     routes = create_agent_card_routes(card) + create_jsonrpc_routes(handler, "/")
-    return Starlette(routes=routes, middleware=[Middleware(BearerAuth, token=token)])
+    return Starlette(routes=routes, middleware=[Middleware(BearerAuth, verifier=verifier)])

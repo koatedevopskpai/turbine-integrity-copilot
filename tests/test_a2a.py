@@ -10,6 +10,7 @@ import pytest
 from PIL import Image
 from pydantic import ValidationError
 
+from turbine_integrity_copilot import auth
 from turbine_integrity_copilot.vision.client import (
     A2AInspector,
     ImageUnusable,
@@ -19,7 +20,9 @@ from turbine_integrity_copilot.vision.schemas import Finding, VisionOutput
 from turbine_integrity_copilot.vision.service import build_app
 
 URL = "http://vision.test"
-TOKEN = "test-token-0123456789"
+ISSUER = auth.LocalIssuer()
+VERIFIER = ISSUER.verifier(auth.VISION_AUDIENCE)
+TOKEN = ISSUER.token("supervisor", auth.VISION_AUDIENCE, [auth.VISION_SCOPE])
 TRACE = "0" * 32
 FOUND = VisionOutput(image_usable=True, findings=[Finding(defect="crack", confidence=0.9)])
 
@@ -45,7 +48,7 @@ def images(tmp_path):
 
 
 def _client(images, model=None, *, token=TOKEN, url=URL, **kwargs):
-    app = build_app(model=model or ScriptedVision(), image_dir=images, token=TOKEN, url=url)
+    app = build_app(model=model or ScriptedVision(), image_dir=images, verifier=VERIFIER, url=url)
     return A2AInspector(URL, token, transport=httpx.ASGITransport(app=app), **kwargs)
 
 
@@ -63,12 +66,12 @@ def test_findings_come_back_with_the_trace_id(images):
 
 def test_a_wrong_token_is_refused_and_no_model_is_called(images):
     model = ScriptedVision()
-    assert _reason(_client(images, model, token="wrong-token-0123456789")) == "unauthorised"
+    assert _reason(_client(images, model, token="not-a-token")) == "unauthorised"
     assert model.calls == 0
 
 
 def test_the_card_is_public_and_declares_bearer_authentication(images):
-    app = build_app(model=ScriptedVision(), image_dir=images, token=TOKEN, url=URL)
+    app = build_app(model=ScriptedVision(), image_dir=images, verifier=VERIFIER, url=URL)
 
     async def fetch():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=URL) as http:

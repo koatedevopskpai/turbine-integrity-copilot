@@ -13,7 +13,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from PIL import Image
 
-from turbine_integrity_copilot import observability
+from turbine_integrity_copilot import auth, observability
 from turbine_integrity_copilot.agents.graph import build_graph
 from turbine_integrity_copilot.agents.schemas import Draft, Plan, Quote, SearchQueries, Verdicts
 from turbine_integrity_copilot.llm.fake import ScriptedLLM
@@ -23,7 +23,10 @@ from turbine_integrity_copilot.vision.client import A2AInspector
 from turbine_integrity_copilot.vision.schemas import Finding, VisionOutput
 from turbine_integrity_copilot.vision.service import build_app
 
-URL, TOKEN = "http://vision.test", "test-token-0123456789"
+URL = "http://vision.test"
+ISSUER = auth.LocalIssuer()
+VERIFIER = ISSUER.verifier(auth.VISION_AUDIENCE)
+TOKEN = ISSUER.token("supervisor", auth.VISION_AUDIENCE, [auth.VISION_SCOPE])
 PLAN = Plan(in_scope=True, needs_work_history=False, wants_work_order=False, hazards=[])
 
 
@@ -47,7 +50,7 @@ class _Vision:
 
 def test_one_trace_covers_the_graph_the_vision_service_and_mcp(exporter, tmp_path, caplog):
     Image.new("RGB", (32, 32), "white").save(tmp_path / "7.jpg")
-    app = build_app(model=_Vision(), image_dir=tmp_path, token=TOKEN, url=URL)
+    app = build_app(model=_Vision(), image_dir=tmp_path, verifier=VERIFIER, url=URL)
     inspector = A2AInspector(URL, TOKEN, transport=httpx.ASGITransport(app=app))
     with caplog.at_level(logging.INFO), MCPSearch(build_server(retriever="bm25")) as mcp:
         hit = mcp.search_documents("ladder", top_k=1)[0]

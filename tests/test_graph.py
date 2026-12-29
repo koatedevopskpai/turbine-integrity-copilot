@@ -7,7 +7,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from pydantic import ValidationError
 
-from turbine_integrity_copilot import procedures
+from turbine_integrity_copilot import auth, procedures
 from turbine_integrity_copilot.agents import safety
 from turbine_integrity_copilot.agents.graph import Budgets, build_graph
 from turbine_integrity_copilot.agents.schemas import (
@@ -45,13 +45,27 @@ QUOTE = Quote(source="doc#1", text="Isolate the supply first.")
 NOTE = Statement(text="The guide covers isolation.", citations=["doc#1"])
 ANSWER = Draft(answerable=True, quotes=[QUOTE], summary=[NOTE])
 TASK = "yaw_fault_investigation"
-CONFIRM = {"task_type": TASK, "confirmed_by": "A. Engineer"}
+CONFIRM = {"task_type": TASK}
+APPROVE = {"approved": True}
+ISSUER = auth.LocalIssuer()
+AUTHORISE = auth.authoriser(ISSUER.verifier(auth.WORKFLOW_AUDIENCE))
+
+
+def _token(subject="engineer-1", scopes=(auth.CONFIRM_SCOPE, auth.APPROVE_SCOPE), **claims):
+    claims.setdefault("audience", auth.WORKFLOW_AUDIENCE)
+    return ISSUER.token(subject, claims.pop("audience"), list(scopes), **claims)
+
+
+def _resume(graph, decision, token=None, *, anonymous=False):
+    with auth.credential(None if anonymous else token or _token()):
+        return graph.invoke(Command(resume=decision), CONFIG)
 
 
 def _run(llm, *, asset="WT-01", budgets=None, question="Check the converter cabinet"):
     graph = build_graph(
         llm,
         checkpointer=InMemorySaver(),
+        authorise=AUTHORISE,
         budgets=budgets or Budgets(),
         search_documents=_search,
         search_work_orders=_search,
@@ -67,7 +81,7 @@ def _job(llm=None, *, decision=CONFIRM, asset="WT-01"):
     graph, result = _run(llm, asset=asset, question="Investigate the yaw fault")
     if asset:
         assert result["__interrupt__"][0].value["suggested_task_type"] == TASK
-        result = graph.invoke(Command(resume=decision), CONFIG)
+        result = _resume(graph, decision)
     return graph, result
 
 
@@ -94,20 +108,19 @@ def test_work_order_is_every_step_of_the_approved_procedure_and_waits_for_approv
     assert order["procedure_id"] == procedure.id and order["mock"] is True
     assert paused["status"] == "awaiting_approval"
     assert "competent person" in paused["__interrupt__"][0].value["notice"]
-    done = graph.invoke(Command(resume={"approved": True, "approver": "A. Planner"}), CONFIG)
+    done = _resume(graph, APPROVE, _token("planner-7"))
     assert done["status"] == "approved"
     assert "not a turbine manufacturer's procedure" in done["notice"]
 
 
-def test_anything_but_an_explicit_named_yes_rejects():
+def test_anything_but_an_explicit_yes_rejects():
     for decision in (
-        {"approved": True, "approver": ""},
-        {"approved": "yes", "approver": "A"},
-        {"approved": False, "approver": "A"},
+        {"approved": "yes"},
+        {"approved": False},
         "approve",
     ):
         graph, _ = _job()
-        assert graph.invoke(Command(resume=decision), CONFIG)["status"] == "rejected"
+        assert _resume(graph, decision)["status"] == "rejected"
 
 
 def test_no_work_order_without_an_asset():
@@ -120,9 +133,8 @@ def test_no_work_order_without_an_asset():
 @pytest.mark.parametrize(
     "decision",
     [
-        {"task_type": None, "confirmed_by": "A"},
-        {"task_type": TASK, "confirmed_by": ""},
-        {"task_type": "pitch_bearing_replacement", "confirmed_by": "A"},
+        {"task_type": None},
+        {"task_type": "pitch_bearing_replacement"},
         "yes",
     ],
 )
@@ -134,7 +146,7 @@ def test_without_a_confirmed_task_there_is_no_work_order(decision):
 
 
 def test_the_person_choice_overrides_the_model_suggestion():
-    decision = {"task_type": "leading_edge_repair", "confirmed_by": "A"}
+    decision = {"task_type": "leading_edge_repair"}
     _, paused = _job(decision=decision)
     order = paused["__interrupt__"][0].value["work_order"]
     assert order["procedure_id"] == procedures.approved("leading_edge_repair", "WT-01").id
@@ -236,6 +248,7 @@ def test_no_evidence_is_unanswered_with_the_notice():
     graph = build_graph(
         ScriptedLLM(_plan(), QUERIES),
         checkpointer=InMemorySaver(),
+        authorise=AUTHORISE,
         search_documents=lambda *a, **k: [],
         search_work_orders=lambda *a, **k: [],
     )
@@ -255,6 +268,7 @@ def test_job_request_without_an_asset_still_searches_work_history():
     graph = build_graph(
         ScriptedLLM(_plan(wants_work_order=True), QUERIES, ANSWER, Verdicts()),
         checkpointer=InMemorySaver(),
+        authorise=AUTHORISE,
         search_documents=_search,
         search_work_orders=history,
     )
@@ -310,6 +324,7 @@ def _inspected(inspector):
     graph = build_graph(
         llm,
         checkpointer=InMemorySaver(),
+        authorise=AUTHORISE,
         search_documents=_search,
         search_work_orders=_search,
         inspector=inspector,
@@ -347,13 +362,14 @@ def _job_with_image(inspector):
     graph = build_graph(
         llm,
         checkpointer=InMemorySaver(),
+        authorise=AUTHORISE,
         search_documents=_search,
         search_work_orders=_search,
         inspector=inspector,
     )
     state = {"question": "Investigate the yaw fault", "asset_id": "WT-01", "image_id": "7"}
     asked = graph.invoke(state, CONFIG)["__interrupt__"][0].value
-    paused = graph.invoke(Command(resume=CONFIRM), CONFIG)
+    paused = _resume(graph, CONFIRM)
     return asked, paused["__interrupt__"][0].value["work_order"]
 
 
@@ -382,6 +398,7 @@ def test_image_findings_answer_only_when_the_request_is_answerable(answerable, s
     graph = build_graph(
         llm,
         checkpointer=InMemorySaver(),
+        authorise=AUTHORISE,
         search_documents=_search,
         search_work_orders=_search,
         inspector=_Inspector([Finding(defect="crack", confidence=0.9)]),
@@ -390,3 +407,59 @@ def test_image_findings_answer_only_when_the_request_is_answerable(answerable, s
     result = graph.invoke(state, CONFIG)
     assert result["status"] == status
     assert result["inspection"]["suggested_action"] == "urgent review"
+
+
+@pytest.mark.parametrize(
+    ("token", "reason"),
+    [
+        (None, "no token was given"),
+        ("not-a-token", "the token is not valid"),
+        (_token(ttl=-120), "the token has expired"),
+        (_token(audience=auth.MCP_AUDIENCE), "the token is for another service"),
+        (_token(iss="urn:someone-else"), "the token is from another issuer"),
+        (_token(scopes=[auth.CONFIRM_SCOPE]), "lacks the scope work_order:approve"),
+        (
+            auth.LocalIssuer().token("x", auth.WORKFLOW_AUDIENCE, [auth.APPROVE_SCOPE]),
+            "unknown signing key",
+        ),
+    ],
+)
+def test_a_refused_token_approves_nothing_and_the_order_keeps_waiting(token, reason):
+    graph, _ = _job()
+    refused = _resume(graph, APPROVE, token, anonymous=token is None)
+    assert refused["status"] == "awaiting_approval" and not refused.get("approval")
+    assert reason in refused["__interrupt__"][0].value["error"]
+    # The request is still open, and the next decision is the one that counts.
+    done = _resume(graph, {"approved": False}, _token("planner-7"))
+    assert done["status"] == "rejected"
+    assert done["approval"] == {"approved": False, "approver": "planner-7"}
+
+
+def test_names_come_from_the_token_and_typed_names_are_ignored():
+    graph, _ = _job(decision={"task_type": TASK, "confirmed_by": "Someone Else"})
+    done = _resume(graph, {"approved": True, "approver": "Someone Else"}, _token("planner-7"))
+    assert done["task_confirmation"]["confirmed_by"] == "engineer-1"
+    assert done["approval"]["approver"] == "planner-7"
+
+
+def test_confirming_a_task_needs_its_own_scope():
+    llm = ScriptedLLM(_plan(wants_work_order=True, task_type=TASK), QUERIES, ANSWER, Verdicts())
+    graph, _ = _run(llm, question="Investigate the yaw fault")
+    refused = _resume(graph, CONFIRM, _token(scopes=[auth.APPROVE_SCOPE]))
+    assert not refused.get("task_confirmation") and refused["llm_calls"] == 1
+    assert "task:confirm" in refused["__interrupt__"][0].value["error"]
+
+
+def test_the_token_is_not_kept_in_the_checkpoint():
+    graph, _ = _job()
+    token = _token("planner-7")
+    _resume(graph, APPROVE, token)
+    history = list(graph.get_state_history(CONFIG))
+    saver = graph.checkpointer
+    assert history and token not in repr(history)
+    assert token not in repr(dict(saver.storage)) + repr(dict(saver.writes))
+
+
+def test_without_a_verifier_nothing_can_be_confirmed():
+    with pytest.raises(auth.AuthError, match="not configured"):
+        auth.authoriser(None)(auth.APPROVE_SCOPE)

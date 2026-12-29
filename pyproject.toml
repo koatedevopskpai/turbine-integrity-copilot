@@ -17,6 +17,7 @@ dependencies = [
     "pillow>=11",
     "pydantic>=2.0",
     "pydantic-settings>=2.0",
+    "pyjwt[crypto]>=2.10",
     "pystemmer>=2.2",
     "python-dotenv>=1.0",
     "uvicorn>=0.30",

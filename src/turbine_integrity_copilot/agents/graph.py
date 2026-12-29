@@ -17,7 +17,7 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from turbine_integrity_copilot import observability, procedures
+from turbine_integrity_copilot import auth, observability, procedures
 from turbine_integrity_copilot.cost import cost_usd
 from turbine_integrity_copilot.llm.base import LLM, Reply, Schema
 from turbine_integrity_copilot.retrieval import tools
@@ -74,8 +74,9 @@ class State(TypedDict, total=False):
     status: str
     reason: str
     notice: str
-    approval: dict
-    task_confirmation: dict
+    approval: dict | None
+    task_confirmation: dict | None
+    auth_error: str | None
     procedure: dict | None
     llm_calls: int
     tokens: int
@@ -247,8 +248,10 @@ def build_graph(
     search_documents: Callable[..., list[Hit]] = tools.search_documents,
     search_work_orders: Callable[..., list[Hit]] = tools.search_work_orders,
     inspector: Inspector | None = None,
+    authorise: auth.Authorise | None = None,
 ):
     """Compile the workflow. A checkpointer is required for the approval interrupt."""
+    authorise = authorise or auth.authoriser(None)  # nothing can be confirmed or approved
 
     def guarded(name: str, step: Callable[[State, _Meter], dict]):
         def node(state: State) -> dict:
@@ -296,7 +299,14 @@ def build_graph(
                 reason="outside the scope of this assistant",
                 notice=GUIDANCE_NOTICE,
             )
-        return ask.update(plan=plan.model_dump(), status="running")
+        # A new request never inherits an earlier confirmation or approval.
+        return ask.update(
+            plan=plan.model_dump(),
+            status="running",
+            task_confirmation=None,
+            approval=None,
+            auth_error=None,
+        )
 
     def confirm_task(state: State) -> dict:
         """A person picks the task type. Not wrapped, because the interrupt must propagate."""
@@ -308,14 +318,20 @@ def build_graph(
                 "asset_id": state["asset_id"],
                 "inspection": state.get("inspection"),
                 "warnings": _warnings(state.get("inspection")),
+                "required_scope": auth.CONFIRM_SCOPE,
+                "error": state.get("auth_error"),
             }
         )
-        decision = decision if isinstance(decision, dict) else {}
-        name = str(decision.get("confirmed_by", "")).strip()
-        chosen = decision.get("task_type") if name else None
-        chosen = chosen if chosen in options else None
-        record = {"task_type": chosen, "confirmed_by": name}
         observability.use_trace_id(state.get("trace_id"))
+        try:
+            who = authorise(auth.CONFIRM_SCOPE)
+        except auth.AuthError as exc:
+            observability.event("authorisation_denied", action="task_confirmation")
+            return {"auth_error": str(exc)}
+        decision = decision if isinstance(decision, dict) else {}
+        chosen = decision.get("task_type")
+        chosen = chosen if chosen in options else None
+        record = {"task_type": chosen, "confirmed_by": who.subject}
         observability.event("task_confirmation", task_type=chosen, confirmed=bool(chosen))
         try:
             found = procedures.approved(chosen, state["asset_id"]) if chosen else None
@@ -326,6 +342,7 @@ def build_graph(
                 "notice": GUIDANCE_NOTICE,
             }
         return {
+            "auth_error": None,
             "task_confirmation": record,
             "procedure": found.model_dump(mode="json") if found else None,
             "trace": [{"node": "confirm_task", **record}],
@@ -552,15 +569,22 @@ def build_graph(
                 "safety": state["safety"],
                 "inspection": state.get("inspection"),
                 "notice": GUIDANCE_NOTICE,
+                "required_scope": auth.APPROVE_SCOPE,
+                "error": state.get("auth_error"),
             }
         )
-        approver = str(decision.get("approver", "")).strip() if isinstance(decision, dict) else ""
-        # Only an explicit True from a named person approves.
-        approved = bool(approver) and decision.get("approved") is True
-        record = {"approved": approved, "approver": approver}
         observability.use_trace_id(state.get("trace_id"))
+        try:
+            who = authorise(auth.APPROVE_SCOPE)
+        except auth.AuthError as exc:
+            observability.event("authorisation_denied", action="approval")
+            return {"auth_error": str(exc)}
+        # Only an explicit True approves, and the name comes from the verified token.
+        approved = isinstance(decision, dict) and decision.get("approved") is True
+        record = {"approved": approved, "approver": who.subject}
         observability.event("approval", approved=approved)
         return {
+            "auth_error": None,
             "approval": record,
             "status": "approved" if approved else "rejected",
             "notice": GUIDANCE_NOTICE,
@@ -582,6 +606,11 @@ def build_graph(
             return "confirm_task"
         return "retrieval"
 
+    def after_confirmation(state: State) -> str:
+        if state.get("status") == "failed":
+            return END
+        return "retrieval" if state.get("task_confirmation") else "confirm_task"
+
     graph = StateGraph(State)
     graph.add_node("supervisor", guarded("supervisor", supervisor))
     graph.add_node("confirm_task", confirm_task)
@@ -593,13 +622,15 @@ def build_graph(
     graph.add_node("approval", approval)
     graph.add_edge(START, "supervisor")
     for source, target in [
-        ("confirm_task", "retrieval"),
         ("retrieval", "safety_rules"),
         ("safety_rules", "drafter"),
         ("drafter", "verifier"),
     ]:
         graph.add_conditional_edges(source, unless_stopped(target), [target, END])
     graph.add_conditional_edges("supervisor", after_supervisor, ["inspect_image", END])
+    graph.add_conditional_edges(
+        "confirm_task", after_confirmation, ["confirm_task", "retrieval", END]
+    )
     graph.add_conditional_edges(
         "inspect_image", after_inspection, ["confirm_task", "retrieval", END]
     )
@@ -608,5 +639,9 @@ def build_graph(
         lambda state: "approval" if state["status"] == "awaiting_approval" else END,
         ["approval", END],
     )
-    graph.add_edge("approval", END)
+    graph.add_conditional_edges(
+        "approval",
+        lambda state: END if state.get("approval") else "approval",
+        ["approval", END],
+    )
     return graph.compile(checkpointer=checkpointer)

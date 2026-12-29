@@ -33,3 +33,6 @@ Thumbs.db
 
 # Event logs
 logs/
+
+# Development signing key and token material
+.auth/

@@ -7,7 +7,8 @@ services:
     ports:
       - "127.0.0.1:8801:8801"
     environment:
-      VISION_AGENT_TOKEN: ${VISION_AGENT_TOKEN:?set a token of at least 16 characters}
+      AUTH_ISSUER: ${AUTH_ISSUER:?}
+      AUTH_JWKS: /run/jwks.json
       VISION_PUBLIC_URL: http://127.0.0.1:8801
       VISION_IMAGE_DIR: /images
       GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?}
@@ -15,4 +16,5 @@ services:
       GOOGLE_APPLICATION_CREDENTIALS: /run/adc.json
     volumes:
       - ./data/raw/wtbd/images:/images:ro
+      - ${JWKS_FILE:-./.auth/jwks.json}:/run/jwks.json:ro
       - ${ADC_FILE:?path to application_default_credentials.json}:/run/adc.json:ro
