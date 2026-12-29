@@ -101,12 +101,12 @@ flowchart LR
 uv run python scripts/ask.py "What must be done before anyone works on the converter cabinet?" --asset WT-02
 ```
 
-- Every statement must cite a retrieved passage; unsupported ones are withheld, and a work order with any unsupported step is withheld whole.
+- Every statement must cite a retrieved passage that contains any number it states; unsupported ones are withheld, and a work order with any unsupported step is withheld whole.
 - Every terminal result and approval request says the guidance is not a turbine manufacturer's procedure.
 - A work order stops for a named approver. Nothing is sent or submitted. The approver name is typed and not authenticated until SEC-04 is built.
 - Model calls and tokens are budgeted per request, and errors end the run without a draft.
 
-On 16 development scenarios run 5 times, 80 of 80 runs passed every check. Faults were fixed against these same scenarios, so this shows those faults are gone, not how accurate the agent is; see `docs/success-criteria.md` and `docs/testing-strategy.md`. The verifier alone can pass an invented value, so human approval remains necessary.
+On 16 development scenarios run 5 times, 80 of 80 runs passed every check. Faults were fixed against these same scenarios, so this shows those faults are gone, not how accurate the agent is; see `docs/success-criteria.md` and `docs/testing-strategy.md`. A code check withholds claims with numbers absent from their cited passages. The model verifier can still pass other unsupported claims, so human approval remains necessary.
 
 Not yet done: the checkpointer is in memory, and there are no held-out scenarios.
 
