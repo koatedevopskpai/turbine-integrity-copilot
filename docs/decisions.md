@@ -78,3 +78,14 @@
 - **Status:** Accepted
 - **Decision:** Withhold a claim, or a work order, that states a number absent from the cited passages.
 - **Rationale:** The model verifier passed an invented torque value in some probe runs. A code check is repeatable and can only make the gate stricter. It may withhold a correct claim that words a number differently.
+
+## ADR-014: Verify claims with gemini-3.8-flash; fall back to human review if it fails
+
+- **Status:** Accepted
+- **Context:** With `gemini-3.5-flash-lite` the verifier let unsupported claims through, between 0 and 8 of 35 per probe run.
+- **Pass mark, set before testing:** with the number check in place, no unsupported claim gets through in any try, and no more supported claims are lost than before.
+- **Decision:** Use `gemini-3.8-flash`. `gemini-4-argon` scored the same and costs more.
+- **Result:** No unsupported claim got through in three probe runs (460 tries). The second half of the pass mark was met in two runs and narrowly missed in the third (80% of supported claims kept, against 84% before), on claims the drafter is no longer asked to write.
+- **Also changed:** The stricter verifier showed the drafter turning "should" into "must"; the drafter is now told to keep the source's wording strength.
+- **Cost:** Scenario p95 latency rose from 15.7 s to 35.3 s and tokens by about 20%. The drafter and verifier are now the same model, so their errors may be related.
+- **Fallback to human review:** if a probe run or a review of real output finds an unsupported claim passing, remove the model verifier as a gate. Keep the code checks, show each answer and work order beside its cited passages, and require a named person to accept them. This is not built: today only work orders pause for a person.

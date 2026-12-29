@@ -18,13 +18,17 @@ sys.path.insert(0, str(ROOT / "src"))
 from turbine_integrity_copilot.agents.figures import unsupported_figures  # noqa: E402
 from turbine_integrity_copilot.agents.graph import DATA_RULE, VERIFIER_PROMPT  # noqa: E402
 from turbine_integrity_copilot.agents.schemas import Verdicts  # noqa: E402
-from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
+from turbine_integrity_copilot.llm import gemini  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--model", help="model target from config/models.toml for the verifier")
     args = parser.parse_args()
+    if args.model:
+        gemini.ROLE_TARGETS["verifier"] = args.model
+    print(f"verifier model: {gemini.ROLE_TARGETS['verifier']}")
 
     probe = json.loads((ROOT / "eval" / "verifier_probe.json").read_text(encoding="utf-8"))
     claims = probe["claims"]
@@ -35,7 +39,7 @@ def main() -> int:
         f'<evidence id="{k}">{v}</evidence>' for k, v in probe["evidence"].items()
     )
 
-    llm = GeminiLLM()
+    llm = gemini.GeminiLLM()
     by_code = {
         i
         for i, c in enumerate(claims)

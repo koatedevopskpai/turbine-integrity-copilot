@@ -253,7 +253,9 @@ def build_graph(
         draft = ask(
             "drafter",
             "Answer only from the evidence. Every statement and work order step must cite the "
-            "evidence IDs that support it. General safety guidance applies to specific equipment "
+            "evidence IDs that support it. Keep the strength of the source: never turn 'should', "
+            "'may' or 'consider' into 'must' or a requirement. "
+            "General safety guidance applies to specific equipment "
             "of that type: answer from it, and record in gaps that no equipment-specific "
             "procedure was found. Never supply a value or step the evidence does not give. If "
             f"the evidence does not answer the question, set answerable to false. {task}",

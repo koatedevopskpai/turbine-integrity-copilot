@@ -21,14 +21,14 @@ api_key_env = "DEEPSEEK_API_KEY"
 id = "gemini-3.8-flash"
 provider = "vertex"
 model = "gemini-3.8-flash"
-role = "supervisor-drafter"
+role = "drafting-verification"
 kind = "text"
 
 [[targets]]
 id = "gemini-3.5-flash-lite"
 provider = "vertex"
 model = "gemini-3.5-flash-lite"
-role = "routing-verification"
+role = "routing"
 kind = "text"
 
 [[targets]]

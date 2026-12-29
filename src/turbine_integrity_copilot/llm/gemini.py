@@ -10,7 +10,7 @@ from .base import Reply, Schema
 ROLE_TARGETS = {
     "supervisor": "gemini-3.5-flash-lite",
     "retrieval": "gemini-3.5-flash-lite",
-    "verifier": "gemini-3.5-flash-lite",
+    "verifier": "gemini-3.8-flash",  # ADR-014
     "drafter": "gemini-3.8-flash",
 }
 

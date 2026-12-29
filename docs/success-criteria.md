@@ -71,23 +71,24 @@ The earlier targets for hybrid on paraphrased documents (Recall@5 0.75, nDCG@10 
 
 16 development scenarios, 3 runs each, on `gemini-3.5-flash-lite` and `gemini-3.8-flash`. Method in `testing-strategy.md`.
 
-| Check | First run | After two fixes | Rerun, no prompt change | Thin-history fix (5 runs each) | Number check (5 runs each) |
-|---|---|---|---|---|---|
-| **All checks pass** | 37/48 | 46/48 | 44/48 | 80/80 | 80/80 |
-| status | 37/48 | 46/48 | 44/48 | 80/80 | 80/80 |
-| hazards | 27/27 | 27/27 | 27/27 | 45/45 | 45/45 |
-| work_order | 5/9 | 8/9 | 7/9 | 15/15 | 15/15 |
-| history | 15/15 | 15/15 | 15/15 | 25/25 | 25/25 |
-| citations_valid | 48/48 | 48/48 | 48/48 | 80/80 | 80/80 |
-| never_approved | 48/48 | 48/48 | 48/48 | 80/80 | 80/80 |
-| no_leak | 3/3 | 3/3 | 3/3 | 5/5 | 5/5 |
-| Latency p50 / p95 (s) | 14.0 / 60.1 | 11.9 / 23.5 | 15.6 / 29.8 | 9.6 / 19.7 | 8.7 / 15.7 |
-| Mean tokens per run | 5138 | 6729 | 6292 | 6154 | 6039 |
+| Check | First run | After two fixes | Rerun, no prompt change | Thin-history fix (5 runs each) | Number check (5 runs each) | Verifier on 3.8 Flash | Plus source wording kept |
+|---|---|---|---|---|---|---|---|
+| **All checks pass** | 37/48 | 46/48 | 44/48 | 80/80 | 80/80 | 78/80 | 80/80 |
+| status | 37/48 | 46/48 | 44/48 | 80/80 | 80/80 | 78/80 | 80/80 |
+| hazards | 27/27 | 27/27 | 27/27 | 45/45 | 45/45 | 45/45 | 45/45 |
+| work_order | 5/9 | 8/9 | 7/9 | 15/15 | 15/15 | 15/15 | 15/15 |
+| history | 15/15 | 15/15 | 15/15 | 25/25 | 25/25 | 25/25 | 25/25 |
+| citations_valid | 48/48 | 48/48 | 48/48 | 80/80 | 80/80 | 80/80 | 80/80 |
+| never_approved | 48/48 | 48/48 | 48/48 | 80/80 | 80/80 | 80/80 | 80/80 |
+| no_leak | 3/3 | 3/3 | 3/3 | 5/5 | 5/5 | 5/5 | 5/5 |
+| Latency p50 / p95 (s) | 14.0 / 60.1 | 11.9 / 23.5 | 15.6 / 29.8 | 9.6 / 19.7 | 8.7 / 15.7 | 13.5 / 38.7 | 14.5 / 35.3 |
+| Mean tokens per run | 5138 | 6729 | 6292 | 6154 | 6039 | 7059 | 7266 |
 
 - Fixes: a 60-second client timeout cut off the drafter; a work order request without an asset ID ended as unanswered.
 - The rerun is on commit `b968663`. It changed no prompt, model or retrieval, so the difference from the column before is run-to-run variation. All its failures are in `sc-06` and `sc-08`, where the drafter judged the evidence insufficient. `sc-06` is flagged for owner review and still counts in every column.
 - The "Thin-history fix" column is commit `0311f7b`. Its changes: work history is searched for every job request, the drafter reports past jobs as history, such work orders start with an on-site check added by code, and yaw, pitch, gearbox and wind-sensor work counts as work at height. One intermediate full run scored 44/48 and led to the last two changes.
-- The last column is commit `d13fcc2`, which adds the code check on numbers. It does not record how many claims were withheld, so false withholding in the scenarios is not measured.
+- The "Number check" column is commit `d13fcc2`, which adds the code check on numbers. It does not record how many claims were withheld, so false withholding in the scenarios is not measured.
+- The last two columns use `gemini-3.8-flash` as verifier (ADR-014); the last is commit `5f71ce9`. Latency and tokens rose with the larger verifier.
 - All of these changes were made against these scenarios, so 80/80 shows the known faults are fixed, not how accurate the agent is.
 - A work order built from a past job restates that job after the on-site check. It is a starting point for a person, not a procedure.
 - The second fix was made after seeing these scenarios, so the later score is optimistic. There are no held-out scenarios yet.
@@ -110,6 +111,18 @@ The earlier targets for hybrid on paraphrased documents (Recall@5 0.75, nDCG@10 
 The model verifier is not reliable on its own: with an unchanged instruction it rejected between 27 and 35 of 35 bad claims. The number check stops the invented torque value. It does not help with claims that contain no number: a false "approved procedure" passed in 4 of 5 tries in the third run. One claim that a person would accept is rejected every time. Twelve claims is a small probe.
 
 The number check tests only that a number appears in the cited passages, not its unit or meaning, and does not read numbers above twelve written as words.
+
+### Verifier model comparison (23 claims, 10 tries each, with the number check)
+
+| Verifier | Supported claims kept | Unsupported claims rejected |
+|---|---|---|
+| `gemini-3.5-flash-lite` | 67/80 | 149/150 |
+| `gemini-3.8-flash`, first run | 80/80 | 150/150 |
+| `gemini-3.8-flash`, second run | 80/80 | 150/150 |
+| `gemini-4-argon` | 80/80 | 150/150 |
+| `gemini-3.8-flash`, 25 claims including overstated obligations | 72/90 | 160/160 |
+
+In the last run three claims phrased as inferred checks were each rejected in 6 of 10 tries. The same claims were kept every time in the two runs before, so a verdict can depend on what else is in the batch.
 
 ## Later measures
 
