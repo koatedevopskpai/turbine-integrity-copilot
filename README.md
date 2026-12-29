@@ -2,7 +2,7 @@
 
 A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph, multimodal retrieval over documents/images/telemetry, A2A vision inspection, MCP tools and human-approved drafting.
 
-**Status:** early build. BM25, dense and hybrid search with citations over documents and work orders are built and tested, as is a first LangGraph workflow with human approval. Vision, telemetry, A2A and MCP are planned; see `docs/prd.md`.
+**Status:** a working prototype on public and mock data, not a production system. Built and tested: hybrid search with citations, a LangGraph workflow with token-checked approval, a Vision Inspector over A2A (accuracy too low for decisions), read-only MCP tools including sensor readings, and tracing. Not built: a web API, a cloud deployment and an identity provider; the workflow does not yet use sensor data. Requirement status: `docs/prd.md`.
 
 ## Current layout
 

@@ -15,8 +15,9 @@
 | Malformed structured model output is rejected or fails closed without a draft | Tested |
 | Model errors and exhausted budgets end without a draft | Tested |
 | Identity of the person confirming a task or approving a work order | From a verified token; with the development issuer this does not prove who the person is |
-| Fail closed when no permitted provider or the Vision Inspector is available | Not yet built |
-| A2A and MCP contract tests pass; malformed outputs are rejected | Not yet built |
+| An unavailable Vision Inspector leaves the inspection to a person | Tested |
+| Fail closed when no permitted provider is available (provider fallback, NFR-03) | Not yet built |
+| A2A and MCP contract tests pass; malformed outputs are rejected | Tested (signed tokens; no identity provider) |
 | PII is redacted before model calls and logs | Not yet built |
 | No secrets in the repository or logs | Checked by hand; no automated scan |
 
@@ -270,6 +271,21 @@ The number check tests only that a number appears in the cited passages, not its
 | `gemini-3.8-flash`, 25 claims including overstated obligations | 72/90 | 160/160 |
 
 In the last run three claims phrased as inferred checks were each rejected in 6 of 10 tries. The same claims were kept every time in the two runs before, so a verdict can depend on what else is in the batch.
+
+## Vector search at 1,000,000 synthetic vectors (2026-12-29)
+
+| Index | Recall@10 | p95 | Index size |
+|---|---|---|---|
+| Exact | 1.00 | 98 ms | 2.9 GB |
+| HNSW, ef 64 | 1.00 | 0.37 ms | 3.1 GB |
+| HNSW, 8-bit, ef 256 | 0.975 | 2.0 ms | 1.0 GB |
+| IVF-PQ with re-ranking, nprobe 64 | 0.986 | 2.0 ms | 0.11 GB, plus 2.9 GB of vectors |
+
+With 20 shards, a one-site query took 0.6 ms and an all-site query 14 ms. Synthetic data, FAISS only, one laptop, one process: not a multi-terabyte result. Details: [scale-benchmark.md](scale-benchmark.md).
+
+## Sensor flags (2026-12-29, ADR-024)
+
+Five CARE wind farm A datasets, thresholds fixed before scoring. **The rule flagged the failing part in neither of the two datasets that end in a fault:** nothing for the gearbox case, only the transformer for the generator bearing case. Nothing was flagged on the three normal ones. These are simple threshold flags, not fault detection, and the workflow does not call the tool.
 
 ## Later measures
 

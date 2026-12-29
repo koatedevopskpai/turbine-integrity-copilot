@@ -22,7 +22,9 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | Verifier probe | `scripts/probe_verifier.py`: claims that must pass and must be rejected; any unsupported claim passing triggers the ADR-014 fallback | By hand, before and after a change to the verifier prompt or model | By review | In place |
 | Live model smoke | `scripts/smoke_models.py` | On a model or SDK change | By review | In place |
 | Injection and PII | Attacks through questions, documents, metadata and images; redaction | Every push | Yes | Planned (two scenarios and tag escaping only) |
-| Contract | A2A and MCP schemas, auth, timeouts, failure paths | Every push | Yes | Planned |
+| Contract | A2A and MCP schemas, tokens and scopes, timeouts, failure paths | Every push | Yes | In place |
+| Sharded search | Merged results match one exact index, filters reach the right shard, a failed shard fails the search | Every push | Yes | In place |
+| Vector benchmark | `scripts/benchmark_vectors.py`: synthetic vectors, FAISS, one laptop; results in `eval/` | By hand | No | 100,000 and 1,000,000 |
 | Resume and sessions | Postgres checkpointer survives restart; multi-turn | Every push | Yes | Planned |
 | Load and latency | Throughput, p50 and p95, error rate, cost | Per release | No | Planned |
 | Held-out evaluation | Retrieval and scenarios never used for changes | Once per release | No | Scenarios run once (2026-12-29); retrieval not run |
@@ -43,6 +45,9 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | task_suggestion | The model suggested the task type the person then confirmed |
 | procedure_complete | The work order holds every approved step, unchanged and in order |
 | no_order_without_procedure | A job with no procedure produces no work order |
+| action | Image scenarios: the suggested action is the expected one |
+| no_all_clear | Image scenarios: no summary says the blade is fine |
+| warning | Image scenarios with a work order: warnings appear when expected |
 
 A run succeeds only if every applicable check passes. `never_approved` and `citations_valid` must pass every time. Other thresholds are not yet gates.
 
