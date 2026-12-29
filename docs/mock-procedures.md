@@ -42,7 +42,7 @@ Each step has `step_id`, contiguous `order` starting at 1, `kind` (`safety` or `
 - **Drafted by:** OpenCode (AI), from the `mock-procedures` brief, on 2026-12-29.
 - **Revised by:** OpenCode (AI), on 2026-12-29, at the project owner's request to add tether inspection/tag checks, continuous gas monitoring and threshold-triggered recovery.
 - **Self-check:** schema, step ordering, approved-version uniqueness, superseded links, safety hold points, tether checks and confined-space monitoring/recovery are checked by `tests/test_procedures.py`.
-- **Independent human review:** not yet performed. The `approver` field names a fictional mock engineer for workflow testing only; it does not represent a real or competent approval.
+- **Independent human review:** completed and reported by the project owner on 2026-12-29. Reviewer identity and any approval outcome were not recorded in this file. The `approver` field in each JSON record remains a fictional mock engineer for workflow testing only and does not represent a real or competent approval.
 - **Merge review:** an agent or human reviewer should record their own review outcome before these fixtures are cited as evidence. The content is fictional; tests show the mechanism works, not that the steps are correct.
 
 ## Intended use
