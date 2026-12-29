@@ -184,3 +184,11 @@
 - **Decision:** Benchmark FAISS exact, HNSW, 8-bit HNSW, IVF-PQ and sharded IVF-PQ at 100,000 and 1,000,000 synthetic vectors, with exact neighbours as ground truth and a site filter. Merge shard results by score, which is valid only for one embedding model and metric, and fail the search if a shard fails.
 - **Consequences:** Trade-offs between recall, latency and memory are measured, not assumed (`docs/scale-benchmark.md`).
 - **Limits:** Synthetic, FAISS only, one laptop, one process. The product does not use these indexes yet.
+
+## ADR-026: Signed tokens for people and services
+
+- **Status:** Accepted. Replaces the typed names and the fixed tokens described in ADR-016, ADR-017 and ADR-020.
+- **Context:** Anyone could type any name to approve a work order, and service tokens never expired.
+- **Decision:** Every protected action needs a JSON Web Token signed with RS256, checked for signature, issuer, audience, expiry and scope. Keys come from a JWKS file or HTTPS address, so they can be rotated. Each service has its own audience. The confirmer's and approver's names are the token's subject; typed names are ignored. The token is passed beside the workflow, not in its state, so checkpoints do not hold it. A refused token leaves the request waiting, by looping back through the graph so that a later token cannot be applied to an earlier decision. Without a configured verifier, everything is refused.
+- **Consequences:** MCP over HTTP, the Vision Inspector and `ask.py` now need tokens. stdio MCP is unchanged: it serves the local process that started it.
+- **Limits:** No identity provider is connected. The development issuer proves the checks work, not who someone is. A real provider must issue the `scope` claim, or be mapped to it. No revocation before expiry, no TLS, no rate limit. A token is not bound to one work order, and the same person may both confirm and approve.

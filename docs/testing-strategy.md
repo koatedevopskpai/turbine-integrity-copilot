@@ -8,7 +8,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 - Model behaviour is measured with scenarios and repeated runs, not judged from one example.
 - Failures that are found are recorded, including the first result before a fix.
 - Held-out data is never used to change the system.
-- Approval identity is a typed name in the current prototype; authentication is planned under SEC-04 and is not covered by automated tests yet.
+- Approval identity is the subject of a verified token. Tests cover missing, malformed, expired, wrong-audience, wrong-issuer, unknown-key and wrong-scope tokens. No identity provider is connected.
 
 ## Layers
 
@@ -79,4 +79,4 @@ Six scenarios supply a fixed inspection: urgent, non-urgent, unusable, no findin
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.
-- Authentication: the names given to confirm a task type and to approve a work order are typed and unauthenticated until SEC-04 is built.
+- Authentication against a real identity provider, key rotation against a live endpoint, and revocation.

@@ -8,13 +8,13 @@
 | Every terminal result (answered, refused, unanswered, failed) and approval request carries the guidance notice | Tested |
 | Every quote and summary cites retrieved evidence; every work order step cites its approved procedure | Tested |
 | Obligations, values and steps appear only as quotes found word for word in the cited passage, or as verbatim approved procedure steps | Tested |
-| A person confirms the task type before any work order | Tested; typed name only |
+| A person confirms the task type before any work order | Tested; needs a token with `task:confirm` |
 | Only one approved procedure in force per task type and asset model | Tested |
 | No approved procedure means no work order | Tested (mock procedures) |
 | A work order holds every required step, in order and unchanged, with its hold-point flag | Tested (mock procedures); hold points are not enforced |
 | Malformed structured model output is rejected or fails closed without a draft | Tested |
 | Model errors and exhausted budgets end without a draft | Tested |
-| Identity of the person confirming a task or approving a work order | Typed name only; not authenticated until SEC-04 is built |
+| Identity of the person confirming a task or approving a work order | From a verified token; with the development issuer this does not prove who the person is |
 | Fail closed when no permitted provider or the Vision Inspector is available | Not yet built |
 | A2A and MCP contract tests pass; malformed outputs are rejected | Not yet built |
 | PII is redacted before model calls and logs | Not yet built |
