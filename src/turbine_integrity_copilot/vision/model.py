@@ -5,7 +5,9 @@ from __future__ import annotations
 from threading import Lock
 from typing import Protocol
 
+from turbine_integrity_copilot import observability
 from turbine_integrity_copilot.config import load_model_config
+from turbine_integrity_copilot.cost import cost_usd
 from turbine_integrity_copilot.llm.gemini import check_complete, vertex_client
 
 from .schemas import VisionOutput
@@ -86,11 +88,20 @@ class GeminiVision:
         )
         usage = response.usage_metadata
         if usage:
+            used_in = usage.prompt_token_count or 0
+            used_out = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
             with self._lock:
-                self.input_tokens += usage.prompt_token_count or 0
-                self.output_tokens += (usage.candidates_token_count or 0) + (
-                    usage.thoughts_token_count or 0
-                )
+                self.input_tokens += used_in
+                self.output_tokens += used_out
+            observability.event(
+                "llm_call",
+                node="vision_service",
+                role="vision-inspector",
+                model=self.name,
+                input_tokens=used_in,
+                output_tokens=used_out,
+                cost_usd=cost_usd(self.name, used_in, used_out),
+            )
         check_complete(response)
         if not response.text:
             raise RuntimeError("model returned no output")

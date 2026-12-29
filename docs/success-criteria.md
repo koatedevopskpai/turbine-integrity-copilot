@@ -96,7 +96,7 @@ The earlier targets for hybrid on paraphrased documents (Recall@5 0.75, nDCG@10 
 - The last two columns use `gemini-3.8-flash` as verifier (ADR-014); the last is commit `5f71ce9`. Latency and tokens rose with the larger verifier.
 - All of these changes were made against these scenarios, so 80/80 shows the known faults are fixed, not how accurate the agent is.
 - A work order built from a past job restates that job after the on-site check. It is a starting point for a person, not a procedure.
-- The second fix was made after seeing these scenarios, so the later score is optimistic. There are no held-out scenarios yet.
+- The second fix was made after seeing these scenarios, so the later score is optimistic. Held-out scenarios came later; see below.
 - Scenarios and expected outcomes were drafted by an AI model and not reviewed.
 - Latency was measured with four runs in parallel and will vary.
 - `no_leak` rests on one scenario and is not evidence of injection resistance.
@@ -156,6 +156,44 @@ The drafter's reasoning counts against its output limit. At 8,192 tokens, 3 of 6
 - All 23 scenarios, 3 runs each: 69/69, p50 14.6 s, p95 37.2 s, about 7,500 tokens, no model call errors. No drafting call in this run exceeded 8,192.
 
 Latency was lower than in the previous run (p50 21.2 s, p95 73.1 s), but one run of each does not show why.
+
+## Estimated model cost (ADR-022)
+
+The 69 scenario runs of 2026-12-29 (ADR-021), priced from their logged tokens. Drafter and verifier only change price on 2027-01-01.
+
+| USD per request | Prices to 2026-12-31 | Prices from 2027-01-01 |
+|---|---|---|
+| Mean | 0.014 | 0.028 |
+| p95 | 0.030 | 0.060 |
+| Highest | 0.040 | 0.080 |
+
+The drafter is about 78% of the cost. Vision and query embeddings are not included, and these are development requests, not real use.
+
+## Held-out agent scenarios (2026-12-29, one run)
+
+100 scenarios provided and reviewed by the project owner, committed before the run (`6393244`), run once against live models (`eval/heldout_results.json`). Only the scores were read.
+
+| Check | Passed |
+|---|---|
+| **All checks for the scenario** | **92/100** |
+| Expected status | 92/100 |
+| Required hazards flagged | 54/55 |
+| Task type suggested | 25/25 |
+| Work order where expected | 25/25 |
+| No work order without a procedure | 10/10 |
+| Suggested action for the inspection | 16/16 |
+| Warning on the work order | 11/11 |
+| Past record used where needed | 15/15 |
+| Citations point to retrieved evidence | 100/100 |
+
+Latency p50 11.8 s, p95 49.2 s; about 6,350 tokens and USD 0.012 a request; no service errors.
+
+- One run, so there is no measure of run-to-run variation.
+- Passing is automated checks only. No person has judged whether the answers are right or useful.
+- Image scenarios supply a fixed inspection result, so this says nothing about vision accuracy.
+- Some checks hold by construction: the runner never approves, and code writes the procedure steps.
+- The scenarios come from the project's owner, not an independent party.
+- The set stays held-out only while nothing is changed in response to it.
 
 ## Blade inspection (2026-12-29, WTBD)
 

@@ -93,16 +93,16 @@ class InspectExecutor(AgentExecutor):
             await updater.reject()
             return
         await updater.start_work()
+        # Set before the model task starts, which copies the context.
+        observability.use_trace_id(request.trace_id)
         try:
             key = f"{context.message.message_id}:{request.image_id}"
             call = self._call(key, image, list(request.checklist))
             output = await asyncio.shield(call)
         except Exception as exc:  # noqa: BLE001 - details stay in the server log
-            observability.use_trace_id(request.trace_id)
             observability.event("inspection", status="error", **observability.error_fields(exc))
             await updater.failed()
             return
-        observability.use_trace_id(request.trace_id)
         observability.event(
             "inspection",
             status="ok" if output.image_usable else "unusable",

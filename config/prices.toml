@@ -1,0 +1,27 @@
+# USD per million tokens, standard online requests on non-global endpoints (which `eu` is).
+# Output includes reasoning tokens. Copied 2026-12-29 from
+# https://cloud.google.com/vertex-ai/generative-ai/pricing
+# Check the page again before quoting a figure. An unlisted model is reported as unpriced.
+
+[[price]]
+model = "gemini-3.8-flash"
+until = 2026-12-31
+input = 0.825
+output = 4.125
+
+[[price]]
+model = "gemini-3.8-flash"
+from = 2027-01-01
+input = 1.65
+output = 8.25
+
+[[price]]
+model = "gemini-3.5-flash-lite"
+input = 0.33
+output = 2.75
+
+[[price]]
+model = "gemini-4-argon"
+from = 2026-12-01
+input = 4.40
+output = 22.00
