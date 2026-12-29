@@ -66,7 +66,9 @@ uv run python scripts/build_corpus.py                 # rebuild the corpus from 
 uv run python scripts/build_embeddings.py             # embed new text (needs Vertex access)
 ```
 
-Document search on 26 dev queries:
+Document search on the dev queries.
+
+Paraphrased questions (26):
 
 | Retriever | Recall@5 | nDCG@10 |
 |---|---|---|
@@ -74,7 +76,15 @@ Document search on 26 dev queries:
 | Dense (`gemini-embedding-2`) | 0.92 | 0.80 |
 | Hybrid (rank fusion) | 0.88 | 0.66 |
 
-Dense search currently beats hybrid. Labels were drafted by an AI model and the dev set reviewed by the project owner; the held-out set has not been run. See `docs/success-criteria.md` for the limits of these numbers.
+Identifiers such as standard numbers (18):
+
+| Retriever | Recall@5 | nDCG@10 |
+|---|---|---|
+| BM25 | 1.00 | 0.93 |
+| Dense (`gemini-embedding-2`) | 0.50 | 0.46 |
+| Hybrid (rank fusion) | 1.00 | 0.89 |
+
+Hybrid is the only one that handles both. Labels were drafted by an AI model; the paraphrased questions were reviewed by the project owner, the identifier queries were not, and the held-out set has not been run. See `docs/success-criteria.md` for the limits of these numbers.
 
 Embeddings are cached in `data/embeddings/`, so evaluation and CI need no cloud credentials.
 

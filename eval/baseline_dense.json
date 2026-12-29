@@ -2,27 +2,57 @@
   "retriever": "dense",
   "split": "dev",
   "inputs": {
-    "eval/queries.jsonl": "6759144edcbce3c5ef97f271110eeac9069d09937f2a3f1db977a698acdb763b",
+    "eval/queries.jsonl": "a702cac12b64e5133203fd5336dc8b7457b8887661feb2e4ae01c7f400e01429",
     "data/corpus/chunks.jsonl": "9465ba3fa58350c77668be7c591d3f3e9ef7fb7557446a25065f367d3d536dfc",
     "data/corpus/work_orders.jsonl": "1335598144226f33f15c2a7536eeee229addeb18c6511026580da994fa6f63c9",
-    "data/embeddings/gemini-embedding-2-768.npz": "3170509598d33ed16d8648596a29273272766641f6545d5697b5d4d04b3e08a7"
+    "data/embeddings/gemini-embedding-2-768.npz": "070ce2fad185f37137247e4c8545118bcfa1c5ec58c82e389d21c1508494f6c3"
   },
   "overall": {
-    "n": 32,
-    "recall@5": 0.9375,
-    "recall@10": 1.0,
-    "mrr@10": 0.7852,
-    "ndcg@10": 0.8367
+    "n": 54,
+    "recall@5": 0.7963,
+    "recall@10": 0.8704,
+    "mrr@10": 0.6752,
+    "ndcg@10": 0.7216
   },
   "by_collection": {
     "documents": {
+      "n": 44,
+      "recall@5": 0.75,
+      "recall@10": 0.8409,
+      "mrr@10": 0.6014,
+      "ndcg@10": 0.6584
+    },
+    "work_orders": {
+      "n": 10,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+    }
+  },
+  "by_group": {
+    "documents/identifier": {
+      "n": 18,
+      "recall@5": 0.5,
+      "recall@10": 0.6111,
+      "mrr@10": 0.4074,
+      "ndcg@10": 0.4551
+    },
+    "documents/paraphrase": {
       "n": 26,
       "recall@5": 0.9231,
       "recall@10": 1.0,
       "mrr@10": 0.7357,
       "ndcg@10": 0.799
     },
-    "work_orders": {
+    "work_orders/identifier": {
+      "n": 4,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0
+    },
+    "work_orders/paraphrase": {
       "n": 6,
       "recall@5": 1.0,
       "recall@10": 1.0,

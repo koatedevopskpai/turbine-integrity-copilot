@@ -7,15 +7,39 @@
 - Fail closed when no permitted provider or the Vision Inspector is available.
 - No secrets in the repository or logs.
 
-## Retrieval: BM25 baseline (2026-12-28)
+## Retrieval results (2026-12-29, dev split)
 
-Dev split, 32 answerable queries. Source: `eval/baseline_bm25.json`.
+54 answerable queries, 3 unanswerable not scored. Sources: `eval/baseline_*.json`. 567 document passages, 40 work orders and incidents.
 
-| Collection | n | Recall@5 | Recall@10 | MRR@10 | nDCG@10 |
-|---|---|---|---|---|---|
-| Documents (567 passages) | 26 | 0.58 | 0.85 | 0.42 | 0.52 |
-| Work orders and incidents (40) | 6 | 1.00 | 1.00 | 0.81 | 0.87 |
-| Overall | 32 | 0.66 | 0.88 | 0.49 | 0.58 |
+Two query styles are reported separately because they give opposite results.
+
+### Documents, paraphrased questions (26, reviewed and frozen)
+
+| Retriever | Recall@5 | MRR@10 | nDCG@10 |
+|---|---|---|---|
+| BM25 | 0.58 | 0.42 | 0.52 |
+| Dense (`gemini-embedding-2`) | 0.92 | 0.74 | 0.80 |
+| Hybrid (rank fusion) | 0.88 | 0.57 | 0.66 |
+
+### Documents, identifiers such as standard numbers and code names (18, unreviewed)
+
+| Retriever | Recall@5 | MRR@10 | nDCG@10 |
+|---|---|---|---|
+| BM25 | 1.00 | 0.90 | 0.93 |
+| Dense (`gemini-embedding-2`) | 0.50 | 0.41 | 0.46 |
+| Hybrid (rank fusion) | 1.00 | 0.85 | 0.89 |
+
+### All 54 queries, including 10 on work orders
+
+| Retriever | Recall@5 | MRR@10 | nDCG@10 |
+|---|---|---|---|
+| BM25 | 0.80 | 0.67 | 0.73 |
+| Dense (`gemini-embedding-2`) | 0.80 | 0.68 | 0.72 |
+| Hybrid (rank fusion) | 0.94 | 0.73 | 0.79 |
+
+**Conclusion:** hybrid is the only retriever that does well on both styles. Dense fails on half of the identifier queries at rank 5; BM25 fails on many paraphrased ones.
+
+The earlier targets for hybrid on paraphrased documents (Recall@5 0.75, nDCG@10 0.65) are met.
 
 **Changes to the baseline:**
 
@@ -26,32 +50,14 @@ Dev split, 32 answerable queries. Source: `eval/baseline_bm25.json`.
 
 **Read these with care:**
 
-- The queries and relevance labels were drafted by an AI model. The project owner reviewed the dev questions on 2026-12-29 and the dev labels are now frozen. **Held-out labels are not yet reviewed.**
-- Relevance means containing the labelled phrase or a listed alternative. Alternatives were added to eight dev queries by keyword search, so others are probably still missing. They were chosen after BM25's misses had been seen.
-- Held-out queries have no alternatives yet, so held-out and dev scores are not comparable until they get the same review.
-- Six work-order queries over 40 records is too small to support a conclusion.
-- One query changes overall Recall@5 by about 0.03.
-- The queries were written to sound like an engineer, after reading samples of the corpus.
-
-The held-out split (20 answerable, including 3 with metadata filters, and 6 unanswerable) has not been run.
-
-## Retrieval comparison (2026-12-29)
-
-Dev split: 26 document and 6 work-order queries, reviewed labels, frozen before dense retrieval was run.
-
-| Retriever | Documents Recall@5 | Documents MRR@10 | Documents nDCG@10 | Work orders Recall@5 | Work orders nDCG@10 |
-|---|---|---|---|---|---|
-| BM25 | 0.58 | 0.42 | 0.52 | 1.00 | 0.87 |
-| Dense (`gemini-embedding-2`) | 0.92 | 0.74 | 0.80 | 1.00 | 1.00 |
-| Hybrid (rank fusion) | 0.88 | 0.57 | 0.66 | 1.00 | 0.95 |
-
-The provisional hybrid target (documents Recall@5 at least 0.75, nDCG@10 at least 0.65) is met. **Dense alone does better than hybrid**, so fusion is not currently earning its place.
-
+- The queries and labels were drafted by an AI model. The project owner reviewed the original dev questions; the 22 identifier queries and all held-out labels are **not reviewed**.
+- Identifier queries were taken from strings present in the corpus and mostly count a passage as relevant if it contains the string. That favours lexical search by construction.
+- The overall figure depends on the mix of styles (32 paraphrased to 22 identifier). Real usage may differ, so read the two tables, not only the total.
+- Alternative evidence was added to eight paraphrased queries by keyword search, after BM25's misses had been seen. Others are probably missing.
 - Fusion used equal weights, k=60 and 50 candidates per list, with no tuning.
-- A likely cause is that the queries are paraphrased, so BM25 ranks are weak and pull good dense results down. This has not been tested.
-- The result may not carry over to queries with exact identifiers, part numbers or standard names, which this set barely contains.
-- Dense retrieval returns something for every query, including unanswerable ones; refusal needs a separate check.
-- 32 queries is a small sample: one query moves Recall@5 by about 0.03.
+- Ten work-order queries over 40 records are too few to support a conclusion.
+- Held-out queries (20 answerable, 6 unanswerable) have not been run. They have no identifier queries or alternatives yet.
+- Dense and hybrid return results for unanswerable queries too; refusal needs a separate check.
 
 ## Later measures
 

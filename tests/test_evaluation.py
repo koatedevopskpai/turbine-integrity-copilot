@@ -55,6 +55,7 @@ def test_query_file_is_well_formed():
     doc_ids = {name: {p.doc_id for p in load_passages(name)} for name in allowed_filters}
     for q in queries:
         assert q["query"].strip() and q["label_status"], q["id"]
+        assert q["style"] in {"paraphrase", "identifier"}, q["id"]
         assert set(q["filters"]) <= allowed_filters[q["collection"]], q["id"]
         assert q["answerable"] == bool(q["evidence"]), q["id"]
         options = [o for item in q["evidence"] for o in [item, *item.get("also", [])]]

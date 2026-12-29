@@ -51,5 +51,5 @@
 ## ADR-009: Which retriever the agent will use
 
 - **Status:** Proposed
-- **Decision:** Use dense retrieval by default, keeping BM25 and hybrid selectable.
-- **Rationale:** Dense scores highest on the dev set. Revisit with identifier-style queries and the held-out set.
+- **Decision:** Use hybrid retrieval by default, keeping BM25 and dense selectable.
+- **Rationale:** Dense beat hybrid on paraphrased questions alone, but found only half of identifier queries in the top five. Hybrid did well on both. Revisit with real queries and the held-out set.
