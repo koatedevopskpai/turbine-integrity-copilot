@@ -17,6 +17,17 @@ A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph
 | `eval/` | Labelled queries and retrieval baselines |
 | `evidence/` | Redacted live evidence files |
 
+## Tools over MCP
+
+Four read-only tools: `search_documents`, `search_work_orders`, `check_safety_policy` and `get_approved_procedure` (ADR-020).
+
+```
+uv run python scripts/run_mcp_server.py                    # stdio, for a local client
+uv run python scripts/ask.py "..." --mcp stdio             # the workflow's searches over MCP
+```
+
+For HTTP, set `MCP_TOKENS` (tokens with scopes) and run with `--transport http`. These are fixed tokens, not OAuth.
+
 ## Blade inspection over A2A
 
 The supervisor delegates image inspection to a separate Vision Inspector service (A2A 1.0, ADR-017).

@@ -60,6 +60,10 @@ These are development scenarios: they are used to find and fix faults, so their 
 
 Six scenarios supply a fixed inspection: urgent, non-urgent, unusable, no findings, and a torque question that must stay unanswered. They check the action, the work order warning and that no all-clear is given. They do not exercise the A2A service or the vision model, and do not cover an unreachable inspector (unit tests do).
 
+## MCP
+
+`tests/test_mcp.py` checks the tool list, argument bounds, typed results, the audit line, HTTP tokens and scopes, stdio with a real child process, a workflow run through the client and fail-closed behaviour. It uses BM25, so it needs no cloud access.
+
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.

@@ -9,6 +9,7 @@ dependencies = [
     "bm25s>=0.2",
     "google-genai>=1.0",
     "langgraph>=1.0",
+    "mcp==2.4.1",
     "numpy>=2",
     "openai>=1.0",
     "pillow>=11",

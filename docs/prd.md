@@ -33,8 +33,8 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | A2A-01 | Vision Inspector runs as a separate A2A 1.0 service with an Agent Card | Built | `tests/test_a2a.py` |
 | A2A-02 | Calls are authenticated, time-limited, retried within bounds and not duplicated | Built | `tests/test_a2a.py` |
 | A2A-03 | If inspection is unavailable, say so and route to a person; never invent findings | Built | `tests/test_graph.py`, `tests/test_a2a.py` |
-| MCP-01 | Read-only tools are served over stdio and streamable HTTP with scopes and audit log | Planned | Contract and auth tests |
-| MCP-02 | The graph calls tools through an MCP client | Planned | Integration test |
+| MCP-01 | Read-only tools are served over stdio and streamable HTTP with scopes and audit log | Built (static tokens, not OAuth) | `tests/test_mcp.py` |
+| MCP-02 | The graph can call its search tools through an MCP client | Built, optional (`--mcp`) | `tests/test_mcp.py` |
 | DATA-01 | Documents are pinned by checksum, openly licensed and attributed | Built | `tests/test_corpus.py` |
 | EV-01 | CI fails when dev retrieval metrics regress or the inputs change unreviewed | Built | `tests/test_evaluation.py`, `scripts/evaluate.py --check` |
 | EV-02 | Final results are reported on a held-out set that is never tuned on | Planned | Results file |
@@ -76,7 +76,8 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | `search_work_orders` | query, asset_id?, date_from?, date_to?, top_k | records with citations | Built |
 | `search_similar_images` | image_id, top_k | image IDs and scores | Planned |
 | `get_sensor_window` | asset_id, signals, start, end | series and anomaly features | Planned |
-| `check_safety_policy` | task_type, asset_type | constraints, approval needed | Planned (rules exist as an internal function) |
+| `check_safety_policy` | description | hazards and fixed rules | Built (MCP) |
+| `get_approved_procedure` | task_type, asset_id | the approved mock procedure, or not found | Built (MCP) |
 | `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Built in code from the approved procedure, not by a model (ADR-016) |
 | `inspect_image` (A2A skill) | image reference, asset_id, checklist | findings with confidence | Built |
 
