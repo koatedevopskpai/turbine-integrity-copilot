@@ -372,3 +372,19 @@ def test_an_uninspected_image_warns_the_approver():
 def test_a_maintenance_finding_adds_no_warning():
     _, order = _job_with_image(_Inspector([Finding(defect="corrosion", confidence=0.9)]))
     assert order["warnings"] == []
+
+
+@pytest.mark.parametrize(("answerable", "status"), [(True, "answered"), (False, "unanswered")])
+def test_image_findings_answer_only_when_the_request_is_answerable(answerable, status):
+    llm = ScriptedLLM(_plan(), QUERIES, Draft(answerable=answerable, quotes=[]), Verdicts())
+    graph = build_graph(
+        llm,
+        checkpointer=InMemorySaver(),
+        search_documents=_search,
+        search_work_orders=_search,
+        inspector=_Inspector([Finding(defect="crack", confidence=0.9)]),
+    )
+    state = {"question": "What damage is this?", "asset_id": None, "image_id": "7"}
+    result = graph.invoke(state, CONFIG)
+    assert result["status"] == status
+    assert result["inspection"]["suggested_action"] == "urgent review"
