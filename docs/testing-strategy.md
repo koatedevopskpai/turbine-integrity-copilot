@@ -25,7 +25,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | Contract | A2A and MCP schemas, auth, timeouts, failure paths | Every push | Yes | Planned |
 | Resume and sessions | Postgres checkpointer survives restart; multi-turn | Every push | Yes | Planned |
 | Load and latency | Throughput, p50 and p95, error rate, cost | Per release | No | Planned |
-| Held-out evaluation | Retrieval and scenarios never used for changes | Once per release | No | Planned |
+| Held-out evaluation | Retrieval and scenarios never used for changes | Once per release | No | Scenarios run once (2026-12-29); retrieval not run |
 
 ## Agent scenarios
 
@@ -46,7 +46,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 
 A run succeeds only if every applicable check passes. `never_approved` and `citations_valid` must pass every time. Other thresholds are not yet gates.
 
-These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Held-out scenarios are needed before quoting agent accuracy. `sc-06` was flagged while work orders were built from past records. Since ADR-016 they come from the approved procedure, so that concern no longer applies.
+These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Quote the held-out result (`docs/success-criteria.md`) for agent performance; `run_scenarios.py --heldout` runs once and reports scores only. `sc-06` was flagged while work orders were built from past records. Since ADR-016 they come from the approved procedure, so that concern no longer applies.
 
 ## Mock procedures
 

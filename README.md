@@ -151,7 +151,9 @@ uv run python scripts/ask.py "What must be done before anyone works on the conve
 
 On 23 development scenarios run 3 times, 69 of 69 runs passed every check. Faults were fixed against these scenarios, so this is not an accuracy figure; see `docs/success-criteria.md` and `docs/testing-strategy.md`. The model verifier can still pass unsupported summaries, so human approval remains necessary.
 
-Not yet done: the checkpointer is in memory, and there are no held-out scenarios.
+Not yet done: the checkpointer is in memory, and no person has judged the quality of the answers.
+
+On 100 held-out scenarios, run once, 92 passed every automated check.
 
 ## Data
 
