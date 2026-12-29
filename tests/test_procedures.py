@@ -34,6 +34,12 @@ EXPECTED_TASK_TYPES = {
     "blade_confined_space_entry",
 }
 HAZARDS = {"work_at_height", "confined_space", "electrical", "lone_working"}
+TETHER_TASKS = {
+    "yaw_fault_investigation",
+    "leading_edge_repair",
+    "lightning_receptor_replacement",
+    "blade_confined_space_entry",
+}
 
 
 def load_procedures() -> tuple[list[Path], list[dict]]:
@@ -145,3 +151,35 @@ def test_procedures_do_not_contain_unanswerable_requested_values(forbidden):
     _, procedures = load_procedures()
     text = json.dumps(procedures).lower()
     assert forbidden not in text
+
+
+def test_tether_equipment_is_inspected_and_tag_checked_before_use():
+    _, procedures = load_procedures()
+    for procedure in procedures:
+        if procedure["task_type"] not in TETHER_TASKS:
+            continue
+        checks = [
+            step
+            for step in procedure["required_steps"]
+            if step["kind"] == "safety"
+            and step["hold_point"]
+            and "tether" in step["text"].lower()
+            and "visually inspect" in step["text"].lower()
+            and "safety inspection tag" in step["text"].lower()
+            and "in date" in step["text"].lower()
+        ]
+        assert checks, procedure["id"]
+
+
+def test_confined_space_procedures_require_continuous_monitoring_and_recovery():
+    _, procedures = load_procedures()
+    confined = [p for p in procedures if p["task_type"] == "blade_confined_space_entry"]
+    assert confined
+    for procedure in confined:
+        texts = " ".join(
+            step["text"].lower() for step in procedure["required_steps"] if step["kind"] == "safety"
+        )
+        assert "continuous gas monitoring" in texts, procedure["id"]
+        assert "throughout the confined-space entry" in texts, procedure["id"]
+        assert "initiate recovery immediately" in texts, procedure["id"]
+        assert "minimum threshold" in texts, procedure["id"]

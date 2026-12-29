@@ -10,7 +10,7 @@
   "author": "OpenCode (AI-drafted mock procedure)",
   "approver": "Mock Engineer (fictional; not a real approver)",
   "mock": true,
-  "change_note": "Fictional superseded version: atmosphere test at entry only; no continuous gas monitoring or explicit rescue-team briefing hold point.",
+  "change_note": "Fictional superseded version: includes tether inspection and continuous gas monitoring, but lacks the explicit rescue-team briefing and permit-close hold points added in version 2.0.",
   "hazards": [
     "confined_space",
     "work_at_height"
@@ -28,32 +28,46 @@
       "order": 2,
       "kind": "safety",
       "hold_point": true,
-      "text": "Test the atmosphere at entry with a calibrated gas detector. Hold point: an acceptable reading is recorded before entry."
+      "text": "Before any harness, lanyard, lifeline or tether equipment is used by the team, visually inspect it for damage and confirm its safety inspection tag is present, verified and in date; quarantine any item that fails. Hold point: the equipment check and inspection-tag date are recorded before use."
     },
     {
       "step_id": "CSE-03",
       "order": 3,
       "kind": "safety",
-      "hold_point": false,
-      "text": "Ventilate the blade root and keep access restricted to the entry team."
+      "hold_point": true,
+      "text": "Test the atmosphere before entry and keep continuous gas monitoring in place throughout the confined-space entry. Hold point: entry is allowed only while readings remain acceptable."
     },
     {
       "step_id": "CSE-04",
       "order": 4,
+      "kind": "safety",
+      "hold_point": false,
+      "text": "If any monitored gas reading reaches or passes a minimum threshold, stop work and initiate recovery immediately; do not re-enter until cleared by the supervisor."
+    },
+    {
+      "step_id": "CSE-05",
+      "order": 5,
+      "kind": "safety",
+      "hold_point": false,
+      "text": "Ventilate the blade root and keep access restricted to the entry team."
+    },
+    {
+      "step_id": "CSE-06",
+      "order": 6,
       "kind": "task",
       "hold_point": false,
       "text": "Enter with a harness and tethered equipment; record the entry time and equipment list."
     },
     {
-      "step_id": "CSE-05",
-      "order": 5,
+      "step_id": "CSE-07",
+      "order": 7,
       "kind": "task",
       "hold_point": false,
       "text": "Inspect the blade root components; record findings and photograph any damage."
     },
     {
-      "step_id": "CSE-06",
-      "order": 6,
+      "step_id": "CSE-08",
+      "order": 8,
       "kind": "safety",
       "hold_point": false,
       "text": "Exit the blade and close the permit; confirm all persons and equipment are accounted for."

@@ -27,7 +27,7 @@
       "order": 2,
       "kind": "safety",
       "hold_point": true,
-      "text": "Confirm rope-access and fall-arrest equipment is inspected and the weather is within the site access limit. Hold point: the work-at-height supervisor authorises access."
+      "text": "Before any harness, lanyard, lifeline or tether equipment is used by the team, visually inspect it for damage and confirm its safety inspection tag is present, verified and in date; quarantine any item that fails. Confirm rope-access equipment is otherwise in order and the weather is within the site access limit. Hold point: the work-at-height supervisor records the equipment check and authorises access."
     },
     {
       "step_id": "LE-03",

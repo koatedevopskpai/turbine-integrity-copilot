@@ -27,15 +27,21 @@ Required fields per file:
 
 Each step has `step_id`, contiguous `order` starting at 1, `kind` (`safety` or `task`), `hold_point` (boolean) and `text`.
 
+## Safety requirements
+
+- Every procedure that uses harness, lanyard, lifeline or tether equipment has a before-use safety step requiring **visual inspection** of the equipment and confirmation that its **safety inspection tag is present, verified and in date**; defective or out-of-date equipment is quarantined. This is a hold point before the team uses the equipment.
+- Every `blade_confined_space_entry` version requires **continuous gas monitoring for the whole confined-space entry** and requires work to stop and **recovery to be initiated immediately** if any monitored reading reaches or passes a minimum threshold.
+
 ## Safety-relevant changes in superseded versions
 
 - **Converter isolation 1.0 -> 2.0:** 1.0 required PPE and a lock/tag but no proved-dead check at the point of work. 2.0 requires AC/DC lock-out/tag-out and a proved-dead hold point before work starts.
-- **Blade confined-space entry 1.0 -> 2.0:** 1.0 tested the atmosphere at entry only. 2.0 requires continuous gas monitoring and explicit rescue-team briefing and permit-close hold points.
+- **Blade confined-space entry 1.0 -> 2.0:** both versions require tether equipment inspection and tag checks, continuous gas monitoring and threshold-triggered recovery. 2.0 adds explicit rescue-team briefing and permit-close hold points.
 
 ## Authorship and review record
 
 - **Drafted by:** OpenCode (AI), from the `mock-procedures` brief, on 2026-12-29.
-- **Self-check:** schema, step ordering, approved-version uniqueness, superseded links and safety hold points are checked by `tests/test_procedures.py`.
+- **Revised by:** OpenCode (AI), on 2026-12-29, at the project owner's request to add tether inspection/tag checks, continuous gas monitoring and threshold-triggered recovery.
+- **Self-check:** schema, step ordering, approved-version uniqueness, superseded links, safety hold points, tether checks and confined-space monitoring/recovery are checked by `tests/test_procedures.py`.
 - **Independent human review:** not yet performed. The `approver` field names a fictional mock engineer for workflow testing only; it does not represent a real or competent approval.
 - **Merge review:** an agent or human reviewer should record their own review outcome before these fixtures are cited as evidence. The content is fictional; tests show the mechanism works, not that the steps are correct.
 
