@@ -135,3 +135,11 @@
 - **Context:** A person confirmed the task type without seeing the findings, and an urgent finding did not mark a routine work order. Any file named `.jpg` reached the model.
 - **Decision:** Inspection runs before task confirmation. Code adds a warning to the confirmation and the work order when the action is urgent or the image was not inspected; procedure steps do not change. The service accepts only a fully decodable JPEG within size and pixel limits. A repeated defect is kept once.
 - **Known limits:** Cancelling a task does not stop the model call. There is no health check. Image metadata, including GPS, is not stripped before it reaches Vertex. There are no healthy-blade controls. Tasks and the duplicate cache are lost on restart. A warning does not block approval.
+
+## ADR-020: Read-only tools over MCP
+
+- **Status:** Accepted
+- **Context:** Other agents need the same evidence tools, without any way to create or send work.
+- **Decision:** An MCP server (`mcp` 2.4.1) offers four read-only tools with bounded arguments and typed results. There is no draft, submit or write tool. stdio serves a local parent process; streamable HTTP requires a bearer token and a scope per tool. Each call is audited with a fingerprint of its arguments, not their text. The workflow can run its two searches through an MCP client; it calls them in-process by default.
+- **Consequences:** Procedure lookup and safety rules inside the workflow stay in-process.
+- **Limits:** Fixed tokens are a stand-in for OAuth: no expiry, rotation or issuer. HTTP listens on the local machine without TLS. No rate limit. The audit log is not tamper-proof.
