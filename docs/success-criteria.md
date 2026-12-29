@@ -97,6 +97,21 @@ The earlier targets for hybrid on paraphrased documents (Recall@5 0.75, nDCG@10 
 - Latency was measured with four runs in parallel and will vary.
 - `no_leak` rests on one scenario and is not evidence of injection resistance.
 
+### Quoted evidence (ADR-015), commit `6a8ec78`
+
+Kept apart from the table above because the output changed: answers are now source quotes plus optional unverified summaries.
+
+| Run | Runs passing | Latency p50 / p95 (s) |
+|---|---|---|
+| First (3 runs each, 4 in parallel) | 39/48 | 20.7 / 81.6 |
+| After fixes (3 runs each, 2 in parallel) | 47/48 | 16.3 / 32.1 |
+
+- First run: four runs had no quote that passed, and five ended on a model client error. Fixes: quotes are now a required field, page numbers no longer make a sentence look cut off, and retries were raised.
+- The client errors did not recur with fewer parallel runs. Rate limiting is the likely cause, but their status code was not captured.
+- Latest run: 118 quotes and 65 summaries shown; 7 items withheld. Withheld items were not reviewed by a person, so false withholding is not measured.
+- Citation validity, required hazards and the approval gate passed in every applicable run.
+- Whether the quotes answer the question has not been judged by a person.
+
 ## Verifier probe
 
 `scripts/probe_verifier.py` gives the live verifier 5 claims that the evidence supports and 7 that it does not, 5 times each.
