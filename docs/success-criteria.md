@@ -148,6 +148,15 @@ Six scenarios supply a fixed inspection result, so agent behaviour is measured a
 - All 23 scenarios, 3 runs each: 69/69, p50 21.2 s, p95 73.1 s, about 7,700 tokens. p95 was 46 s before image scenarios were added.
 - The fix was made against these scenarios, so this is not an accuracy figure.
 
+## Truncated drafter replies (2026-12-29, ADR-021)
+
+The drafter's reasoning counts against its output limit. At 8,192 tokens, 3 of 6 drafting calls that returned in a probe of one request were cut off. At 32,768:
+
+- The same request, 8 runs: 8 answered, none cut off; 3 of the 8 drafting calls used more than 8,192 tokens.
+- All 23 scenarios, 3 runs each: 69/69, p50 14.6 s, p95 37.2 s, about 7,500 tokens, no model call errors. No drafting call in this run exceeded 8,192.
+
+Latency was lower than in the previous run (p50 21.2 s, p95 73.1 s), but one run of each does not show why.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.

@@ -21,7 +21,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from turbine_integrity_copilot import procedures
+from turbine_integrity_copilot import observability, procedures
 from turbine_integrity_copilot.agents import safety
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
@@ -69,6 +69,13 @@ def _passages(hits: list[Hit]) -> Passages:
     return Passages(results=[FoundPassage(**asdict(h.passage), score=h.score) for h in hits])
 
 
+async def adopt_trace_id(context, call_next):
+    """Use the caller's trace ID if it is well formed, so both sides log the same one."""
+    meta = context.meta or {}
+    observability.use_trace_id(meta.get("trace_id"))
+    return await call_next(context)
+
+
 def build_server(
     *,
     verifier: StaticTokens | None = None,
@@ -81,7 +88,12 @@ def build_server(
     auth = None
     if verifier:
         auth = AuthSettings(issuer_url=url, resource_server_url=f"{url}/mcp")
-    server = MCPServer("turbine-integrity-tools", token_verifier=verifier, auth=auth)
+    server = MCPServer(
+        "turbine-integrity-tools",
+        token_verifier=verifier,
+        auth=auth,
+        middleware=[adopt_trace_id],
+    )
 
     def tool(name: str, scope: str):
         """Register a read-only tool that checks its scope and writes one audit line."""
@@ -92,6 +104,7 @@ def build_server(
                 token = get_access_token()
                 record = {
                     "at": datetime.now(UTC).isoformat(timespec="seconds"),
+                    "trace_id": observability.TRACE.get(),
                     "tool": name,
                     "client": token.client_id if token else "local",
                     # Queries can hold personal or site details, so only a fingerprint is kept.

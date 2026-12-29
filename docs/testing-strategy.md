@@ -64,6 +64,10 @@ Six scenarios supply a fixed inspection: urgent, non-urgent, unusable, no findin
 
 `tests/test_mcp.py` checks the tool list, argument bounds, typed results, the audit line, HTTP tokens and scopes, stdio with a real child process, a workflow run through the client and fail-closed behaviour. It uses BM25, so it needs no cloud access.
 
+## Observability
+
+`tests/test_observability.py` checks that one trace ID reaches the graph events, the inspector and the MCP audit, that question text is not logged, that a malformed ID from a caller is replaced, and that a truncated reply is named and fails closed.
+
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.

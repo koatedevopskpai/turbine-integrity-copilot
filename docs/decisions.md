@@ -143,3 +143,11 @@
 - **Decision:** An MCP server (`mcp` 2.4.1) offers four read-only tools with bounded arguments and typed results. There is no draft, submit or write tool. stdio serves a local parent process; streamable HTTP requires a bearer token and a scope per tool. Each call is audited with a fingerprint of its arguments, not their text. The workflow can run its two searches through an MCP client; it calls them in-process by default.
 - **Consequences:** Procedure lookup and safety rules inside the workflow stay in-process.
 - **Limits:** Fixed tokens are a stand-in for OAuth: no expiry, rotation or issuer. HTTP listens on the local machine without TLS. No rate limit. The audit log is not tamper-proof.
+
+## ADR-021: Trace IDs, event logs and truncated replies
+
+- **Status:** Accepted
+- **Context:** A drafter reply cut off at the output limit was reported only as a validation error, and finding the cause needed a separate probe.
+- **Decision:** One trace ID per request covers the graph, the A2A inspection and MCP calls (as request metadata). Nodes, model calls, confirmations, approvals and inspections each write one JSON line with status, duration and tokens, and never questions, evidence, names or tokens. A reply stopped at the output limit raises `OutputTruncated`. The limit is 32,768 tokens.
+- **Consequences:** A higher limit allows a slower and dearer call when the model reasons at length.
+- **Limits:** These are log lines, not OpenTelemetry spans: no viewer, metrics, dashboards or alerts, and no cost per request. Log files are not rotated. Capping the model's reasoning is not yet measured.

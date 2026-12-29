@@ -4,7 +4,24 @@ import os
 
 from turbine_integrity_copilot.config import load_model_config
 
-from .base import Reply, Schema
+from .base import OutputTruncated, Reply, Schema
+
+# Reasoning tokens count against this. At 8192 the drafter used about 7,900 on reasoning and
+# its answer was cut off.
+MAX_OUTPUT_TOKENS = 32_768
+
+
+def check_complete(response) -> None:
+    """Raise OutputTruncated if the model stopped at its output limit."""
+    candidates = getattr(response, "candidates", None)
+    reason = getattr(candidates[0], "finish_reason", None) if candidates else None
+    if getattr(reason, "name", reason) == "MAX_TOKENS":
+        usage = response.usage_metadata
+        used = (
+            (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0) if usage else 0
+        )
+        raise OutputTruncated("MAX_TOKENS", used)
+
 
 # Workflow role -> model target in config/models.toml.
 ROLE_TARGETS = {
@@ -57,9 +74,10 @@ class GeminiLLM:
                 response_mime_type="application/json",
                 response_schema=schema,
                 temperature=0.0,
-                max_output_tokens=8192,
+                max_output_tokens=MAX_OUTPUT_TOKENS,
             ),
         )
+        check_complete(response)
         if not response.text:
             raise RuntimeError("model returned no output")
         usage = response.usage_metadata

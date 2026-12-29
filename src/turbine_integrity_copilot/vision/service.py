@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import hmac
-import logging
 from pathlib import Path
 
 from a2a.helpers import get_data_parts, new_data_part, new_task_from_user_message
@@ -28,13 +27,14 @@ from starlette.middleware import Middleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from turbine_integrity_copilot import observability
+
 from .images import read_jpeg
 from .model import VisionModel
 from .schemas import InspectRequest, InspectResult, VisionOutput
 
 CARD_PATH = "/.well-known/agent-card.json"
 MAX_CACHED = 256
-log = logging.getLogger(__name__)
 
 
 def agent_card(url: str) -> AgentCard:
@@ -98,10 +98,16 @@ class InspectExecutor(AgentExecutor):
             call = self._call(key, image, list(request.checklist))
             output = await asyncio.shield(call)
         except Exception as exc:  # noqa: BLE001 - details stay in the server log
-            log.error("inspection %s failed: %s", request.trace_id, type(exc).__name__)
+            observability.use_trace_id(request.trace_id)
+            observability.event("inspection", status="error", **observability.error_fields(exc))
             await updater.failed()
             return
-        log.info("inspection %s: %d findings", request.trace_id, len(output.findings))
+        observability.use_trace_id(request.trace_id)
+        observability.event(
+            "inspection",
+            status="ok" if output.image_usable else "unusable",
+            findings=len(output.findings),
+        )
         if not output.image_usable:
             await updater.requires_input()
             return

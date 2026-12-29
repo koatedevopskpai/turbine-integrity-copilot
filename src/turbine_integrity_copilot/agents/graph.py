@@ -10,7 +10,6 @@ import html
 import operator
 import re
 import time
-import uuid
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Annotated, Any, TypedDict
@@ -18,7 +17,7 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from turbine_integrity_copilot import procedures
+from turbine_integrity_copilot import observability, procedures
 from turbine_integrity_copilot.llm.base import LLM, Schema
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
@@ -60,6 +59,7 @@ class Budgets:
 class State(TypedDict, total=False):
     question: str
     asset_id: str | None
+    trace_id: str
     image_id: str | None
     inspection: dict
     plan: dict
@@ -99,7 +99,27 @@ class _Meter:
             raise BudgetExceeded("token budget exhausted")
         started = time.perf_counter()
         self.calls += 1
-        reply = self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema)
+        call = {"node": self.node, "role": role}
+        try:
+            reply = self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema)
+        except Exception as exc:
+            observability.event(
+                "llm_call",
+                **call,
+                status="error",
+                ms=round((time.perf_counter() - started) * 1000),
+                **observability.error_fields(exc),
+            )
+            raise
+        observability.event(
+            "llm_call",
+            **call,
+            status="ok",
+            model=reply.model,
+            input_tokens=reply.input_tokens,
+            output_tokens=reply.output_tokens,
+            ms=round((time.perf_counter() - started) * 1000),
+        )
         self.tokens += reply.input_tokens + reply.output_tokens
         if not isinstance(reply.value, schema):
             # An adapter must return the requested type; matching field names are not enough.
@@ -210,10 +230,20 @@ def build_graph(
 
     def guarded(name: str, step: Callable[[State, _Meter], dict]):
         def node(state: State) -> dict:
+            trace_id = observability.use_trace_id(state.get("trace_id"))
             meter = _Meter(llm, budgets, state, name)
+            started = time.perf_counter()
+
+            def done(**fields) -> None:
+                elapsed = round((time.perf_counter() - started) * 1000)
+                observability.event("node", node=name, ms=elapsed, **fields)
+
             try:
-                return step(state, meter)
+                update = step(state, meter)
+                done(status="ok", outcome=update.get("status"))
+                return {**update, "trace_id": trace_id}
             except Exception as exc:  # noqa: BLE001 - fail closed on any step error
+                done(status="error", **observability.error_fields(exc))
                 # The message may hold request details, so only the type and status are kept.
                 code = getattr(exc, "code", None)
                 status = f" {code}" if isinstance(code, int) else ""
@@ -221,6 +251,7 @@ def build_graph(
                     status="failed",
                     reason=f"{name}: {type(exc).__name__}{status}",
                     notice=GUIDANCE_NOTICE,
+                    trace_id=trace_id,
                 )
 
         return node
@@ -258,6 +289,8 @@ def build_graph(
         chosen = decision.get("task_type") if name else None
         chosen = chosen if chosen in options else None
         record = {"task_type": chosen, "confirmed_by": name}
+        observability.use_trace_id(state.get("trace_id"))
+        observability.event("task_confirmation", task_type=chosen, confirmed=bool(chosen))
         try:
             found = procedures.approved(chosen, state["asset_id"]) if chosen else None
         except Exception as exc:  # noqa: BLE001 - a bad procedure set must not yield a draft
@@ -277,7 +310,7 @@ def build_graph(
         image_id = state.get("image_id")
         if not image_id:
             return {}
-        trace_id = uuid.uuid4().hex
+        trace_id = observability.TRACE.get()
         record: dict = {"image_id": image_id, "findings": [], "trace_id": trace_id}
         try:
             if inspector is None:
@@ -499,6 +532,8 @@ def build_graph(
         # Only an explicit True from a named person approves.
         approved = bool(approver) and decision.get("approved") is True
         record = {"approved": approved, "approver": approver}
+        observability.use_trace_id(state.get("trace_id"))
+        observability.event("approval", approved=approved)
         return {
             "approval": record,
             "status": "approved" if approved else "rejected",

@@ -17,6 +17,10 @@ A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph
 | `eval/` | Labelled queries and retrieval baselines |
 | `evidence/` | Redacted live evidence files |
 
+## Logs
+
+Each request has one trace ID across the workflow, the vision service and the MCP tools. `ask.py` writes one JSON line per step and model call to `logs/events.jsonl` (ignored by git), without question text or names (ADR-021). There is no trace viewer or dashboard yet.
+
 ## Tools over MCP
 
 Four read-only tools: `search_documents`, `search_work_orders`, `check_safety_policy` and `get_approved_procedure` (ADR-020).

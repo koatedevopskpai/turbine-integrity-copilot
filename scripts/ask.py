@@ -24,6 +24,7 @@ from langgraph.types import Command  # noqa: E402
 from mcp import StdioServerParameters  # noqa: E402
 from mcp.client.stdio import get_default_environment  # noqa: E402
 
+from turbine_integrity_copilot import observability  # noqa: E402
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
 from turbine_integrity_copilot.mcp_tools.client import (  # noqa: E402
@@ -52,6 +53,8 @@ def main() -> int:
         "--mcp", help="run the searches over MCP: 'stdio', or a server URL with MCP_TOKEN set"
     )
     args = parser.parse_args()
+    log_file = os.environ.get("EVENT_LOG")
+    observability.configure(Path(log_file) if log_file else ROOT / "logs" / "events.jsonl")
     with ExitStack() as connections:
         return ask(args, connections)
 
@@ -91,6 +94,7 @@ def ask(args: argparse.Namespace, connections: ExitStack) -> int:
         result = graph.invoke(Command(resume=decision), config)
 
     keys = (
+        "trace_id",
         "status",
         "reason",
         "notice",
