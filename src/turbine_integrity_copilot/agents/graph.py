@@ -19,7 +19,7 @@ from langgraph.types import interrupt
 
 from turbine_integrity_copilot import observability, procedures
 from turbine_integrity_copilot.cost import cost_usd
-from turbine_integrity_copilot.llm.base import LLM, Schema
+from turbine_integrity_copilot.llm.base import LLM, Reply, Schema
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 from turbine_integrity_copilot.vision.actions import suggested_action
@@ -109,17 +109,21 @@ class _Meter:
         started = time.perf_counter()
         self.calls += 1
         call = {"node": self.node, "role": role}
-        try:
-            reply = self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema)
-        except Exception as exc:
-            observability.event(
-                "llm_call",
-                **call,
-                status="error",
-                ms=round((time.perf_counter() - started) * 1000),
-                **observability.error_fields(exc),
-            )
-            raise
+        with observability.span(f"llm {role}"):
+            try:
+                reply = self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema)
+            except Exception as exc:
+                observability.event(
+                    "llm_call",
+                    **call,
+                    status="error",
+                    ms=round((time.perf_counter() - started) * 1000),
+                    **observability.error_fields(exc),
+                )
+                raise
+            return self._record(reply, call, started, schema)
+
+    def _record(self, reply: Reply, call: dict, started: float, schema: type[Schema]) -> Schema:
         cost = cost_usd(reply.model, reply.input_tokens, reply.output_tokens)
         if cost is None:
             self.unpriced += 1
@@ -248,6 +252,10 @@ def build_graph(
     def guarded(name: str, step: Callable[[State, _Meter], dict]):
         def node(state: State) -> dict:
             trace_id = observability.use_trace_id(state.get("trace_id"))
+            with observability.span(f"node {name}"):
+                return run(state, trace_id)
+
+        def run(state: State, trace_id: str) -> dict:
             meter = _Meter(llm, budgets, state, name)
             started = time.perf_counter()
 

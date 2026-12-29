@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import uvicorn  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 
+from turbine_integrity_copilot import observability  # noqa: E402
 from turbine_integrity_copilot.mcp_tools.server import (  # noqa: E402
     StaticTokens,
     audit,
@@ -34,6 +35,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8802)
     parser.add_argument("--retriever", choices=["bm25", "dense", "hybrid"], default="hybrid")
     args = parser.parse_args()
+    observability.configure(service="turbine-mcp-tools")
 
     # stdout belongs to the protocol under stdio, so logs go to stderr.
     handlers: list[logging.Handler] = [logging.StreamHandler(sys.stderr)]

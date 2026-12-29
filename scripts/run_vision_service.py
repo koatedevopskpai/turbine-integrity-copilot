@@ -29,7 +29,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8801)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    observability.configure()
+    observability.configure(service="vision-inspector")
     app = build_app(
         model=GeminiVision(),
         image_dir=Path(os.environ.get("VISION_IMAGE_DIR", ROOT / "data/raw/wtbd/images")),

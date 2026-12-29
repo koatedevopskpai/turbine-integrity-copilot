@@ -56,7 +56,8 @@ def main() -> int:
     log_file = os.environ.get("EVENT_LOG")
     observability.configure(Path(log_file) if log_file else ROOT / "logs" / "events.jsonl")
     with ExitStack() as connections:
-        return ask(args, connections)
+        with observability.span("request", root=True):
+            return ask(args, connections)
 
 
 def ask(args: argparse.Namespace, connections: ExitStack) -> int:

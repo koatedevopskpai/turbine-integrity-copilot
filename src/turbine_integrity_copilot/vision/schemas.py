@@ -58,6 +58,10 @@ class InspectRequest(BaseModel):
     asset_id: str | None = Field(default=None, max_length=16)
     checklist: list[Defect] = Field(default_factory=lambda: list(DEFECTS), min_length=1)
     trace_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    # The caller's span, so the service's spans nest under it (W3C trace context).
+    traceparent: str | None = Field(
+        default=None, pattern=r"^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+    )
 
 
 class InspectResult(BaseModel):
