@@ -195,6 +195,10 @@ Latency p50 11.8 s, p95 49.2 s; about 6,350 tokens and USD 0.012 a request; no s
 - The scenarios come from the project's owner, not an independent party.
 - The set stays held-out only while nothing is changed in response to it.
 
+## Where drafter time goes (2026-12-29, local traffic)
+
+From the dashboard after 7 requests (one blade request and 6 image scenarios): the drafter used 29,736 reasoning tokens against 1,609 of answer, and was the slowest step. A small sample, so these are pointers for measurement, not performance figures.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.
