@@ -64,12 +64,14 @@ def test_answer_is_cited_and_adds_safety_rules():
     # The model named no hazard; the keyword rule still applies.
     assert [c["hazard"] for c in result["safety"]] == ["electrical"]
     assert result["llm_calls"] == 4
+    assert "not a turbine manufacturer's procedure" in result["answer"]["notice"]
 
 
 def test_work_order_waits_for_a_named_approval():
     graph, paused = _run(_order_llm())
     assert paused["__interrupt__"][0].value["asset_id"] == "WT-01"
     assert paused["status"] == "awaiting_approval"
+    assert "competent person" in paused["__interrupt__"][0].value["notice"]
     done = graph.invoke(Command(resume={"approved": True, "approver": "A. Planner"}), CONFIG)
     assert done["status"] == "approved"
 
