@@ -64,7 +64,7 @@
 ## ADR-011: 180-second model timeout with one retry
 
 - **Status:** Accepted
-- **Decision:** Allow 180 seconds per model call and retry once on rate limits and server faults.
+- **Decision:** Allow 180 seconds per model call and retry rate limits and server faults up to three times with backoff (raised from one on 2026-12-29).
 - **Rationale:** A 60-second limit failed 8 of 48 scenario runs in the drafter. The trade-off is a longer worst-case wait; streaming and a latency budget come later.
 
 ## ADR-012: Keep the verifier strict and change the drafter instead

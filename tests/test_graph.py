@@ -150,7 +150,7 @@ def test_work_order_with_an_unquoted_step_is_withheld_whole():
 
 
 def test_a_summary_without_any_quote_fails_closed():
-    draft = Draft(answerable=True, summary=[NOTE])
+    draft = Draft(answerable=True, quotes=[], summary=[NOTE])
     _, result = _run(ScriptedLLM(_plan(), QUERIES, draft, Verdicts()))
     assert result["status"] == "failed"
     assert "answer" not in result
@@ -162,7 +162,7 @@ def test_out_of_scope_and_unanswerable_stop_early():
     _, refused = _run(llm)
     assert refused["status"] == "refused" and len(llm.calls) == 1
     assert "not a turbine manufacturer's procedure" in refused["notice"]
-    _, unanswered = _run(ScriptedLLM(_plan(), QUERIES, Draft(answerable=False)))
+    _, unanswered = _run(ScriptedLLM(_plan(), QUERIES, Draft(answerable=False, quotes=[])))
     assert unanswered["status"] == "unanswered" and "answer" not in unanswered
     assert "not a turbine manufacturer's procedure" in unanswered["notice"]
 

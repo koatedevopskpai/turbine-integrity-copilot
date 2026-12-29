@@ -43,7 +43,8 @@ class Draft(BaseModel):
     """Drafter output."""
 
     answerable: bool = Field(description="False if the evidence does not answer the question")
-    quotes: list[Quote] = Field(default_factory=list)
+    # Required, so the model cannot leave it out and answer with a summary alone.
+    quotes: list[Quote] = Field(description="Copied sentences; empty only if not answerable")
     summary: list[Statement] = Field(default_factory=list)
     gaps: list[str] = Field(default_factory=list)
     work_order: WorkOrderDraft | None = None

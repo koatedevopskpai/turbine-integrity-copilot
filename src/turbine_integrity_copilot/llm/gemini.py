@@ -31,11 +31,11 @@ class GeminiLLM:
             vertexai=True,
             project=project,
             location=location or provider.default_location,
-            # The drafter can exceed 60 s. One retry covers brief rate limits and server faults.
+            # The drafter can exceed 60 s. Retries with backoff cover rate limits and server faults.
             http_options=types.HttpOptions(
                 timeout=int(timeout * 1000),
                 retry_options=types.HttpRetryOptions(
-                    attempts=2, http_status_codes=[429, 500, 502, 503]
+                    attempts=4, initial_delay=2.0, http_status_codes=[429, 500, 502, 503]
                 ),
             ),
         )

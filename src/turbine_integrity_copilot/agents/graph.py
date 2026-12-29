@@ -179,10 +179,12 @@ def build_graph(
             try:
                 return step(state, meter)
             except Exception as exc:  # noqa: BLE001 - fail closed on any step error
-                # The message may hold request details, so only the type is kept.
+                # The message may hold request details, so only the type and status are kept.
+                code = getattr(exc, "code", None)
+                status = f" {code}" if isinstance(code, int) else ""
                 return meter.update(
                     status="failed",
-                    reason=f"{name}: {type(exc).__name__}",
+                    reason=f"{name}: {type(exc).__name__}{status}",
                     notice=GUIDANCE_NOTICE,
                 )
 

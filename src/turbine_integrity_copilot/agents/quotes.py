@@ -22,7 +22,9 @@ def _normalise(text: str) -> str:
 
 
 def _units(passage: str) -> list[str]:
-    return [u.strip() for u in BOUNDARY.split(" ".join(passage.split())) if u and u.strip()]
+    # A page number left after a full stop by PDF extraction is not part of the sentence.
+    text = re.sub(r"(?<=[.!?]) \d{1,3}(?= |$)(?! [a-z])", "", " ".join(passage.split()))
+    return [u.strip() for u in BOUNDARY.split(text) if u and u.strip()]
 
 
 def _cut_off(units: list[str], index: int) -> bool:

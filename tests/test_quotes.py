@@ -42,6 +42,13 @@ def test_sentences_cut_by_the_passage_edge_are_refused():
     assert resolve("enter a tank alone", "\u25a0 enter a tank alone;") is None
 
 
+def test_a_trailing_page_number_does_not_make_a_sentence_look_cut_off():
+    text = "Intro. They should have access to first aid. 10"
+    assert (
+        resolve("should have access to first aid", text) == "They should have access to first aid."
+    )
+
+
 def test_the_source_wording_is_returned_not_the_model_wording():
     assert resolve("NEVER WORK ON equipment", PASSAGE).startswith("Never work on")
 
