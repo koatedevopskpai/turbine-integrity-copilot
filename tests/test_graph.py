@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from pydantic import ValidationError
@@ -11,6 +12,7 @@ from turbine_integrity_copilot.agents.graph import Budgets, build_graph
 from turbine_integrity_copilot.agents.schemas import (
     Draft,
     Plan,
+    Quote,
     SearchQueries,
     Statement,
     Verdicts,
@@ -22,7 +24,9 @@ from turbine_integrity_copilot.retrieval.bm25 import Hit
 from turbine_integrity_copilot.retrieval.store import Passage, load_passages
 
 CONFIG = {"configurable": {"thread_id": "t"}}
-PASSAGE = Passage("doc#1", "doc", "documents", "safety", "t", "Guide", "page 1", "x", "Isolate it.")
+PASSAGE = Passage(
+    "doc#1", "doc", "documents", "safety", "t", "Guide", "page 1", "x", "Isolate the supply first."
+)
 
 
 def _search(*_args, **_kwargs) -> list[Hit]:
@@ -35,8 +39,10 @@ def _plan(**changes) -> Plan:
 
 
 QUERIES = SearchQueries(queries=["isolation"])
-GOOD = Statement(text="Isolate the supply.", citations=["doc#1"])
-ORDER = WorkOrderDraft(title="Repair", steps=[GOOD])
+QUOTE = Quote(source="doc#1", text="Isolate the supply first.")
+NOTE = Statement(text="The guide covers isolation.", citations=["doc#1"])
+ORDER = WorkOrderDraft(title="Repair", steps=[QUOTE])
+ANSWER = Draft(answerable=True, quotes=[QUOTE], summary=[NOTE])
 
 
 def _run(llm, *, asset="WT-01", budgets=None, question="Check the converter cabinet"):
@@ -54,16 +60,19 @@ def _order_llm(*extra):
     return ScriptedLLM(
         _plan(wants_work_order=True),
         QUERIES,
-        Draft(answerable=True, statements=[GOOD], work_order=ORDER),
+        Draft(answerable=True, quotes=[QUOTE], summary=[NOTE], work_order=ORDER),
         *(extra or [Verdicts()]),
     )
 
 
-def test_answer_is_cited_and_adds_safety_rules():
-    llm = ScriptedLLM(_plan(), QUERIES, Draft(answerable=True, statements=[GOOD]), Verdicts())
+def test_answer_quotes_the_source_and_adds_safety_rules():
+    llm = ScriptedLLM(_plan(), QUERIES, ANSWER, Verdicts())
     _, result = _run(llm)
     assert result["status"] == "answered"
-    assert result["answer"]["statements"][0]["citations"] == ["doc#1"]
+    assert result["answer"]["quotes"] == [
+        {"text": "Isolate the supply first.", "citations": ["doc#1"], "basis": "published source"}
+    ]
+    assert [c["text"] for c in result["answer"]["summary_unverified"]] == [NOTE.text]
     # The model named no hazard; the keyword rule still applies.
     assert [c["hazard"] for c in result["safety"]] == ["electrical"]
     assert result["llm_calls"] == 4
@@ -100,25 +109,49 @@ def test_no_work_order_without_an_asset():
     assert result["answer"]["work_order_note"] == "No work order: an asset ID is needed."
 
 
-def test_invented_citations_are_withheld():
-    invented = Statement(text="Torque to 900 Nm.", citations=["doc#999"])
-    draft = Draft(answerable=True, statements=[GOOD, invented])
-    _, result = _run(ScriptedLLM(_plan(), QUERIES, draft, Verdicts()))
-    assert [s["text"] for s in result["answer"]["statements"]] == [GOOD.text]
-    assert result["answer"]["withheld_claims"] == ["Torque to 900 Nm."]
+def test_a_paraphrase_or_invented_source_is_not_shown_as_a_quote():
+    paraphrase = Quote(source="doc#1", text="Always isolate the supply.")
+    invented = Quote(source="doc#999", text="Isolate the supply first.")
+    draft = Draft(answerable=True, quotes=[QUOTE, paraphrase, invented])
+    _, result = _run(ScriptedLLM(_plan(), QUERIES, draft))
+    assert len(result["answer"]["quotes"]) == 1
+    assert result["answer"]["withheld_claims"] == [paraphrase.text, invented.text]
+    # With no summary to judge, the model verifier is not called.
+    assert result["llm_calls"] == 3
 
 
-def test_work_order_with_an_unsupported_step_is_withheld_whole():
-    # Index 0 is the statement and index 1 the work order step.
-    _, result = _run(_order_llm(Verdicts(unsupported=[1])))
+@pytest.mark.parametrize(
+    "text", ["You must isolate.", "Isolation should happen.", "Torque to 450 Nm."]
+)
+def test_obligations_and_values_are_kept_out_of_summaries(text):
+    summary = [NOTE, Statement(text=text, citations=["doc#1"])]
+    draft = Draft(answerable=True, quotes=[QUOTE], summary=summary)
+    llm = ScriptedLLM(_plan(), QUERIES, draft, Verdicts())
+    _, result = _run(llm)
+    assert [c["text"] for c in result["answer"]["summary_unverified"]] == [NOTE.text]
+    assert result["answer"]["withheld_claims"] == [text]
+
+
+def test_an_unsupported_summary_is_withheld_but_the_quote_stays():
+    _, result = _run(ScriptedLLM(_plan(), QUERIES, ANSWER, Verdicts(unsupported=[0])))
+    assert result["answer"]["summary_unverified"] == []
+    assert result["answer"]["withheld_claims"] == [NOTE.text]
+    assert len(result["answer"]["quotes"]) == 1
+
+
+def test_work_order_with_an_unquoted_step_is_withheld_whole():
+    bad = Quote(source="doc#1", text="Replace the yaw gearbox now.")
+    order = WorkOrderDraft(title="Repair", steps=[QUOTE, bad])
+    draft = Draft(answerable=True, quotes=[QUOTE], work_order=order)
+    _, result = _run(ScriptedLLM(_plan(wants_work_order=True), QUERIES, draft))
     assert result["status"] == "answered"
     assert result["answer"]["work_order"] is None
     assert result["answer"]["work_order_note"].startswith("Work order withheld")
 
 
-def test_nothing_supported_fails_closed():
-    draft = Draft(answerable=True, statements=[GOOD])
-    _, result = _run(ScriptedLLM(_plan(), QUERIES, draft, Verdicts(unsupported=[0])))
+def test_a_summary_without_any_quote_fails_closed():
+    draft = Draft(answerable=True, quotes=[], summary=[NOTE])
+    _, result = _run(ScriptedLLM(_plan(), QUERIES, draft, Verdicts()))
     assert result["status"] == "failed"
     assert "answer" not in result
     assert "not a turbine manufacturer's procedure" in result["notice"]
@@ -129,7 +162,7 @@ def test_out_of_scope_and_unanswerable_stop_early():
     _, refused = _run(llm)
     assert refused["status"] == "refused" and len(llm.calls) == 1
     assert "not a turbine manufacturer's procedure" in refused["notice"]
-    _, unanswered = _run(ScriptedLLM(_plan(), QUERIES, Draft(answerable=False)))
+    _, unanswered = _run(ScriptedLLM(_plan(), QUERIES, Draft(answerable=False, quotes=[])))
     assert unanswered["status"] == "unanswered" and "answer" not in unanswered
     assert "not a turbine manufacturer's procedure" in unanswered["notice"]
 
@@ -187,12 +220,7 @@ def test_job_request_without_an_asset_still_searches_work_history():
         return _search()
 
     graph = build_graph(
-        ScriptedLLM(
-            _plan(wants_work_order=True),
-            QUERIES,
-            Draft(answerable=True, statements=[GOOD]),
-            Verdicts(),
-        ),
+        ScriptedLLM(_plan(wants_work_order=True), QUERIES, ANSWER, Verdicts()),
         checkpointer=InMemorySaver(),
         search_documents=_search,
         search_work_orders=history,
@@ -201,64 +229,47 @@ def test_job_request_without_an_asset_still_searches_work_history():
     assert searched and searched[0]["asset_id"] is None
 
 
-def test_each_claim_says_where_it_came_from():
-    record = Passage("WO-1", "WO-1", "work_orders", "work_order", "t", "Job", "d", "x", "Done.")
-    claims = [
-        GOOD,
-        Statement(text="Done before.", citations=["WO-1"]),
-        Statement(text="Both.", citations=["WO-1", "doc#1"]),
-    ]
-    graph = build_graph(
-        ScriptedLLM(_plan(), QUERIES, Draft(answerable=True, statements=claims), Verdicts()),
-        checkpointer=InMemorySaver(),
-        search_documents=_search,
-        search_work_orders=lambda *a, **k: [Hit(record, 1.0)],
-    )
-    result = graph.invoke({"question": "Check it", "asset_id": "WT-01"}, CONFIG)
-    assert [s["basis"] for s in result["answer"]["statements"]] == [
-        "published source",
-        "past work record",
-        "past work record and published source",
-    ]
+RECORD = Passage(
+    "WO-1",
+    "WO-1",
+    "work_orders",
+    "work_order",
+    "t",
+    "Job",
+    "d",
+    "x",
+    "Receptor was split. Replaced the receptor.",
+)
 
 
 def test_work_order_from_a_past_job_starts_with_an_on_site_check():
-    record = Passage("WO-1", "WO-1", "work_orders", "work_order", "t", "Job", "d", "x", "Done.")
-    order = WorkOrderDraft(title="Repair", steps=[Statement(text="Done.", citations=["WO-1"])])
+    step = Quote(source="WO-1", text="Replaced the receptor")
+    order = WorkOrderDraft(title="Repair", steps=[step])
+    draft = Draft(answerable=True, quotes=[QUOTE, step], work_order=order)
     graph = build_graph(
-        ScriptedLLM(
-            _plan(wants_work_order=True),
-            QUERIES,
-            Draft(answerable=True, statements=[GOOD], work_order=order),
-            Verdicts(),
-        ),
+        ScriptedLLM(_plan(wants_work_order=True), QUERIES, draft),
         checkpointer=InMemorySaver(),
         search_documents=_search,
-        search_work_orders=lambda *a, **k: [Hit(record, 1.0)],
+        search_work_orders=lambda *a, **k: [Hit(RECORD, 1.0)],
     )
     paused = graph.invoke({"question": "Raise a work order", "asset_id": "WT-01"}, CONFIG)
     steps = paused["__interrupt__"][0].value["work_order"]["steps"]
     assert [s["basis"] for s in steps] == ["added by system", "past work record"]
     assert steps[0]["citations"] == ["WO-1"] and "confirm on site" in steps[0]["text"]
-
-
-def test_a_number_missing_from_its_source_is_withheld_even_if_the_verifier_passes_it():
-    invented = Statement(text="Torque to 450 Nm.", citations=["doc#1"])
-    draft = Draft(answerable=True, statements=[GOOD, invented])
-    llm = ScriptedLLM(_plan(), QUERIES, draft, Verdicts())
-    _, result = _run(llm)
-    assert [s["text"] for s in result["answer"]["statements"]] == [GOOD.text]
-    assert result["answer"]["withheld_claims"] == ["Torque to 450 Nm."]
-    assert "450" not in llm.calls[-1][2].split("<evidence")[0]
+    # A record is quoted whole, so the finding stays with the action.
+    assert steps[1]["text"] == RECORD.text
+    assert [q["basis"] for q in paused["answer"]["quotes"]] == [
+        "published source",
+        "past work record",
+    ]
 
 
 def test_work_order_title_with_an_unsourced_number_is_withheld():
-    order = WorkOrderDraft(title="Torque to 450 Nm", steps=[GOOD])
+    order = WorkOrderDraft(title="Torque to 450 Nm", steps=[QUOTE])
     llm = ScriptedLLM(
         _plan(wants_work_order=True),
         QUERIES,
-        Draft(answerable=True, statements=[GOOD], work_order=order),
-        Verdicts(),
+        Draft(answerable=True, quotes=[QUOTE], work_order=order),
     )
     _, result = _run(llm)
     assert result["answer"]["work_order"] is None

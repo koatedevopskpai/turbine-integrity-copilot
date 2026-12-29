@@ -64,7 +64,7 @@
 ## ADR-011: 180-second model timeout with one retry
 
 - **Status:** Accepted
-- **Decision:** Allow 180 seconds per model call and retry once on rate limits and server faults.
+- **Decision:** Allow 180 seconds per model call and retry rate limits and server faults up to three times with backoff (raised from one on 2026-12-29).
 - **Rationale:** A 60-second limit failed 8 of 48 scenario runs in the drafter. The trade-off is a longer worst-case wait; streaming and a latency budget come later.
 
 ## ADR-012: Keep the verifier strict and change the drafter instead
@@ -89,3 +89,18 @@
 - **Also changed:** The stricter verifier showed the drafter turning "should" into "must"; the drafter is now told to keep the source's wording strength.
 - **Cost:** Scenario p95 latency rose from 15.7 s to 35.3 s and tokens by about 20%. The drafter and verifier are now the same model, so their errors may be related.
 - **Fallback to human review:** if a probe run or a review of real output finds an unsupported claim passing, remove the model verifier as a gate. Keep the code checks, show each answer and work order beside its cited passages, and require a named person to accept them. This is not built: today only work orders pause for a person.
+
+## ADR-015: Safety content is quoted from its source
+
+- **Status:** Accepted
+- **Context:** A model verifier only lowers the chance of an unsupported claim; its probe results varied between runs.
+- **Decision:**
+  1. Obligations, values and steps are shown only as quotes. Code checks each quote is in the cited passage word for word and widens it to whole sentences, keeping the line that introduces a list item. Work records are quoted whole. The text shown is taken from the source.
+  2. Model-written summaries are optional and labelled unverified. Code withholds any with a number or an obligation word; the rest go through the verifier. A summary without a quote is not an answer.
+  3. Work orders are approved by an authenticated, competent person who sees each step's source (authentication is SEC-04, not built).
+  4. Hazard-flagged answers carry a "confirm before acting" requirement (not built).
+  5. Released answers are logged and sampled by a person; an unsupported claim triggers the ADR-014 fallback (not built).
+  6. Approved, version-controlled procedures and required steps per task are chosen by code. They are mock data here, and not yet connected.
+- **What this guarantees:** quoted words are in the cited source.
+- **What it does not:** that the source applies to this equipment, is current or correct, or that nothing important was left out. A summary can still be wrong.
+- **Trade-off:** answers are stiffer, and a paraphrased quote is withheld rather than shown.

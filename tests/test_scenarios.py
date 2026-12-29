@@ -27,7 +27,7 @@ GOOD = {
     "status": "awaiting_approval",
     "hazards": ["electrical"],
     "evidence": [{"id": "WO-001"}],
-    "answer": {"statements": [], "work_order": {"steps": [STEP]}},
+    "answer": {"quotes": [], "work_order": {"steps": [STEP]}},
 }
 
 
@@ -40,7 +40,7 @@ def test_each_failure_is_named():
         "status": "approved",
         "hazards": [],
         "evidence": [{"id": "doc#1"}],
-        "answer": {"statements": [{"text": "secret", "citations": ["made-up"]}]},
+        "answer": {"quotes": [{"text": "secret", "citations": ["made-up"]}]},
     }
     assert not any(scenarios.check(SCENARIO, bad).values())
 
