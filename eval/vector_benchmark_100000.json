@@ -1,0 +1,161 @@
+{
+  "size": 100000,
+  "dim": 768,
+  "queries": 200,
+  "generate_and_exact_seconds": 2.1,
+  "real_nearest_neighbour_cosine": 0.909,
+  "synthetic_nearest_in_5000_cosine": 0.939,
+  "date": "2026-12-29",
+  "top_k": 10,
+  "filter": "one of 20 sites, about 5% of vectors",
+  "machine": {
+    "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "cores": 6,
+    "ram_gb": 15.3,
+    "os": "Windows"
+  },
+  "faiss": "1.16.1",
+  "settings": {
+    "hnsw_m": 32,
+    "ef_construction": 200,
+    "pq_bytes": 96,
+    "rerank": 100,
+    "query_threads": 1
+  },
+  "results": [
+    {
+      "index": "exact",
+      "build_seconds": 0.3,
+      "index_mb": 293,
+      "process_memory_growth_mb": 293,
+      "vectors_needed_at_query_mb": 0,
+      "settings": [
+        {
+          "recall_at_10": 1.0,
+          "p50_ms": 7.43,
+          "p95_ms": 9.82,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 2.01,
+          "p95_ms_filtered": 2.49
+        }
+      ],
+      "free_gb_before": 4.9
+    },
+    {
+      "index": "hnsw",
+      "build_seconds": 11.1,
+      "index_mb": 319,
+      "process_memory_growth_mb": 322,
+      "vectors_needed_at_query_mb": 0,
+      "settings": [
+        {
+          "ef_search": 64,
+          "recall_at_10": 1.0,
+          "p50_ms": 0.2,
+          "p95_ms": 0.27,
+          "recall_at_10_filtered": 0.9305,
+          "p50_ms_filtered": 0.2,
+          "p95_ms_filtered": 0.24
+        },
+        {
+          "ef_search": 256,
+          "recall_at_10": 1.0,
+          "p50_ms": 0.47,
+          "p95_ms": 0.63,
+          "recall_at_10_filtered": 0.9995,
+          "p50_ms_filtered": 0.46,
+          "p95_ms_filtered": 0.55
+        }
+      ],
+      "free_gb_before": 4.8
+    },
+    {
+      "index": "hnsw_sq8",
+      "build_seconds": 31.5,
+      "index_mb": 99,
+      "process_memory_growth_mb": 249,
+      "vectors_needed_at_query_mb": 0,
+      "settings": [
+        {
+          "ef_search": 64,
+          "recall_at_10": 0.9795,
+          "p50_ms": 0.62,
+          "p95_ms": 0.84,
+          "recall_at_10_filtered": 0.925,
+          "p50_ms_filtered": 0.61,
+          "p95_ms_filtered": 0.84
+        },
+        {
+          "ef_search": 256,
+          "recall_at_10": 0.9795,
+          "p50_ms": 0.98,
+          "p95_ms": 1.49,
+          "recall_at_10_filtered": 0.9915,
+          "p50_ms_filtered": 0.97,
+          "p95_ms_filtered": 1.3
+        }
+      ],
+      "free_gb_before": 4.9
+    },
+    {
+      "index": "ivfpq",
+      "build_seconds": 15.7,
+      "index_mb": 14,
+      "process_memory_growth_mb": 231,
+      "vectors_needed_at_query_mb": 293,
+      "settings": [
+        {
+          "nprobe": 16,
+          "rerank": 100,
+          "recall_at_10": 0.994,
+          "p50_ms": 0.55,
+          "p95_ms": 0.66,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.25,
+          "p95_ms_filtered": 0.42
+        },
+        {
+          "nprobe": 64,
+          "rerank": 100,
+          "recall_at_10": 0.994,
+          "p50_ms": 0.71,
+          "p95_ms": 0.83,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.28,
+          "p95_ms_filtered": 0.35
+        }
+      ],
+      "free_gb_before": 4.8
+    },
+    {
+      "index": "ivfpq_sharded",
+      "build_seconds": 19.0,
+      "index_mb": 85,
+      "process_memory_growth_mb": 304,
+      "vectors_needed_at_query_mb": 293,
+      "settings": [
+        {
+          "nprobe": 16,
+          "rerank": 100,
+          "recall_at_10": 1.0,
+          "p50_ms": 5.79,
+          "p95_ms": 8.67,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.33,
+          "p95_ms_filtered": 0.53
+        },
+        {
+          "nprobe": 64,
+          "rerank": 100,
+          "recall_at_10": 1.0,
+          "p50_ms": 6.95,
+          "p95_ms": 8.68,
+          "recall_at_10_filtered": 1.0,
+          "p50_ms_filtered": 0.35,
+          "p95_ms_filtered": 0.49
+        }
+      ],
+      "free_gb_before": 4.9
+    }
+  ]
+}

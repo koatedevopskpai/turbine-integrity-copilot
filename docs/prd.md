@@ -59,7 +59,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | EV-03 | Measure agent behaviour on scenarios with expected outcomes | Built | `tests/test_scenarios.py`, `eval/agent_results.json` |
 | EV-04 | Sampled judging by a second provider, checked against human labels | Planned | Agreement report |
 | ING-01 | Ingestion worker with deduplication, retries, dead-letter queue and reindex | Planned | Pipeline tests |
-| SCALE-01 | Benchmark 10M synthetic vectors across pgvector, FAISS and Qdrant | Planned | Benchmark report |
+| SCALE-01 | Benchmark 10M synthetic vectors across pgvector, FAISS and Qdrant | In progress: 1M with FAISS done | `docs/scale-benchmark.md` |
 | SCALE-02 | Sharded scatter-gather retrieval, merged by score | Planned | Merge tests and benchmark |
 | SCALE-03 | Multi-terabyte index design, labelled as designed, not built | Planned | Design document |
 | OPS-01 | Load test and drift measure with a dashboard | Planned | Load and drift reports |

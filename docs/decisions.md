@@ -176,3 +176,11 @@
 - **Result:** Over each whole prediction period, the two datasets that end in a fault were not flagged for the failing part: the gearbox case had no flag, and the generator bearing case flagged only the transformer. The three normal datasets had no flag (`eval/telemetry_flags.json`).
 - **Consequences:** It reports readings and gross departures. It is not fault detection or early warning.
 - **Limits:** Five datasets measure nothing about detection. Ambient temperature and season are not modelled. In the two fault datasets only 145 of 2,017 and 288 of 2,838 readings were comparable. Power is scaled in the source. The workflow does not call the tool yet, and `WT-06` has no data.
+
+## ADR-025: Measure vector search on synthetic data first
+
+- **Status:** Accepted
+- **Context:** The corpus is far too small to say anything about search at scale.
+- **Decision:** Benchmark FAISS exact, HNSW, 8-bit HNSW, IVF-PQ and sharded IVF-PQ at 100,000 and 1,000,000 synthetic vectors, with exact neighbours as ground truth and a site filter. Merge shard results by score, which is valid only for one embedding model and metric, and fail the search if a shard fails.
+- **Consequences:** Trade-offs between recall, latency and memory are measured, not assumed (`docs/scale-benchmark.md`).
+- **Limits:** Synthetic, FAISS only, one laptop, one process. The product does not use these indexes yet.
