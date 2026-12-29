@@ -19,6 +19,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | Data integrity | Pinned checksums, licences, labelled quotes exist, no email addresses in the corpus | Every push | Yes | In place |
 | Retrieval regression | BM25, dense and hybrid against committed baselines, from cached vectors | Every push | Yes | In place |
 | Agent scenarios | `scripts/run_scenarios.py`: live models, repeated | By hand, before merging a change to prompts, models, graph or retrieval | By review | In place |
+| Verifier probe | `scripts/probe_verifier.py`: claims that must pass and must be rejected | By hand, before and after a change to the verifier prompt or model | By review | In place |
 | Live model smoke | `scripts/smoke_models.py` | On a model or SDK change | By review | In place |
 | Injection and PII | Attacks through questions, documents, metadata and images; redaction | Every push | Yes | Planned (two scenarios and tag escaping only) |
 | Contract | A2A and MCP schemas, auth, timeouts, failure paths | Every push | Yes | Planned |
