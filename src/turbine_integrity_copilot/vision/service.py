@@ -93,6 +93,16 @@ class InspectExecutor(AgentExecutor):
             await updater.reject()
             return
         await updater.start_work()
+        with observability.span("vision inspect", carrier=request.traceparent):
+            await self._inspect(context, updater, request, image)
+
+    async def _inspect(
+        self,
+        context: RequestContext,
+        updater: TaskUpdater,
+        request: InspectRequest,
+        image: bytes,
+    ) -> None:
         # Set before the model task starts, which copies the context.
         observability.use_trace_id(request.trace_id)
         try:

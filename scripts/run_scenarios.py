@@ -92,7 +92,8 @@ def main() -> int:
         request = {"question": scenario["question"], "asset_id": scenario["asset_id"]}
         if inspection:
             request["image_id"] = "0"
-        result = graph.invoke(request, config)
+        with observability.span("request", root=True):
+            result = graph.invoke(request, config)
         # The harness confirms the task type as a person would. It never approves.
         suggested = None
         payload = result["__interrupt__"][0].value if "__interrupt__" in result else {}

@@ -12,6 +12,8 @@ from a2a.client import A2ACardResolver, ClientConfig, ClientFactory
 from a2a.helpers import get_data_parts, new_data_message
 from a2a.types import Role, SendMessageRequest, TaskState
 
+from turbine_integrity_copilot import observability
+
 from .schemas import InspectRequest, InspectResult
 
 
@@ -42,7 +44,12 @@ class A2AInspector:
 
     def inspect(self, image_id: str, asset_id: str | None, trace_id: str) -> InspectResult:
         try:
-            request = InspectRequest(image_id=image_id, asset_id=asset_id, trace_id=trace_id)
+            request = InspectRequest(
+                image_id=image_id,
+                asset_id=asset_id,
+                trace_id=trace_id,
+                traceparent=observability.traceparent(),
+            )
         except ValueError:
             raise InspectionUnavailable("invalid request") from None
         return asyncio.run(self._retrying(request))

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from threading import Lock
 from typing import Protocol
 
@@ -72,39 +73,66 @@ class GeminiVision:
 
     def inspect(self, image: bytes, checklist: list[str]) -> VisionOutput:
         listing = "\n".join(f"- {d}: {DESCRIPTIONS[d]}" for d in checklist)
-        response = self._client.models.generate_content(
-            model=self.name,
-            contents=[
-                self._types.Part.from_bytes(data=image, mime_type="image/jpeg"),
-                f"Defect types:\n{listing}",
-            ],
-            config=self._types.GenerateContentConfig(
-                system_instruction=PROMPT,
-                response_mime_type="application/json",
-                response_schema=VisionOutput,
-                temperature=0.0,
-                max_output_tokens=4096,
-            ),
-        )
-        usage = response.usage_metadata
-        if usage:
-            used_in = usage.prompt_token_count or 0
-            used_out = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
-            with self._lock:
-                self.input_tokens += used_in
-                self.output_tokens += used_out
+        with observability.span("llm vision-inspector"):
+            return self._call(image, listing, checklist)
+
+    def _call(self, image: bytes, listing: str, checklist: list[str]) -> VisionOutput:
+        """One model call and one event, whether it returns findings or fails."""
+        started = time.perf_counter()
+        used: dict = {}
+
+        def record(status: str, **fields: object) -> None:
             observability.event(
                 "llm_call",
                 node="vision_service",
                 role="vision-inspector",
                 model=self.name,
-                input_tokens=used_in,
-                output_tokens=used_out,
-                cost_usd=cost_usd(self.name, used_in, used_out),
+                status=status,
+                ms=round((time.perf_counter() - started) * 1000),
+                **used,
+                **fields,
             )
-        check_complete(response)
-        if not response.text:
-            raise RuntimeError("model returned no output")
-        output = VisionOutput.model_validate_json(response.text)
+
+        try:
+            response = self._client.models.generate_content(
+                model=self.name,
+                contents=[
+                    self._types.Part.from_bytes(data=image, mime_type="image/jpeg"),
+                    f"Defect types:\n{listing}",
+                ],
+                config=self._types.GenerateContentConfig(
+                    system_instruction=PROMPT,
+                    response_mime_type="application/json",
+                    response_schema=VisionOutput,
+                    temperature=0.0,
+                    max_output_tokens=4096,
+                ),
+            )
+            usage = response.usage_metadata
+            if usage:
+                used_in = usage.prompt_token_count or 0
+                reasoning = usage.thoughts_token_count or 0
+                used_out = (usage.candidates_token_count or 0) + reasoning
+                with self._lock:
+                    self.input_tokens += used_in
+                    self.output_tokens += used_out
+                used.update(
+                    input_tokens=used_in,
+                    output_tokens=used_out,
+                    reasoning_tokens=reasoning,
+                    cost_usd=cost_usd(self.name, used_in, used_out),
+                )
+            check_complete(response)
+            if not response.text:
+                raise RuntimeError("model returned no output")
+            output = VisionOutput.model_validate_json(response.text)
+        except Exception as exc:
+            details = observability.error_fields(exc)
+            # The call's own token counts are already recorded.
+            if used:
+                details.pop("output_tokens", None)
+            record("error", **details)
+            raise
+        record("ok")
         output.findings = [f for f in output.findings if f.defect in checklist]
         return output

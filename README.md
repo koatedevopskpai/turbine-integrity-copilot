@@ -19,7 +19,14 @@ A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph
 
 ## Logs
 
-Each request has one trace ID across the workflow, the vision service and the MCP tools. `ask.py` writes one JSON line per step and model call to `logs/events.jsonl` (ignored by git), without question text or names (ADR-021). There is no trace viewer or dashboard yet.
+Each request has one trace ID across the workflow, the vision service and the MCP tools. `ask.py` writes one JSON line per step and model call to `logs/events.jsonl` (ignored by git), without question text or names (ADR-021). ### Traces and dashboard
+
+```
+docker compose -f compose.observability.yaml up -d
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 uv run python scripts/ask.py "..."
+```
+
+Grafana is at http://127.0.0.1:3000 (no login: this image allows anonymous access, so it is bound to this machine only). The "Turbine copilot" dashboard shows outcomes, latency, tokens and estimated cost; traces are under Explore, Tempo, by the `trace_id` that `ask.py` prints. There are no alerts and no cloud export (ADR-023).
 
 Each model call is priced from `config/prices.toml` (ADR-022). On the development scenarios a request averaged about USD 0.014, and would be about 0.028 at the prices from 2027-01-01. This is an estimate that leaves out vision and embeddings.
 
