@@ -1,0 +1,62 @@
+{
+  "id": "MOCK-NW3000-LIGHTNING-REPLACE-1.0",
+  "version": "1.0",
+  "status": "approved",
+  "effective_date": "2026-10-01",
+  "superseded_by": null,
+  "asset_model": "NW-MOCK-3000",
+  "task_type": "lightning_receptor_replacement",
+  "title": "[MOCK] Lightning receptor replacement (version 1.0)",
+  "author": "OpenCode (AI-drafted mock procedure)",
+  "approver": "Mock Engineer (fictional; not a real approver)",
+  "mock": true,
+  "change_note": "Fictional approved procedure for workflow testing only.",
+  "hazards": [
+    "work_at_height",
+    "electrical"
+  ],
+  "required_steps": [
+    {
+      "step_id": "LR-01",
+      "order": 1,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Confirm no lightning risk is forecast for the work period, stop the turbine and lock out the rotor and yaw drives. Hold point: storm clearance and rotor-secured status are recorded."
+    },
+    {
+      "step_id": "LR-02",
+      "order": 2,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Before any harness, lanyard or tether equipment is used by the team, visually inspect it for damage and confirm its safety inspection tag is present, verified and in date; quarantine any item that fails. Confirm the rescue plan and site access limits. Hold point: the supervisor records the equipment check and authorises the climb."
+    },
+    {
+      "step_id": "LR-03",
+      "order": 3,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Inspect the receptor, bonding and down conductor for burn marks, cracks or loose connections and record their condition."
+    },
+    {
+      "step_id": "LR-04",
+      "order": 4,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Replace the receptor using approved parts; do not modify the down conductor without engineering approval."
+    },
+    {
+      "step_id": "LR-05",
+      "order": 5,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Measure continuity from the receptor to the approved earth reference and record the result. Hold point: acceptable continuity is signed off before closing up."
+    },
+    {
+      "step_id": "LR-06",
+      "order": 6,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Close up, inspect the blade, remove locks and restore the turbine only after supervisor clearance."
+    }
+  ]
+}
