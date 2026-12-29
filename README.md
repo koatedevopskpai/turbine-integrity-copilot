@@ -39,7 +39,7 @@ drafter        gemini-3.8-flash       49.6 s
 verifier       gemini-3.8-flash        6.7 s
 ```
 
-**The inspection model is not accurate enough to use:** macro F1 0.32 on 159 validation images, against 0.94 for a second human annotator. See `docs/success-criteria.md`.
+**The inspection model is not accurate enough to make decisions with.** On a held-out test run of 161 images it scored macro F1 0.61, against 0.93 for a second human annotator, and flagged 84 of 89 images with crack-type damage, with many extra flags. There are no healthy blades in the data. See `docs/success-criteria.md`.
 
 ## Quickstart
 

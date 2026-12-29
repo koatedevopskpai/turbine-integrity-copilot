@@ -131,26 +131,49 @@ Kept apart from the table above because the output changed: answers are now sour
 - The expectation for the injection scenario was relaxed, and one no-procedure scenario was added, with this change.
 - These remain development scenarios, so this is not an accuracy figure.
 
-## Blade inspection (2026-12-29, WTBD validation split, `gemini-3.8-flash`)
+## Blade inspection (2026-12-29, WTBD)
 
-159 images, first prompt, no tuning. Source: `eval/vision_results.json`. The test split has not been run.
+Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.
+
+### Held-out test result (161 images, `eval/vision_results_test.json`)
 
 | Class | Precision | Recall | F1 | Second annotator F1 |
 |---|---|---|---|---|
-| surface_injure | 0.43 | 0.73 | 0.55 | 0.93 |
-| corrosion | 0.40 | 0.78 | 0.53 | 0.82 |
-| thunderstrike | 0.50 | 0.67 | 0.57 | 1.00 |
-| crack | 0.12 | 0.26 | 0.17 | 0.95 |
-| craze | 0.33 | 0.03 | 0.06 | 0.95 |
-| hide_craze | 1.00 | 0.03 | 0.06 | 0.97 |
-| **Macro** | | | **0.32** | **0.94** |
+| crack | 0.38 | 1.00 | 0.55 | 1.00 |
+| craze | 0.37 | 0.72 | 0.49 | 0.90 |
+| hide_craze | 0.61 | 0.36 | 0.45 | 0.93 |
+| surface_injure | 0.51 | 0.70 | 0.59 | 0.88 |
+| corrosion | 0.92 | 0.69 | 0.79 | 0.89 |
+| thunderstrike | 0.65 | 0.94 | 0.77 | 1.00 |
+| **Macro** | | | **0.61** | **0.93** |
 
-- **Not usable for decisions.** 30 of 159 images were reported unusable.
-- `craze` and `hide_craze` are mostly reported as `crack` or `surface_injure`.
-- `crack` includes whole turbines with broken blades. The prompt describes a crack on a blade surface, so these are often missed. The class descriptions in the prompt are our guesses; the dataset gives names only.
+- Images with crack-type damage (`crack`, `craze`, `hide_craze`) flagged as such: **84 of 89**.
+- Crack-type flags on images whose damage is another type: 27 of 72. These are not false alarms on healthy blades.
+- 3 images (1.9%) reported unusable, 4 with no finding, no errors. All 161 are in the scores. Run cost about $0.57.
+- **Not good enough for decisions.** A person must check every image.
+
+### Validation history (159 images; the development set)
+
+| Run | Macro F1 | Crack-type flagged (of 89) | Crack-type flag without it (of 70) | Cost |
+|---|---|---|---|---|
+| Flash, prompt 1 (guessed descriptions) | 0.32 | 55 | 12 | not recorded |
+| Flash, prompt 2 (**chosen**) | 0.64 | 85 | 23 | $0.57 |
+| Flash, prompt 3 | 0.70 | 74 | 28 | $0.61 |
+| `gemini-4-argon`, prompt 3 | 0.68 | 84 | 35 | $1.68 |
+
+- Prompt 2 was chosen over higher macro F1: fewest missed crack-type images, then fewest extra flags, then cost.
+- Prompt 2 uses the dataset authors' class definitions ([paper](https://doi.org/10.1038/s41597-026-06762-x)), with appearance notes from training images only. Prompt 3 added rules drawn from validation errors.
+- Argon was run with prompt 3 only, so it is not a like-for-like comparison of models.
+- These are tuned figures; quote the test result.
+
+### Limits
+
 - Every image has a defect, so false alarms on healthy blades cannot be measured.
-- The reported confidence has not been calibrated, so the low-confidence flag means little.
-- Any prompt tuning must use the training split, then be measured here.
+- 23 of 161 test images have a near-identical training image (perceptual hash, within 10 of 256 bits). The prompt holds no images, but this would inflate a trained or example-based method.
+- The label names mislead: `crack` includes collapsed blades and `hide_craze` is what most people call a crack. Results show a plain meaning beside each label.
+- Reported confidence is not calibrated.
+- The test split is used. A further prompt change needs new data for a fair figure.
+- Suggested actions are a mock code mapping that no engineer has approved.
 
 ## Verifier probe
 

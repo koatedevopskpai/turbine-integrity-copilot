@@ -120,3 +120,11 @@
 - **Decision:** The Vision Inspector is an A2A 1.0 service (`a2a-sdk` 1.4.1) with one skill. The request carries an image ID and checklist, not bytes or a URL. The result is a closed list of defect names with confidence, so no free text from an image reaches another model. Bearer token; the client refuses a card that points to another host. Timeout, one retry with the same message ID, and one model call per message.
 - **If it fails:** the result says inspection is unavailable and a person must inspect. An empty result is not reported as a sound blade.
 - **Limits:** Token over plain HTTP on the local machine only; a deployment needs TLS. Tasks and the duplicate cache are in memory, in one process. The trace ID is carried in the request, not yet through OpenTelemetry. The supervisor's image comes from the request; images are not actually of the fictional assets.
+
+## ADR-018: Vision prompt chosen for safety recall; actions set by code
+
+- **Status:** Accepted
+- **Context:** Prompt 3 had the best macro F1 but missed 15 crack-type images on validation against 4 for prompt 2. The dataset's label names mislead.
+- **Decision:** Use prompt 2 on `gemini-3.8-flash`. Keep the six raw labels for scoring. Code shows a plain meaning and a suggested action (the most severe wins; unknown labels count as severe; no usable finding means a person inspects).
+- **Consequences:** Lower macro F1 and more extra flags than a precision-led choice would give.
+- **Limits:** The action mapping is a mock rule. Findings do not yet change the work order or appear before task confirmation.

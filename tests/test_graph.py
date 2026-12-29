@@ -314,6 +314,8 @@ def test_findings_are_reported_as_unverified_with_low_confidence_marked():
     found = [Finding(defect="crack", confidence=0.4)]
     result = _inspected(_Inspector(found))
     assert result["inspection"]["findings"][0]["low_confidence"] is True
+    # Low confidence does not lower the action.
+    assert result["inspection"]["suggested_action"] == "urgent review"
     assert "unverified" in result["inspection"]["note"]
 
 

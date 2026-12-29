@@ -22,6 +22,7 @@ from turbine_integrity_copilot import procedures
 from turbine_integrity_copilot.llm.base import LLM, Schema
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
+from turbine_integrity_copilot.vision.actions import suggested_action
 from turbine_integrity_copilot.vision.client import ImageUnusable, InspectionUnavailable, Inspector
 from turbine_integrity_copilot.vision.schemas import LOW_CONFIDENCE, MEANINGS
 
@@ -295,6 +296,9 @@ def build_graph(
                 "reason": str(exc),
                 "note": "Image inspection is unavailable. A person must inspect the image.",
             }
+        defects = [f["defect"] for f in record["findings"]]
+        record["suggested_action"] = suggested_action(record["status"], defects)
+        record["action_basis"] = "mock rule, not approved by an engineer"
         trace = {"node": "inspect_image", "trace_id": trace_id, "status": record["status"]}
         return {"inspection": record, "trace": [trace]}
 

@@ -54,7 +54,7 @@ These are development scenarios: they are used to find and fix faults, so their 
 
 ## A2A contract and vision
 
-`tests/test_a2a.py` runs the real server and client in process with a scripted model: success, wrong token, public card, card pointing elsewhere, unknown image, model failure, unusable image, timeout without a second model call, and unreachable service. Vision accuracy is a paid, manual run (`scripts/evaluate_vision.py`) on the validation split.
+`tests/test_a2a.py` runs the real server and client in process with a scripted model: success, wrong token, public card, card pointing elsewhere, unknown image, model failure, unusable image, timeout without a second model call, and unreachable service. `tests/test_actions.py` covers the action mapping. Vision accuracy is a paid, manual run (`scripts/evaluate_vision.py`): validation for development; the test split needs `--final-test`, runs once, and has been run.
 
 ## Not covered by automated tests
 
