@@ -30,7 +30,7 @@ Each step has `step_id`, contiguous `order` starting at 1, `kind` (`safety` or `
 ## Safety requirements
 
 - Every procedure that uses harness, lanyard, lifeline or tether equipment has a before-use safety step requiring **visual inspection** of the equipment and confirmation that its **safety inspection tag is present, verified and in date**; defective or out-of-date equipment is quarantined. This is a hold point before the team uses the equipment.
-- Every `blade_confined_space_entry` version requires **continuous gas monitoring for the whole confined-space entry** and requires work to stop and **recovery to be initiated immediately** if any monitored reading reaches or passes a minimum threshold.
+- Every `blade_confined_space_entry` version requires **continuous gas monitoring for the whole confined-space entry** and requires work to stop and **recovery to be initiated immediately** if any monitored reading goes outside its acceptable limits (oxygen too low or too high, or flammable or toxic gas above its maximum).
 
 ## Safety-relevant changes in superseded versions
 

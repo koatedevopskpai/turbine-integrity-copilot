@@ -182,4 +182,21 @@ def test_confined_space_procedures_require_continuous_monitoring_and_recovery():
         assert "continuous gas monitoring" in texts, procedure["id"]
         assert "throughout the confined-space entry" in texts, procedure["id"]
         assert "initiate recovery immediately" in texts, procedure["id"]
-        assert "minimum threshold" in texts, procedure["id"]
+        assert "acceptable limits" in texts, procedure["id"]
+
+
+def test_approved_confined_space_procedure_covers_both_gas_directions():
+    _, procedures = load_procedures()
+    approved = [
+        p
+        for p in procedures
+        if p["task_type"] == "blade_confined_space_entry" and p["status"] == "approved"
+    ]
+    assert len(approved) == 1
+    texts = " ".join(
+        step["text"].lower() for step in approved[0]["required_steps"] if step["kind"] == "safety"
+    )
+    assert "oxygen too low or too high" in texts
+    assert "flammable or toxic gas above its maximum" in texts
+    assert "outside its acceptable limits" in texts
+    assert "initiate recovery immediately" in texts
