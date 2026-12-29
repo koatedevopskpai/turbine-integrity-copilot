@@ -11,6 +11,7 @@ from .hybrid import HybridIndex
 from .store import load_passages
 
 RETRIEVERS = ("bm25", "dense", "hybrid")
+# Hybrid is the default (ADR-009). A query not already cached is embedded with a Vertex call.
 
 
 @cache
@@ -35,7 +36,7 @@ def search_documents(
     topic: str | None = None,
     doc_type: str | None = None,
     top_k: int = 5,
-    retriever: str = "bm25",
+    retriever: str = "hybrid",
 ) -> list[Hit]:
     """Search safety guidance and research papers."""
     return _index("documents", retriever).search(
@@ -54,7 +55,7 @@ def search_work_orders(
     date_from: str | None = None,
     date_to: str | None = None,
     top_k: int = 5,
-    retriever: str = "bm25",
+    retriever: str = "hybrid",
 ) -> list[Hit]:
     """Search synthetic work orders and incidents. Dates are ISO, inclusive."""
     return _index("work_orders", retriever).search(
