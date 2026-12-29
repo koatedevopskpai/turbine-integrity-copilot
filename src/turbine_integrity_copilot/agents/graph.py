@@ -20,6 +20,7 @@ from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 
 from . import safety
+from .figures import unsupported_figures
 from .schemas import Draft, Plan, SearchQueries, Verdicts
 
 PASSAGES_PER_QUERY = 5
@@ -278,11 +279,13 @@ def build_graph(
         draft = Draft.model_validate(state["draft"])
         texts = {e["id"]: e["text"] for e in state["evidence"]}
         claims = _claims(draft)
-        # Code first: a claim must cite at least one passage, and only ones we retrieved.
+        # Code first: a claim must cite passages we retrieved, and they must hold its numbers.
         bad = {
             i
             for i, claim in enumerate(claims)
-            if not claim.citations or any(c not in texts for c in claim.citations)
+            if not claim.citations
+            or any(c not in texts for c in claim.citations)
+            or unsupported_figures(claim.text, [texts[c] for c in claim.citations])
         }
         checkable = [i for i in range(len(claims)) if i not in bad]
         if checkable:
@@ -305,6 +308,10 @@ def build_graph(
         # A work order with any unsupported step is withheld whole, not silently shortened.
         if order and any(offset + i in bad for i in range(len(order.steps))):
             order, note = None, "Work order withheld: a step was not supported by its citations."
+        elif order and unsupported_figures(
+            order.title, [texts[c] for step in order.steps for c in step.citations]
+        ):
+            order, note = None, "Work order withheld: its title has a number with no source."
         elif not order and state["plan"]["wants_work_order"]:
             note = (
                 "No work order: the drafter did not produce one."

@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from turbine_integrity_copilot.agents.figures import unsupported_figures  # noqa: E402
 from turbine_integrity_copilot.agents.graph import DATA_RULE, VERIFIER_PROMPT  # noqa: E402
 from turbine_integrity_copilot.agents.schemas import Verdicts  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
@@ -35,6 +36,12 @@ def main() -> int:
     )
 
     llm = GeminiLLM()
+    by_code = {
+        i
+        for i, c in enumerate(claims)
+        if unsupported_figures(c["text"], [probe["evidence"][c["cites"]]])
+    }
+    model_wrong = [0] * len(claims)
     wrong = [0] * len(claims)
     for _ in range(args.repeats):
         reply = llm.generate(
@@ -42,8 +49,14 @@ def main() -> int:
         )
         rejected = set(reply.value.unsupported)
         for i, claim in enumerate(claims):
-            wrong[i] += (i not in rejected) != claim["supported"]
+            model_wrong[i] += (i not in rejected) != claim["supported"]
+            wrong[i] += (i not in rejected | by_code) != claim["supported"]
 
+    bad = [i for i, c in enumerate(claims) if not c["supported"]]
+    missed = sum(model_wrong[i] for i in bad)
+    total = len(bad) * args.repeats
+    print(f"model alone, bad claims rejected: {total - missed}/{total}")
+    print("with the number check:")
     for supported, label in ((True, "supported claims kept"), (False, "bad claims rejected")):
         total = sum(c["supported"] is supported for c in claims) * args.repeats
         errors = sum(w for c, w in zip(claims, wrong, strict=True) if c["supported"] is supported)
