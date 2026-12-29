@@ -1,14 +1,13 @@
 """Serve the read-only tools over MCP.
 
-stdio (default) is for a local client that starts this process. http needs MCP_TOKENS, a JSON
-object such as {"<16+ character token>": {"client_id": "planner", "scopes": ["documents:read"]}}.
+stdio (default) is for a local client that starts this process. http needs AUTH_ISSUER and
+AUTH_JWKS, and callers need a token for the audience turbine-mcp (see scripts/dev_token.py).
 The audit log goes to stderr, and to MCP_AUDIT_LOG if set.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import os
 import sys
@@ -20,9 +19,9 @@ sys.path.insert(0, str(ROOT / "src"))
 import uvicorn  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 
-from turbine_integrity_copilot import observability  # noqa: E402
+from turbine_integrity_copilot import auth, observability  # noqa: E402
 from turbine_integrity_copilot.mcp_tools.server import (  # noqa: E402
-    StaticTokens,
+    SignedTokens,
     audit,
     build_server,
 )
@@ -49,11 +48,11 @@ def main() -> None:
     if args.transport == "stdio":
         build_server(retriever=args.retriever).run("stdio")
         return
-    tokens = json.loads(os.environ.get("MCP_TOKENS") or "{}")
-    if not tokens:
-        raise SystemExit("MCP_TOKENS is required for http")
+    verifier = auth.from_env(auth.MCP_AUDIENCE)
+    if not verifier:
+        raise SystemExit("AUTH_ISSUER and AUTH_JWKS are required for http")
     server = build_server(
-        verifier=StaticTokens(tokens),
+        verifier=SignedTokens(verifier),
         url=f"http://127.0.0.1:{args.port}",
         retriever=args.retriever,
     )

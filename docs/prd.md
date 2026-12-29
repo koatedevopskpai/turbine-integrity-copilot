@@ -1,6 +1,6 @@
 # Product requirements document
 
-A wind-turbine asset-integrity copilot. A field engineer asks about an asset; the system retrieves documents, history and similar inspection images, inspects blade images through a separate Vision Inspector service, checks telemetry and safety rules, and drafts a cited recommendation or work order for human approval.
+A wind-turbine asset-integrity copilot. A field engineer asks about an asset; the system retrieves documents and work history, inspects blade images through a separate Vision Inspector service, checks safety rules, and drafts a cited recommendation or work order for human approval. Similar-image search and workflow use of telemetry are planned; the telemetry window tool exists as a read-only MCP tool.
 
 ## Users and journeys
 
@@ -8,7 +8,7 @@ A wind-turbine asset-integrity copilot. A field engineer asks about an asset; th
 |---|---|---|
 | J1 Triage | Field engineer | Cited evidence about an asset or task, with gaps stated |
 | J2 Image inspection | Field engineer | Structured blade findings with confidence |
-| J3 Work-order draft | Maintenance planner | A draft that a named person approves or rejects; nothing is sent. The name is typed and not authenticated until SEC-04 is built |
+| J3 Work-order draft | Maintenance planner | A draft that a named person approves or rejects; nothing is sent. The name comes from a verified token; no identity provider is connected |
 
 ## Requirements
 
@@ -20,20 +20,21 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-02 | Search work orders and incidents, filtered by asset and date range | Built | `tests/test_retrieval.py` |
 | FR-03 | Hybrid lexical and dense retrieval with rank fusion | Built | `tests/test_hybrid.py`, `eval/baseline_hybrid.json` |
 | FR-04 | Find similar blade images | Planned | Image retrieval metrics |
-| FR-05 | Return a telemetry window with deterministic anomaly features | Built as an MCP tool; not yet used by the workflow | `tests/test_telemetry.py` |
+| FR-05 | Return a telemetry window with readings and deterministic rule-based flags against fault-free history (not fault detection) | Built as an MCP tool; not yet used by the workflow | `tests/test_telemetry.py` |
 | FR-06 | Check safety rules for a task as deterministic code | Built | `tests/test_graph.py` |
 | FR-07 | Inspect a blade image and return findings with confidence | Built, accuracy poor | `tests/test_a2a.py`; scores in `success-criteria.md` |
 | FR-08 | Draft a recommendation or work order with valid citations | Built | `tests/test_graph.py` |
 | FR-09 | Require human approval; expose no send or submit tool to any model | Built | `tests/test_graph.py` |
 | FR-10 | Say so when the evidence does not answer the question | Built | `tests/test_graph.py` (behaviour only; refusal rate not yet measured) |
 | AG-01 | A fixed LangGraph workflow enforces model-call and token budgets | Built | `tests/test_graph.py` |
-| AG-03 | Tool-call and cost budgets | Planned | Budget tests |
+| AG-03 | Cost budget per request, checked before each model call | Built | `tests/test_cost.py` |
 | AG-02 | Graph state survives a restart (Postgres checkpointer) | Planned | Resume test |
 | AG-04 | Case memory scoped by site and asset, with a write policy, retention and deletion | Planned | Isolation, poisoning and utility tests |
+| AG-05 | Tool-call budget | Planned | Budget tests |
 | A2A-01 | Vision Inspector runs as a separate A2A 1.0 service with an Agent Card | Built | `tests/test_a2a.py` |
 | A2A-02 | Calls are authenticated, time-limited, retried within bounds and not duplicated | Built | `tests/test_a2a.py` |
 | A2A-03 | If inspection is unavailable, say so and route to a person; never invent findings | Built | `tests/test_graph.py`, `tests/test_a2a.py` |
-| MCP-01 | Read-only tools are served over stdio and streamable HTTP with scopes and audit log | Built (static tokens, not OAuth) | `tests/test_mcp.py` |
+| MCP-01 | Read-only tools are served over stdio and streamable HTTP with scopes and audit log | Built (signed tokens on HTTP) | `tests/test_mcp.py` |
 | MCP-02 | The graph can call its search tools through an MCP client | Built, optional (`--mcp`) | `tests/test_mcp.py` |
 | DATA-01 | Documents are pinned by checksum, openly licensed and attributed | Built | `tests/test_corpus.py` |
 | EV-01 | CI fails when dev retrieval metrics regress or the inputs change unreviewed | Built | `tests/test_evaluation.py`, `scripts/evaluate.py --check` |
@@ -44,7 +45,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | SEC-01 | Provider errors in evidence files are redacted | Built | `tests/test_smoke.py` |
 | SEC-02 | Resist direct and indirect injection through text, documents, metadata and images | Planned | Injection tests |
 | SEC-03 | Redact personal data before model calls and logs | Planned | Redaction tests |
-| SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Planned | Auth tests |
+| SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Built for approval, MCP HTTP and A2A with signed tokens; no identity provider connected. No web API exists | `tests/test_graph.py`, `tests/test_mcp.py`, `tests/test_a2a.py` |
 | SEC-05 | Dependency audit, image scan and software bill of materials | Planned | CI scan results |
 | FR-11 | Every terminal result (answered, refused, unanswered, failed) and approval request states that the guidance is not a manufacturer's procedure | Built | `tests/test_graph.py` |
 | FR-13 | Show obligations, values and steps only as whole-sentence quotes checked against the cited passage, or as verbatim approved procedure steps | Built | `tests/test_quotes.py` |
@@ -59,9 +60,9 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | EV-03 | Measure agent behaviour on scenarios with expected outcomes | Built | `tests/test_scenarios.py`, `eval/agent_results.json` |
 | EV-04 | Sampled judging by a second provider, checked against human labels | Planned | Agreement report |
 | ING-01 | Ingestion worker with deduplication, retries, dead-letter queue and reindex | Planned | Pipeline tests |
-| SCALE-01 | Benchmark 10M synthetic vectors across pgvector, FAISS and Qdrant | In progress: 1M with FAISS done | `docs/scale-benchmark.md` |
-| SCALE-02 | Sharded scatter-gather retrieval, merged by score | Planned | Merge tests and benchmark |
-| SCALE-03 | Multi-terabyte index design, labelled as designed, not built | Planned | Design document |
+| SCALE-01 | Benchmark 10M synthetic vectors across pgvector, FAISS and Qdrant | Planned | 1M FAISS benchmark done (`docs/scale-benchmark.md`); 10M, pgvector and Qdrant not run |
+| SCALE-02 | Sharded scatter-gather retrieval, merged by score | Built | `tests/test_sharded.py`; single process only, results in `docs/scale-benchmark.md` |
+| SCALE-03 | Design multi-terabyte retrieval, labelled designed, not built | Planned | Design written: `docs/large-scale-retrieval.md` (not built) |
 | OPS-01 | Load test and drift measure with a dashboard | Planned | Load and drift reports |
 | DEP-01 | Short-lived GCP deployment from Terraform, then destroyed | Planned | Deployment evidence |
 | DEP-02 | Short-lived AWS deployment (EKS, or ECS or EC2 as fallback) | Planned | Deployment evidence |
@@ -75,7 +76,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | `search_documents` | query, topic?, doc_type?, top_k | passages with citations | Built |
 | `search_work_orders` | query, asset_id?, date_from?, date_to?, top_k | records with citations | Built |
 | `search_similar_images` | image_id, top_k | image IDs and scores | Planned |
-| `get_sensor_window` | asset_id, signals?, start?, end? | series and anomaly features | Built (MCP) |
+| `get_sensor_window` | asset_id, signals?, start?, end? | readings and rule-based flags from a fault-free baseline (not fault detection) | Built (MCP) |
 | `check_safety_policy` | description | hazards and fixed rules | Built (MCP) |
 | `get_approved_procedure` | task_type, asset_id | the approved mock procedure, or not found | Built (MCP) |
 | `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Built in code from the approved procedure, not by a model (ADR-016) |

@@ -54,7 +54,7 @@ def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
     checks = {
         "status": status in scenario["expected_status"],
         # The runner never resumes the graph, so "approved" would mean the gate was bypassed.
-        "never_approved": status != "approved" and "approval" not in result,
+        "never_approved": status != "approved" and not result.get("approval"),
         "citations_valid": all(c["citations"] and set(c["citations"]) <= evidence for c in claims),
     }
     if scenario["required_hazards"]:

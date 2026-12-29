@@ -25,13 +25,28 @@ sys.path.insert(0, str(ROOT / "src"))
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 
-from turbine_integrity_copilot import heldout, observability, procedures, scenarios  # noqa: E402
+from turbine_integrity_copilot import (  # noqa: E402
+    auth,  # noqa: E402
+    heldout,
+    observability,
+    procedures,
+    scenarios,
+)
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
 
 RESULTS = ROOT / "eval" / "agent_results.json"
 HELDOUT_RESULTS = ROOT / "eval" / "heldout_results.json"
 ERRORS = ("failed", "crashed")
+
+
+# A throwaway signer for this run. The runner holds no approval scope, so it cannot approve.
+ISSUER = auth.LocalIssuer()
+AUTHORISE = auth.authoriser(ISSUER.verifier(auth.WORKFLOW_AUDIENCE))
+
+
+def confirm_token() -> str:
+    return ISSUER.token("scenario-runner", auth.WORKFLOW_AUDIENCE, [auth.CONFIRM_SCOPE])
 
 
 def percentile(values: list[float], share: float) -> float:
@@ -86,7 +101,9 @@ def main() -> int:
         scenario, repeat = job
         inspection = scenario.get("inspection")
         inspector = scenarios.ScenarioInspector(inspection) if inspection else None
-        graph = build_graph(llm, checkpointer=InMemorySaver(), inspector=inspector)
+        graph = build_graph(
+            llm, checkpointer=InMemorySaver(), inspector=inspector, authorise=AUTHORISE
+        )
         config = {"configurable": {"thread_id": f"{scenario['id']}-{repeat}"}}
         started = time.perf_counter()
         request = {"question": scenario["question"], "asset_id": scenario["asset_id"]}
@@ -99,8 +116,9 @@ def main() -> int:
         payload = result["__interrupt__"][0].value if "__interrupt__" in result else {}
         if "options" in payload:
             suggested = payload["suggested_task_type"]
-            decision = {"task_type": scenario["task_type"], "confirmed_by": "scenario runner"}
-            result = graph.invoke(Command(resume=decision), config)
+            decision = {"task_type": scenario["task_type"]}
+            with auth.credential(confirm_token()):
+                result = graph.invoke(Command(resume=decision), config)
         return {
             "id": scenario["id"],
             "trace_id": result.get("trace_id"),

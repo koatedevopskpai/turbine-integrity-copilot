@@ -10,6 +10,7 @@ Approval records a decision; nothing is sent anywhere.
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import os
 import sys
@@ -24,7 +25,7 @@ from langgraph.types import Command  # noqa: E402
 from mcp import StdioServerParameters  # noqa: E402
 from mcp.client.stdio import get_default_environment  # noqa: E402
 
-from turbine_integrity_copilot import observability  # noqa: E402
+from turbine_integrity_copilot import auth, observability  # noqa: E402
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
 from turbine_integrity_copilot.mcp_tools.client import (  # noqa: E402
@@ -81,7 +82,13 @@ def ask(args: argparse.Namespace, connections: ExitStack) -> int:
             "search_documents": mcp.search_documents,
             "search_work_orders": mcp.search_work_orders,
         }
-    graph = build_graph(GeminiLLM(), checkpointer=InMemorySaver(), inspector=inspector, **searches)
+    graph = build_graph(
+        GeminiLLM(),
+        checkpointer=InMemorySaver(),
+        inspector=inspector,
+        authorise=auth.authoriser(auth.from_env(auth.WORKFLOW_AUDIENCE)),
+        **searches,
+    )
     config = {"configurable": {"thread_id": "cli"}}
     result = graph.invoke(
         {"question": args.question, "asset_id": args.asset, "image_id": args.image}, config
@@ -89,15 +96,21 @@ def ask(args: argparse.Namespace, connections: ExitStack) -> int:
 
     while "__interrupt__" in result:
         payload = result["__interrupt__"][0].value
+        if payload.get("error"):
+            print(f"Refused: {payload['error']}. Nothing was confirmed or approved.")
+            return 1
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         if "options" in payload:
             task = input("Task type (from the options), or blank for none: ").strip()
-            name = input("Your name to confirm: ").strip()
-            decision = {"task_type": task or None, "confirmed_by": name}
+            decision = {"task_type": task or None}
         else:
-            name = input("Your name to approve, or leave blank to reject: ").strip()
-            decision = {"approved": bool(name), "approver": name}
-        result = graph.invoke(Command(resume=decision), config)
+            decision = {"approved": input("Type yes to approve: ").strip().lower() == "yes"}
+        # The token says who decided; it is never echoed or stored with the request.
+        token = os.environ.get("WORKFLOW_TOKEN") or getpass.getpass(
+            f"Token with the scope {payload['required_scope']}: "
+        )
+        with auth.credential(token.strip()):
+            result = graph.invoke(Command(resume=decision), config)
 
     keys = (
         "trace_id",

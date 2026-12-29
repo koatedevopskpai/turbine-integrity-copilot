@@ -23,13 +23,13 @@ The case rests on the first two rows, which nothing here measures. A real engage
 
 ## Why a workflow, and where agents come in
 
-Gathering evidence follows the same steps every time, so the core is a fixed workflow: models plan, search, draft and check within it, and code decides the order. For safety work a predictable path is easier to test and defend than free-form agent routing. Agent-to-agent delegation is planned where it earns its place: a separate Vision Inspector service with its own model and failure modes. For a job, a person confirms the task type and code fetches the approved procedure. Safety rules, telemetry calculations and approval stay as ordinary code.
+Gathering evidence follows the same steps every time, so the core is a fixed workflow: models plan, search, draft and check within it, and code decides the order. For safety work a predictable path is easier to test and defend than free-form agent routing. Agent-to-agent delegation is used where it earns its place: a separate Vision Inspector service with its own model and failure modes. For a job, a person confirms the task type and code fetches the approved procedure. Safety rules, sensor calculations and approval stay as ordinary code; the sensor tool is built but the workflow does not call it yet.
 
 ## How the case would be tested
 
 | Question | Measure | Today |
 |---|---|---|
-| Is a needed hazard missed? | Required hazards flagged in agent scenarios | Measured on development scenarios |
+| Is a needed hazard missed? | Required hazards flagged in agent scenarios | 54 of 55 across 100 held-out scenarios, one run, automated checks only |
 | Can the answer be trusted? | Citations valid; claim support checked by a person | Validity measured; support not yet checked by a person |
 | Is time saved? | Timed tasks with and without the copilot | Not measured |
 
@@ -37,7 +37,7 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 
 | Risk | Mitigation |
 |---|---|
-| Unsupported or invented findings | Safety content quoted word for word; model summaries labelled unverified and checked; human approval. Low-confidence escalation is planned with vision |
+| Unsupported or invented findings | Safety content quoted word for word; model summaries labelled unverified and checked; human approval. Image findings below a confidence of 0.6 are marked, but confidence is not calibrated |
 | A required step is left out of a job | Work order steps come from the approved procedure in code; no procedure means no work order |
 | The wrong procedure is used | A person confirms the task type; only the approved version in force is fetched. A person can still confirm the wrong one |
 | Over-reliance on the draft | Nothing is sent; gaps are stated |

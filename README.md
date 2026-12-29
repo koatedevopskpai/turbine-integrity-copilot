@@ -2,7 +2,7 @@
 
 A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph, multimodal retrieval over documents/images/telemetry, A2A vision inspection, MCP tools and human-approved drafting.
 
-**Status:** early build. BM25, dense and hybrid search with citations over documents and work orders are built and tested, as is a first LangGraph workflow with human approval. Vision, telemetry, A2A and MCP are planned; see `docs/prd.md`.
+**Status:** a working prototype on public and mock data, not a production system. Built and tested: hybrid search with citations, a LangGraph workflow with token-checked approval, a Vision Inspector over A2A (accuracy too low for decisions), read-only MCP tools including sensor readings, and tracing. Not built: a web API, a cloud deployment and an identity provider; the workflow does not yet use sensor data. Requirement status: `docs/prd.md`.
 
 ## Current layout
 
@@ -30,6 +30,22 @@ Grafana is at http://127.0.0.1:3000 (no login: this image allows anonymous acces
 
 Each model call is priced from `config/prices.toml` (ADR-022). On the development scenarios a request averaged about USD 0.014, and would be about 0.028 at the prices from 2027-01-01. This is an estimate that leaves out vision and embeddings.
 
+## Tokens
+
+Confirmation, approval, MCP over HTTP and the Vision Inspector accept only signed (RS256) tokens with the right issuer, audience, expiry and scope. For local use:
+
+```
+uv run python scripts/dev_token.py --subject planner --audience turbine-workflow --scope task:confirm --scope work_order:approve
+```
+
+It prints `AUTH_ISSUER` and `AUTH_JWKS` to set, then the token. **This is not a sign-in:** anyone who can read `.auth/` can be anyone. No identity provider is connected.
+
+| Audience | Scopes |
+|---|---|
+| `turbine-workflow` | `task:confirm`, `work_order:approve` |
+| `turbine-mcp` | `documents:read`, `records:read`, `safety:read`, `procedures:read`, `telemetry:read` |
+| `turbine-vision` | `vision:inspect` |
+
 ## Tools over MCP
 
 Five read-only tools: `search_documents`, `search_work_orders`, `check_safety_policy`, `get_approved_procedure` (ADR-020) and `get_sensor_window` (ADR-024).
@@ -41,7 +57,7 @@ uv run python scripts/run_mcp_server.py                    # stdio, for a local 
 uv run python scripts/ask.py "..." --mcp stdio             # the workflow's searches over MCP
 ```
 
-For HTTP, set `MCP_TOKENS` (tokens with scopes) and run with `--transport http`. These are fixed tokens, not OAuth.
+For HTTP, set `AUTH_ISSUER` and `AUTH_JWKS` and run with `--transport http`; callers need a signed token for `turbine-mcp` with a scope per tool.
 
 ## Blade inspection over A2A
 
@@ -49,9 +65,9 @@ The supervisor delegates image inspection to a separate Vision Inspector service
 
 ```
 uv run python scripts/download_blades.py
-# terminal 1, with VISION_AGENT_TOKEN set
+# terminal 1, with AUTH_ISSUER and AUTH_JWKS set
 uv run python scripts/run_vision_service.py
-# terminal 2, same token, VISION_AGENT_URL=http://127.0.0.1:8801
+# terminal 2, VISION_AGENT_URL=http://127.0.0.1:8801 and VISION_AGENT_TOKEN from dev_token.py
 uv run python scripts/ask.py "What damage is on this blade?" --image 0
 ```
 
@@ -155,7 +171,7 @@ uv run python scripts/ask.py "What must be done before anyone works on the conve
 - This shows the words are in the source, not that the source applies to the equipment or that nothing is missing.
 - For a job request the model suggests a task type, a person confirms it, and code builds the work order from the approved procedure (ADR-016). The procedures are fictional test data.
 - Every terminal result and approval request says the guidance is not a turbine manufacturer's procedure.
-- A work order stops for a named approver. Nothing is sent or submitted. The approver name is typed and not authenticated until SEC-04 is built.
+- A work order stops for approval. Confirming a task and approving need a signed token with that scope, and the name recorded comes from the token (ADR-026). Nothing is sent or submitted.
 - Model calls and tokens are budgeted per request, and errors end the run without a draft.
 
 On 23 development scenarios run 3 times, 69 of 69 runs passed every check. Faults were fixed against these scenarios, so this is not an accuracy figure; see `docs/success-criteria.md` and `docs/testing-strategy.md`. The model verifier can still pass unsupported summaries, so human approval remains necessary.

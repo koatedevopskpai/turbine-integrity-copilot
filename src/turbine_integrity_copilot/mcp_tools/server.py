@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import functools
 import hashlib
-import hmac
 import json
 import logging
 import time
@@ -21,7 +20,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from turbine_integrity_copilot import observability, procedures, telemetry
+from turbine_integrity_copilot import auth, observability, procedures, telemetry
 from turbine_integrity_copilot.agents import safety
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
@@ -52,23 +51,23 @@ AssetId = Annotated[str, Field(pattern=r"^WT-\d{2}$")]
 IsoDate = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 
 
-class StaticTokens:
-    """Fixed bearer tokens with scopes. A stand-in for an OAuth provider, not one."""
+class SignedTokens:
+    """Accept only a valid token issued for this server; its scopes decide which tools run."""
 
-    def __init__(self, tokens: dict[str, dict]) -> None:
-        for token, entry in tokens.items():
-            if len(token) < 16 or not entry.get("client_id"):
-                raise ValueError("each token needs 16 or more characters and a client_id")
-            if not set(entry.get("scopes", [])) <= set(SCOPES):
-                raise ValueError(f"unknown scope for {entry['client_id']}")
-        self._tokens = tokens
+    def __init__(self, verifier: auth.TokenVerifier) -> None:
+        self._verifier = verifier
 
     async def verify_token(self, token: str) -> AccessToken | None:
-        for known, entry in self._tokens.items():
-            if hmac.compare_digest(token.encode(), known.encode()):
-                scopes = list(entry.get("scopes", []))
-                return AccessToken(token=token, client_id=entry["client_id"], scopes=scopes)
-        return None
+        try:
+            who = self._verifier.verify(token)
+        except auth.AuthError:
+            return None
+        return AccessToken(
+            token=token,
+            client_id=who.subject,
+            scopes=sorted(who.scopes),
+            expires_at=who.expires_at,
+        )
 
 
 def _passages(hits: list[Hit]) -> Passages:
@@ -84,7 +83,7 @@ async def adopt_trace_id(context, call_next):
 
 def build_server(
     *,
-    verifier: StaticTokens | None = None,
+    verifier: SignedTokens | None = None,
     url: str = "http://127.0.0.1:8802",
     retriever: str = "hybrid",
     search_documents: Callable[..., list[Hit]] = tools.search_documents,

@@ -13,6 +13,7 @@ import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from mcp import Client, StdioServerParameters
 
+from turbine_integrity_copilot import auth
 from turbine_integrity_copilot.agents.graph import build_graph
 from turbine_integrity_copilot.agents.schemas import (
     Draft,
@@ -23,11 +24,11 @@ from turbine_integrity_copilot.agents.schemas import (
 )
 from turbine_integrity_copilot.llm.fake import ScriptedLLM
 from turbine_integrity_copilot.mcp_tools.client import MCPSearch, ToolUnavailable
-from turbine_integrity_copilot.mcp_tools.server import StaticTokens, build_server
+from turbine_integrity_copilot.mcp_tools.server import SignedTokens, build_server
 
 ROOT = Path(__file__).resolve().parents[1]
-TOKEN = "docs-only-token-0123456789"
-TOKENS = {TOKEN: {"client_id": "planner", "scopes": ["documents:read"]}}
+ISSUER = auth.LocalIssuer()
+TOKEN = ISSUER.token("planner", auth.MCP_AUDIENCE, ["documents:read"])
 NAMES = {
     "search_documents",
     "search_work_orders",
@@ -105,7 +106,9 @@ def test_each_call_is_audited_without_the_query_text(caplog):
 
 def _http(calls):
     """Run coroutines against the HTTP app with its lifespan started."""
-    server = build_server(verifier=StaticTokens(TOKENS), retriever="bm25")
+    server = build_server(
+        verifier=SignedTokens(ISSUER.verifier(auth.MCP_AUDIENCE)), retriever="bm25"
+    )
     app = server.streamable_http_app(json_response=True, stateless_http=True)
 
     async def main():
@@ -130,10 +133,16 @@ def _call(name, arguments):
     return {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params}
 
 
-def test_http_needs_a_known_token():
+def test_http_refuses_missing_expired_and_misdirected_tokens():
     body = _call("search_documents", {"query": "ladder"})
-    none, wrong = _http([(None, body), ("not-a-known-token-000000", body)])
-    assert none.status_code == 401 and wrong.status_code == 401
+    bad = [
+        None,
+        "not-a-token",
+        ISSUER.token("planner", auth.MCP_AUDIENCE, ["documents:read"], ttl=-120),
+        ISSUER.token("planner", auth.WORKFLOW_AUDIENCE, ["documents:read"]),
+        auth.LocalIssuer().token("planner", auth.MCP_AUDIENCE, ["documents:read"]),
+    ]
+    assert [r.status_code for r in _http([(token, body) for token in bad])] == [401] * len(bad)
 
 
 def test_http_tools_need_their_own_scope():
@@ -146,19 +155,6 @@ def test_http_tools_need_their_own_scope():
     assert allowed.json()["result"]["isError"] is False
     assert denied.json()["result"]["isError"] is True
     assert "records:read" in denied.text
-
-
-@pytest.mark.parametrize(
-    "tokens",
-    [
-        {"short": {"client_id": "a", "scopes": []}},
-        {TOKEN: {"client_id": "a", "scopes": ["documents:write"]}},
-        {TOKEN: {"scopes": []}},
-    ],
-)
-def test_bad_token_configuration_is_refused(tokens):
-    with pytest.raises(ValueError):
-        StaticTokens(tokens)
 
 
 def test_the_graph_runs_its_searches_over_mcp():
