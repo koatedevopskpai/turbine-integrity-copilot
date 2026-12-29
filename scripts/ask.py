@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from langgraph.types import Command  # noqa: E402
 
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
+from turbine_integrity_copilot.vision.client import A2AInspector  # noqa: E402
 
 
 def main() -> int:
@@ -29,11 +31,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
     parser.add_argument("--asset", help="asset ID such as WT-01")
+    parser.add_argument("--image", help="blade image ID, inspected by the Vision Inspector")
     args = parser.parse_args()
 
-    graph = build_graph(GeminiLLM(), checkpointer=InMemorySaver())
+    url, token = os.environ.get("VISION_AGENT_URL"), os.environ.get("VISION_AGENT_TOKEN")
+    inspector = A2AInspector(url, token) if url and token else None
+    graph = build_graph(GeminiLLM(), checkpointer=InMemorySaver(), inspector=inspector)
     config = {"configurable": {"thread_id": "cli"}}
-    result = graph.invoke({"question": args.question, "asset_id": args.asset}, config)
+    result = graph.invoke(
+        {"question": args.question, "asset_id": args.asset, "image_id": args.image}, config
+    )
 
     while "__interrupt__" in result:
         payload = result["__interrupt__"][0].value
@@ -51,6 +58,7 @@ def main() -> int:
         "status",
         "reason",
         "notice",
+        "inspection",
         "answer",
         "safety",
         "approval",
