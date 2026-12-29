@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +52,11 @@ def main() -> int:
         "--mcp", help="run the searches over MCP: 'stdio', or a server URL with MCP_TOKEN set"
     )
     args = parser.parse_args()
+    with ExitStack() as connections:
+        return ask(args, connections)
+
+
+def ask(args: argparse.Namespace, connections: ExitStack) -> int:
 
     url, token = os.environ.get("VISION_AGENT_URL"), os.environ.get("VISION_AGENT_TOKEN")
     inspector = A2AInspector(url, token) if url and token else None
@@ -60,8 +66,8 @@ def main() -> int:
             target = stdio_server()
         else:
             target = http_transport(args.mcp, os.environ["MCP_TOKEN"])
-        # The process exits after one request, which closes the connection.
-        mcp = MCPSearch(target).__enter__()
+        # Closed when the request ends; its thread would otherwise keep the process alive.
+        mcp = connections.enter_context(MCPSearch(target))
         searches = {
             "search_documents": mcp.search_documents,
             "search_work_orders": mcp.search_work_orders,
