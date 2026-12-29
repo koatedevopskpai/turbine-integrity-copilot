@@ -51,3 +51,7 @@ No turbine manufacturer manual, no lifting or isolation procedure and no wind-sp
 - **WTBD**, "Multiclass Dataset for Intelligent Detection of Wind Turbine Blade Defects Using Drone Imagery", [doi:10.6084/m9.figshare.30210175](https://doi.org/10.6084/m9.figshare.30210175), CC BY 4.0. 1,065 images, six classes, two annotators.
 - Downloaded by `scripts/download_blades.py` with a checksum; not committed.
 - Some images have patched-over areas, and some show whole turbines. They are not images of the fictional assets.
+
+## Committed telemetry
+
+`data/telemetry/` holds a small adapted subset of CARE to Compare wind farm A, shared under CC BY-SA 4.0 with attribution and a list of changes in `data/telemetry/LICENCE.md`. The code licence does not apply to it.

@@ -32,7 +32,9 @@ Each model call is priced from `config/prices.toml` (ADR-022). On the developmen
 
 ## Tools over MCP
 
-Four read-only tools: `search_documents`, `search_work_orders`, `check_safety_policy` and `get_approved_procedure` (ADR-020).
+Five read-only tools: `search_documents`, `search_work_orders`, `check_safety_policy`, `get_approved_procedure` (ADR-020) and `get_sensor_window` (ADR-024).
+
+`get_sensor_window` returns readings and rule-based flags from public data ([CARE to Compare](https://doi.org/10.5281/zenodo.15846963), CC BY-SA 4.0, see `data/telemetry/LICENCE.md`). **It is not fault detection:** on the two datasets that end in a fault, it did not flag the failing part. The workflow does not use it yet.
 
 ```
 uv run python scripts/run_mcp_server.py                    # stdio, for a local client

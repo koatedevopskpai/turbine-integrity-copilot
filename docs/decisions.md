@@ -167,3 +167,12 @@
 - **Decision:** Spans for each request, node and model call, using the request's trace ID; the A2A request carries a W3C trace header, and the MCP SDK carries its own. Metrics for step and model latency, tokens (with reasoning counted apart from output), estimated cost and outcomes. The vision model call has its own span and records failures. Export is OTLP over HTTP and off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. Locally, `grafana/otel-lgtm` 0.44.0 holds traces and metrics with one provisioned dashboard. The A2A SDK's own tracing is switched off as too noisy.
 - **Consequences:** Spans and metrics carry only the fields the event logs carry, and never exception messages.
 - **Limits:** Local only; Grafana allows anonymous access and is bound to this machine. No alerts, service-level objectives, sampling or retention policy. No cloud export. Query embeddings have no span or cost. Short-lived processes make separate metric series, so the dashboard sums their last values rather than showing rates.
+
+## ADR-024: Sensor windows and rule-based flags
+
+- **Status:** Accepted
+- **Context:** The product should look at sensor data, and a model should not do the arithmetic.
+- **Decision:** Five CARE to Compare wind farm A datasets, one per asset `WT-01` to `WT-05`, using average signals only. Each temperature is scored against the same turbine's fault-free readings at a similar power level; only normal-operation and idling readings are compared, and fewer than 12 means "not assessed". A signal is flagged when the mean score is 2 or more either way, or a fifth of readings are beyond 3. The thresholds were set before scoring and not changed. Exposed as the read-only MCP tool `get_sensor_window` with scope `telemetry:read`.
+- **Result:** Over each whole prediction period, the two datasets that end in a fault were not flagged for the failing part: the gearbox case had no flag, and the generator bearing case flagged only the transformer. The three normal datasets had no flag (`eval/telemetry_flags.json`).
+- **Consequences:** It reports readings and gross departures. It is not fault detection or early warning.
+- **Limits:** Five datasets measure nothing about detection. Ambient temperature and season are not modelled. In the two fault datasets only 145 of 2,017 and 288 of 2,838 readings were comparable. Power is scaled in the source. The workflow does not call the tool yet, and `WT-06` has no data.

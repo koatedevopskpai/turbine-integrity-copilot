@@ -1,4 +1,4 @@
-"""MCP server: four read-only tools. There is no draft, submit or write tool."""
+"""MCP server: five read-only tools. There is no draft, submit or write tool."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from turbine_integrity_copilot import observability, procedures
+from turbine_integrity_copilot import observability, procedures, telemetry
 from turbine_integrity_copilot.agents import safety
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
@@ -37,7 +37,13 @@ from .schemas import (
 
 audit = logging.getLogger("turbine_integrity_copilot.audit")
 
-SCOPES = ("documents:read", "records:read", "safety:read", "procedures:read")
+SCOPES = (
+    "documents:read",
+    "records:read",
+    "safety:read",
+    "procedures:read",
+    "telemetry:read",
+)
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
 Query = Annotated[str, Field(min_length=1, max_length=500)]
@@ -177,5 +183,21 @@ def build_server(
             mock=found.mock,
             steps=[ProcedureStep(**s.model_dump()) for s in found.required_steps],
         )
+
+    @tool("get_sensor_window", "telemetry:read")
+    def sensor_window(
+        asset_id: AssetId,
+        signals: list[str] | None = None,
+        start: IsoDate | None = None,
+        end: IsoDate | None = None,
+    ) -> telemetry.SensorWindow:
+        """Sensor readings and rule-based flags for one turbine; the last seven days by default.
+
+        A flag is not a diagnosis and no flag does not mean healthy.
+        """
+        try:
+            return telemetry.get_sensor_window(asset_id, signals, start, end)
+        except ValueError as exc:  # names the signal or the period that has data
+            raise ToolError(str(exc)) from None
 
     return server

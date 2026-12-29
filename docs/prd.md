@@ -20,7 +20,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-02 | Search work orders and incidents, filtered by asset and date range | Built | `tests/test_retrieval.py` |
 | FR-03 | Hybrid lexical and dense retrieval with rank fusion | Built | `tests/test_hybrid.py`, `eval/baseline_hybrid.json` |
 | FR-04 | Find similar blade images | Planned | Image retrieval metrics |
-| FR-05 | Return a telemetry window with deterministic anomaly features | Planned | Unit tests on known windows |
+| FR-05 | Return a telemetry window with deterministic anomaly features | Built as an MCP tool; not yet used by the workflow | `tests/test_telemetry.py` |
 | FR-06 | Check safety rules for a task as deterministic code | Built | `tests/test_graph.py` |
 | FR-07 | Inspect a blade image and return findings with confidence | Built, accuracy poor | `tests/test_a2a.py`; scores in `success-criteria.md` |
 | FR-08 | Draft a recommendation or work order with valid citations | Built | `tests/test_graph.py` |
@@ -75,7 +75,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | `search_documents` | query, topic?, doc_type?, top_k | passages with citations | Built |
 | `search_work_orders` | query, asset_id?, date_from?, date_to?, top_k | records with citations | Built |
 | `search_similar_images` | image_id, top_k | image IDs and scores | Planned |
-| `get_sensor_window` | asset_id, signals, start, end | series and anomaly features | Planned |
+| `get_sensor_window` | asset_id, signals?, start?, end? | series and anomaly features | Built (MCP) |
 | `check_safety_policy` | description | hazards and fixed rules | Built (MCP) |
 | `get_approved_procedure` | task_type, asset_id | the approved mock procedure, or not found | Built (MCP) |
 | `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Built in code from the approved procedure, not by a model (ADR-016) |

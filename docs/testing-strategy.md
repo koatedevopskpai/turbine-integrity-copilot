@@ -72,6 +72,10 @@ Six scenarios supply a fixed inspection: urgent, non-urgent, unusable, no findin
 
 `tests/test_tracing.py` uses an in-memory exporter to check one trace across the workflow, the vision service and MCP, the nesting of the vision span, and that questions, passages and exception messages are absent from spans. The dashboard queries are not tested automatically; they were checked once by hand against live traffic.
 
+## Telemetry
+
+`tests/test_telemetry.py` checks the features on made-up windows with known answers: offsets, spikes, blanks, too little data, thinning and bad requests. It does not show that the rule finds faults; see ADR-024.
+
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.
