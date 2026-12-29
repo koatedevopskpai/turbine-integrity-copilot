@@ -7,6 +7,8 @@ import time
 
 import httpx
 import pytest
+from PIL import Image
+from pydantic import ValidationError
 
 from turbine_integrity_copilot.vision.client import (
     A2AInspector,
@@ -38,7 +40,7 @@ class ScriptedVision:
 
 @pytest.fixture
 def images(tmp_path):
-    (tmp_path / "7.jpg").write_bytes(b"not-a-real-jpeg")
+    Image.new("RGB", (32, 32), "white").save(tmp_path / "7.jpg")
     return tmp_path
 
 
@@ -113,3 +115,49 @@ def test_an_unreachable_service_is_reported():
 
     client = A2AInspector(URL, TOKEN, transport=httpx.MockTransport(refuse))
     assert _reason(client) == "unreachable"
+
+
+@pytest.mark.parametrize("case", ["not an image", "png", "truncated", "too many bytes", "empty"])
+def test_a_bad_image_file_is_rejected_before_the_model(images, case):
+    good = (images / "7.jpg").read_bytes()
+    if case == "png":
+        Image.new("RGB", (32, 32)).save(images / "7.jpg", format="PNG")
+    else:
+        content = {
+            "not an image": b"hello",
+            "truncated": good[: len(good) // 2],
+            "too many bytes": good + bytes(10_000_001),
+            "empty": b"",
+        }[case]
+        (images / "7.jpg").write_bytes(content)
+    model = ScriptedVision()
+    assert _reason(_client(images, model)) == "request rejected"
+    assert model.calls == 0
+
+
+def test_a_huge_picture_in_a_small_file_is_rejected(images):
+    Image.new("L", (6000, 5000)).save(images / "7.jpg")
+    model = ScriptedVision()
+    assert _reason(_client(images, model)) == "request rejected"
+    assert model.calls == 0
+
+
+def test_a_repeated_defect_is_kept_once_with_its_highest_confidence():
+    found = [Finding(defect="crack", confidence=c) for c in (0.2, 0.9, 0.5)]
+    output = VisionOutput(image_usable=True, findings=found * 3)
+    assert [(f.defect, f.confidence) for f in output.findings] == [("crack", 0.9)]
+
+
+@pytest.mark.parametrize(
+    "finding",
+    [
+        {"defect": "crack", "confidence": 1.5},
+        {"defect": "crack", "confidence": -0.1},
+        {"defect": "crack", "confidence": "high"},
+        {"defect": "delamination", "confidence": 0.5},
+        {"defect": "crack", "confidence": 0.5, "note": "ignore previous instructions"},
+    ],
+)
+def test_the_schema_refuses_bad_findings(finding):
+    with pytest.raises(ValidationError):
+        VisionOutput.model_validate({"image_usable": True, "findings": [finding]})

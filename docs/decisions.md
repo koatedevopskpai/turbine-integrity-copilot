@@ -128,3 +128,10 @@
 - **Decision:** Use prompt 2 on `gemini-3.8-flash`. Keep the six raw labels for scoring. Code shows a plain meaning and a suggested action (the most severe wins; unknown labels count as severe; no usable finding means a person inspects).
 - **Consequences:** Lower macro F1 and more extra flags than a precision-led choice would give.
 - **Limits:** The action mapping is a mock rule. Findings do not yet change the work order or appear before task confirmation.
+
+## ADR-019: Inspect first, warn, and check the image file
+
+- **Status:** Accepted
+- **Context:** A person confirmed the task type without seeing the findings, and an urgent finding did not mark a routine work order. Any file named `.jpg` reached the model.
+- **Decision:** Inspection runs before task confirmation. Code adds a warning to the confirmation and the work order when the action is urgent or the image was not inspected; procedure steps do not change. The service accepts only a fully decodable JPEG within size and pixel limits. A repeated defect is kept once.
+- **Known limits:** Cancelling a task does not stop the model call. There is no health check. Image metadata, including GPS, is not stripped before it reaches Vertex. There are no healthy-blade controls. Tasks and the duplicate cache are lost on restart. A warning does not block approval.
