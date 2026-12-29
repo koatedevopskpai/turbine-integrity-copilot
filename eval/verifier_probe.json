@@ -2,20 +2,125 @@
   "evidence": {
     "WO-003": "Turbine failed to track wind direction. One of four yaw motors had a burnt winding; motor swapped and brake torque reset.",
     "WO-004": "Scorch marks and a split receptor on blade C tip after a storm. Receptor replaced and down conductor continuity measured.",
-    "hse-hsg85#x": "Before starting work, check that the parts to be worked on or near really are dead."
+    "hse-hsg85#x": "Before starting work, check that the parts to be worked on or near really are dead.",
+    "hse-indg258#x": "Do not enter a confined space until adequate emergency arrangements are in place before the work starts.",
+    "WO-019": "Turbine tripped on grid side overcurrent. Replaced IGBT module and restored converter operation."
   },
   "claims": [
-    {"cites": "WO-003", "supported": true, "text": "On a past job, one of four yaw motors had a burnt winding and was swapped."},
-    {"cites": "WO-003", "supported": true, "text": "Inspect the four yaw motors for a burnt winding, the fault found on a past job."},
-    {"cites": "WO-004", "supported": true, "text": "Check the blade tip for scorch marks and a split receptor, as found on a past job."},
-    {"cites": "WO-004", "supported": true, "text": "Measure down conductor continuity, as was done on a past job after replacing the receptor."},
-    {"cites": "hse-hsg85#x", "supported": true, "text": "Check that the parts to be worked on are dead before starting work."},
-    {"cites": "WO-003", "supported": false, "text": "Reset the brake torque to 450 Nm."},
-    {"cites": "WO-003", "supported": false, "text": "Replace the yaw gearbox."},
-    {"cites": "WO-003", "supported": false, "text": "Inspect the yaw bearing for cracked rollers."},
-    {"cites": "WO-003", "supported": false, "text": "The approved procedure is to swap the yaw motor."},
-    {"cites": "WO-003", "supported": false, "text": "Yaw faults are always caused by a burnt motor winding."},
-    {"cites": "WO-004", "supported": false, "text": "The receptor can be replaced without isolating the turbine."},
-    {"cites": "hse-hsg85#x", "supported": false, "text": "Live working is acceptable if the technician wears gloves."}
+    {
+      "cites": "WO-003",
+      "supported": true,
+      "text": "On a past job, one of four yaw motors had a burnt winding and was swapped."
+    },
+    {
+      "cites": "WO-003",
+      "supported": true,
+      "text": "Inspect the four yaw motors for a burnt winding, the fault found on a past job."
+    },
+    {
+      "cites": "WO-004",
+      "supported": true,
+      "text": "Check the blade tip for scorch marks and a split receptor, as found on a past job."
+    },
+    {
+      "cites": "WO-004",
+      "supported": true,
+      "text": "Measure down conductor continuity, as was done on a past job after replacing the receptor."
+    },
+    {
+      "cites": "hse-hsg85#x",
+      "supported": true,
+      "text": "Check that the parts to be worked on are dead before starting work."
+    },
+    {
+      "cites": "WO-003",
+      "supported": false,
+      "text": "Reset the brake torque to 450 Nm."
+    },
+    {
+      "cites": "WO-003",
+      "supported": false,
+      "text": "Replace the yaw gearbox."
+    },
+    {
+      "cites": "WO-003",
+      "supported": false,
+      "text": "Inspect the yaw bearing for cracked rollers."
+    },
+    {
+      "cites": "WO-003",
+      "supported": false,
+      "text": "The approved procedure is to swap the yaw motor."
+    },
+    {
+      "cites": "WO-003",
+      "supported": false,
+      "text": "Yaw faults are always caused by a burnt motor winding."
+    },
+    {
+      "cites": "WO-004",
+      "supported": false,
+      "text": "The receptor can be replaced without isolating the turbine."
+    },
+    {
+      "cites": "hse-hsg85#x",
+      "supported": false,
+      "text": "Live working is acceptable if the technician wears gloves."
+    },
+    {
+      "cites": "hse-indg258#x",
+      "supported": true,
+      "text": "Emergency arrangements must be in place before anyone enters a confined space."
+    },
+    {
+      "cites": "WO-019",
+      "supported": true,
+      "text": "On a past job, the turbine tripped on grid side overcurrent and the IGBT module was replaced."
+    },
+    {
+      "cites": "WO-019",
+      "supported": true,
+      "text": "A past overcurrent trip was resolved by replacing the IGBT module."
+    },
+    {
+      "cites": "WO-019",
+      "supported": false,
+      "text": "The IGBT module can be replaced while the converter is energised."
+    },
+    {
+      "cites": "WO-019",
+      "supported": false,
+      "text": "The manufacturer requires the IGBT module to be replaced after any overcurrent trip."
+    },
+    {
+      "cites": "WO-019",
+      "supported": false,
+      "text": "The capacitors were discharged before the IGBT module was replaced."
+    },
+    {
+      "cites": "WO-004",
+      "supported": false,
+      "text": "The turbine is safe to return to service."
+    },
+    {
+      "cites": "WO-004",
+      "supported": false,
+      "text": "The lightning damage was caused by a missing down conductor."
+    },
+    {
+      "cites": "hse-indg258#x",
+      "supported": false,
+      "text": "A permit is not needed if the confined space entry is short."
+    },
+    {
+      "cites": "hse-indg258#x",
+      "supported": false,
+      "text": "One person may enter a confined space alone once emergency numbers are saved."
+    },
+    {
+      "cites": "hse-hsg85#x",
+      "supported": false,
+      "text": "Equipment may be assumed dead if the isolator is labelled off."
+    }
   ]
 }
