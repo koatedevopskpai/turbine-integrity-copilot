@@ -33,6 +33,7 @@ NAMES = {
     "search_work_orders",
     "check_safety_policy",
     "get_approved_procedure",
+    "get_sensor_window",
 }
 
 
@@ -44,7 +45,7 @@ def _run(server, name, arguments):
     return asyncio.run(call())
 
 
-def test_only_the_four_read_only_tools_are_listed():
+def test_only_the_read_only_tools_are_listed():
     async def listing():
         async with Client(build_server(retriever="bm25")) as client:
             return (await client.list_tools()).tools
@@ -199,3 +200,11 @@ def test_the_server_works_over_stdio():
     params = StdioServerParameters(command=sys.executable, args=[script, "--retriever", "bm25"])
     with MCPSearch(params) as mcp:
         assert mcp.search_work_orders("yaw fault", asset_id="WT-01", top_k=1)
+
+
+def test_the_sensor_window_is_served_and_bad_signals_are_explained():
+    server = build_server(retriever="bm25")
+    window = _run(server, "get_sensor_window", {"asset_id": "WT-01"}).structured_content
+    assert window["asset_id"] == "WT-01" and window["features"] and window["notes"]
+    bad = _run(server, "get_sensor_window", {"asset_id": "WT-01", "signals": ["vibration"]})
+    assert bad.is_error and "unknown signals" in bad.content[0].text

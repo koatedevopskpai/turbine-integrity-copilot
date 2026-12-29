@@ -1,0 +1,39 @@
+[
+  {
+    "asset_id": "WT-01",
+    "label": "anomaly: gearbox failure",
+    "readings": 2017,
+    "compared": 145,
+    "flagged": []
+  },
+  {
+    "asset_id": "WT-02",
+    "label": "normal",
+    "readings": 2423,
+    "compared": 2423,
+    "flagged": []
+  },
+  {
+    "asset_id": "WT-03",
+    "label": "anomaly: generator bearing failure",
+    "readings": 2838,
+    "compared": 288,
+    "flagged": [
+      "transformer_temperature"
+    ]
+  },
+  {
+    "asset_id": "WT-04",
+    "label": "normal",
+    "readings": 3302,
+    "compared": 3302,
+    "flagged": []
+  },
+  {
+    "asset_id": "WT-05",
+    "label": "normal",
+    "readings": 2544,
+    "compared": 2544,
+    "flagged": []
+  }
+]
