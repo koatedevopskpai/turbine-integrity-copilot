@@ -26,7 +26,7 @@ Dev split, 32 answerable queries. Source: `eval/baseline_bm25.json`.
 
 **Read these with care:**
 
-- The queries and relevance labels were drafted by an AI model and **have not been reviewed by a person**.
+- The queries and relevance labels were drafted by an AI model. The project owner reviewed the dev questions on 2026-12-29 and the dev labels are now frozen. **Held-out labels are not yet reviewed.**
 - Relevance means containing the labelled phrase or a listed alternative. Alternatives were added to eight dev queries by keyword search, so others are probably still missing. They were chosen after BM25's misses had been seen.
 - Held-out queries have no alternatives yet, so held-out and dev scores are not comparable until they get the same review.
 - Six work-order queries over 40 records is too small to support a conclusion.

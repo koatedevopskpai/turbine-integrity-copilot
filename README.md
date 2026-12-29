@@ -70,7 +70,7 @@ uv run python scripts/build_corpus.py      # rebuild the corpus from the pinned 
 | Documents | 0.58 | 0.52 |
 | Work orders and incidents | 1.00 | 0.87 |
 
-Scored on 32 answerable queries; 3 unanswerable ones are excluded from retrieval metrics. This is a lexical baseline on AI-drafted, unreviewed labels; see `docs/success-criteria.md` before quoting it.
+Scored on 32 answerable queries; 3 unanswerable ones are excluded from retrieval metrics. This is a lexical baseline on AI-drafted labels (dev reviewed by the project owner, held-out not yet); see `docs/success-criteria.md` before quoting it.
 
 ## Data
 

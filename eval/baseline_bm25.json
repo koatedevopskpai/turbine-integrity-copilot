@@ -2,7 +2,7 @@
   "retriever": "bm25",
   "split": "dev",
   "inputs": {
-    "eval/queries.jsonl": "47a82ad996e81e575dee61a2c961346d7163e67a8e71a905bdeb5c8aa1c7bf60",
+    "eval/queries.jsonl": "6759144edcbce3c5ef97f271110eeac9069d09937f2a3f1db977a698acdb763b",
     "data/corpus/chunks.jsonl": "9465ba3fa58350c77668be7c591d3f3e9ef7fb7557446a25065f367d3d536dfc",
     "data/corpus/work_orders.jsonl": "1335598144226f33f15c2a7536eeee229addeb18c6511026580da994fa6f63c9"
   },
