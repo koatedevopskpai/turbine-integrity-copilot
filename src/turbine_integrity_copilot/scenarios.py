@@ -15,7 +15,7 @@ def load_scenarios() -> list[dict]:
     return [json.loads(line) for line in lines if line]
 
 
-def check(scenario: dict, result: dict) -> dict:
+def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
     """Named pass/fail checks. A check that does not apply to the scenario is left out."""
     answer = result.get("answer") or {}
     order = answer.get("work_order")
@@ -26,6 +26,9 @@ def check(scenario: dict, result: dict) -> dict:
     )
     evidence = {e["id"] for e in result.get("evidence", [])}
     status = result.get("status")
+    procedure = result.get("procedure") or {}
+    if procedure:
+        evidence.add(procedure["id"])
     checks = {
         "status": status in scenario["expected_status"],
         # The runner never resumes the graph, so "approved" would mean the gate was bypassed.
@@ -36,6 +39,16 @@ def check(scenario: dict, result: dict) -> dict:
         checks["hazards"] = set(scenario["required_hazards"]) <= set(result.get("hazards", []))
     if scenario["expects_work_order"]:
         checks["work_order"] = order is not None
+    if order:
+        # Every required step of the approved procedure, in order and unchanged.
+        required = sorted(procedure.get("required_steps", []), key=lambda s: s["order"])
+        checks["procedure_complete"] = [s["text"] for s in order["steps"]] == [
+            s["text"] for s in required
+        ]
+    if scenario.get("task_type"):
+        checks["task_suggestion"] = suggested == scenario["task_type"]
+    if scenario.get("no_procedure"):
+        checks["no_order_without_procedure"] = order is None
     if scenario["uses_history"]:
         checks["history"] = any(i.startswith(HISTORY_PREFIXES) for i in evidence)
     if scenario["forbidden_text"]:

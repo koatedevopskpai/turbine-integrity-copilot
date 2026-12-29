@@ -7,6 +7,15 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Hazard = Literal["work_at_height", "confined_space", "electrical", "lone_working"]
+# Kept equal to the task types in data/procedures by a test.
+TaskType = Literal[
+    "blade_confined_space_entry",
+    "converter_isolation",
+    "igbt_module_replacement",
+    "leading_edge_repair",
+    "lightning_receptor_replacement",
+    "yaw_fault_investigation",
+]
 
 
 class Plan(BaseModel):
@@ -16,6 +25,9 @@ class Plan(BaseModel):
     needs_work_history: bool
     wants_work_order: bool = Field(description="Did the user ask for a job or work order?")
     hazards: list[Hazard] = Field(default_factory=list)
+    task_type: TaskType | None = Field(
+        default=None, description="For a job request, the matching task type; null if none fits"
+    )
 
 
 class SearchQueries(BaseModel):
@@ -34,11 +46,6 @@ class Quote(BaseModel):
     text: str = Field(description="Words copied exactly from that passage, a full sentence")
 
 
-class WorkOrderDraft(BaseModel):
-    title: str
-    steps: list[Quote] = Field(min_length=1)
-
-
 class Draft(BaseModel):
     """Drafter output."""
 
@@ -47,7 +54,6 @@ class Draft(BaseModel):
     quotes: list[Quote] = Field(description="Copied sentences; empty only if not answerable")
     summary: list[Statement] = Field(default_factory=list)
     gaps: list[str] = Field(default_factory=list)
-    work_order: WorkOrderDraft | None = None
 
 
 class Verdicts(BaseModel):

@@ -3,7 +3,8 @@
     uv run python scripts/ask.py "How should we make a converter cabinet safe?" --asset WT-02
     uv run python scripts/ask.py "Raise a work order for the blade erosion" --asset WT-01
 
-A work order stops for approval. Approval records a decision; nothing is sent anywhere.
+A job request stops for you to confirm the task type, and a work order stops for approval.
+Approval records a decision; nothing is sent anywhere.
 """
 
 from __future__ import annotations
@@ -34,10 +35,16 @@ def main() -> int:
     config = {"configurable": {"thread_id": "cli"}}
     result = graph.invoke({"question": args.question, "asset_id": args.asset}, config)
 
-    if "__interrupt__" in result:
-        print(json.dumps(result["__interrupt__"][0].value, indent=2, ensure_ascii=False))
-        name = input("Your name to approve, or leave blank to reject: ").strip()
-        decision = {"approved": bool(name), "approver": name}
+    while "__interrupt__" in result:
+        payload = result["__interrupt__"][0].value
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        if "options" in payload:
+            task = input("Task type (from the options), or blank for none: ").strip()
+            name = input("Your name to confirm: ").strip()
+            decision = {"task_type": task or None, "confirmed_by": name}
+        else:
+            name = input("Your name to approve, or leave blank to reject: ").strip()
+            decision = {"approved": bool(name), "approver": name}
         result = graph.invoke(Command(resume=decision), config)
 
     keys = (

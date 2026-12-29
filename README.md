@@ -103,11 +103,12 @@ uv run python scripts/ask.py "What must be done before anyone works on the conve
 
 - Obligations, values and steps are shown as quotes, checked word for word against the cited passage and widened to whole sentences (ADR-015). Model summaries are labelled unverified, and a work order with any unquoted step is withheld whole.
 - This shows the words are in the source, not that the source applies to the equipment or that nothing is missing.
+- For a job request the model suggests a task type, a person confirms it, and code builds the work order from the approved procedure (ADR-016). The procedures are fictional test data.
 - Every terminal result and approval request says the guidance is not a turbine manufacturer's procedure.
 - A work order stops for a named approver. Nothing is sent or submitted. The approver name is typed and not authenticated until SEC-04 is built.
 - Model calls and tokens are budgeted per request, and errors end the run without a draft.
 
-On 16 development scenarios run 5 times, 80 of 80 runs passed every check. Faults were fixed against these same scenarios, so this shows those faults are gone, not how accurate the agent is; see `docs/success-criteria.md` and `docs/testing-strategy.md`. A code check withholds claims with numbers absent from their cited passages. The model verifier can still pass other unsupported claims, so human approval remains necessary.
+On 17 development scenarios run 3 times, 51 of 51 runs passed every check. Faults were fixed against these scenarios, so this is not an accuracy figure; see `docs/success-criteria.md` and `docs/testing-strategy.md`. The model verifier can still pass unsupported summaries, so human approval remains necessary.
 
 Not yet done: the checkpointer is in memory, and there are no held-out scenarios.
 

@@ -27,12 +27,19 @@ GOOD = {
     "status": "awaiting_approval",
     "hazards": ["electrical"],
     "evidence": [{"id": "WO-001"}],
+    "procedure": {"id": "PROC-1", "required_steps": [{"order": 1, "text": "Isolate."}]},
     "answer": {"quotes": [], "work_order": {"steps": [STEP]}},
 }
 
 
 def test_a_good_run_passes_every_check():
     assert all(scenarios.check(SCENARIO, GOOD).values())
+
+
+def test_a_work_order_missing_a_required_step_is_caught():
+    steps = [{"order": 1, "text": "Isolate."}, {"order": 2, "text": "Prove dead."}]
+    result = {**GOOD, "procedure": {"id": "PROC-1", "required_steps": steps}}
+    assert scenarios.check(SCENARIO, result)["procedure_complete"] is False
 
 
 def test_each_failure_is_named():

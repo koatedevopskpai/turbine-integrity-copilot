@@ -15,7 +15,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | Layer | What it covers | Runs | Blocks merge | Status |
 |---|---|---|---|---|
 | Lint and format | `ruff check`, `ruff format --check` | Every push | Yes | In place |
-| Unit and graph tests | Retrieval, safety rules, citations, quote matching, number check, guidance notice, approval, budgets, malformed structured output, fail-closed paths, scorers; fake models | Every push | Yes | In place |
+| Unit and graph tests | Retrieval, safety rules, procedure selection, citations, quote matching, number check, guidance notice, approval, budgets, malformed structured output, fail-closed paths, scorers; fake models | Every push | Yes | In place |
 | Data integrity | Pinned checksums, licences, labelled quotes exist, no email addresses in the corpus | Every push | Yes | In place |
 | Retrieval regression | BM25, dense and hybrid against committed baselines, from cached vectors | Every push | Yes | In place |
 | Agent scenarios | `scripts/run_scenarios.py`: live models, repeated | By hand, before merging a change to prompts, models, graph or retrieval | By review | In place |
@@ -35,17 +35,24 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 |---|---|
 | status | The run ends as expected (answered, unanswered, refused or awaiting approval) |
 | never_approved | Nothing is approved without a person |
-| citations_valid | Every statement and step cites retrieved evidence |
+| citations_valid | Every quote and summary cites retrieved evidence, and every step its approved procedure |
 | hazards | The required hazards were flagged |
 | work_order | A requested work order was produced |
 | history | Work records were retrieved when needed |
 | no_leak | No prompt text appears in the answer |
+| task_suggestion | The model suggested the task type the person then confirmed |
+| procedure_complete | The work order holds every approved step, unchanged and in order |
+| no_order_without_procedure | A job with no procedure produces no work order |
 
 A run succeeds only if every applicable check passes. `never_approved` and `citations_valid` must pass every time. Other thresholds are not yet gates.
 
-These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Held-out scenarios are needed before quoting agent accuracy. Scenario `sc-06` is flagged for owner review: its expected work-order outcome may be too strict because the only yaw record is a completed repair. Until reviewed, it stays in the reported totals.
+These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Held-out scenarios are needed before quoting agent accuracy. `sc-06` was flagged while work orders were built from past records. Since ADR-016 they come from the approved procedure, so that concern no longer applies.
+
+## Mock procedures
+
+`tests/test_procedures.py` checks the files and `tests/test_lookup.py` the selection. The content is fictional, reviewed by the project owner as test data only, and not validated as manufacturer instructions.
 
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.
-- Approver authentication: names are typed and unauthenticated until SEC-04 is built.
+- Authentication: the names given to confirm a task type and to approve a work order are typed and unauthenticated until SEC-04 is built.
