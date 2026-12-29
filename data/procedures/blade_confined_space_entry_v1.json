@@ -1,0 +1,62 @@
+{
+  "id": "MOCK-NW3000-BLADE-CSE-1.0",
+  "version": "1.0",
+  "status": "superseded",
+  "effective_date": "2025-11-01",
+  "superseded_by": "MOCK-NW3000-BLADE-CSE-2.0",
+  "asset_model": "NW-MOCK-3000",
+  "task_type": "blade_confined_space_entry",
+  "title": "[MOCK] Blade confined-space entry (version 1.0)",
+  "author": "OpenCode (AI-drafted mock procedure)",
+  "approver": "Mock Engineer (fictional; not a real approver)",
+  "mock": true,
+  "change_note": "Fictional superseded version: atmosphere test at entry only; no continuous gas monitoring or explicit rescue-team briefing hold point.",
+  "hazards": [
+    "confined_space",
+    "work_at_height"
+  ],
+  "required_steps": [
+    {
+      "step_id": "CSE-01",
+      "order": 1,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Obtain a confined-space entry permit and confirm a standby attendant and rescue plan are in place. Hold point: the permit is signed before entry."
+    },
+    {
+      "step_id": "CSE-02",
+      "order": 2,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Test the atmosphere at entry with a calibrated gas detector. Hold point: an acceptable reading is recorded before entry."
+    },
+    {
+      "step_id": "CSE-03",
+      "order": 3,
+      "kind": "safety",
+      "hold_point": false,
+      "text": "Ventilate the blade root and keep access restricted to the entry team."
+    },
+    {
+      "step_id": "CSE-04",
+      "order": 4,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Enter with a harness and tethered equipment; record the entry time and equipment list."
+    },
+    {
+      "step_id": "CSE-05",
+      "order": 5,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Inspect the blade root components; record findings and photograph any damage."
+    },
+    {
+      "step_id": "CSE-06",
+      "order": 6,
+      "kind": "safety",
+      "hold_point": false,
+      "text": "Exit the blade and close the permit; confirm all persons and equipment are accounted for."
+    }
+  ]
+}

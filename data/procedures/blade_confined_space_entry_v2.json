@@ -1,0 +1,62 @@
+{
+  "id": "MOCK-NW3000-BLADE-CSE-2.0",
+  "version": "2.0",
+  "status": "approved",
+  "effective_date": "2026-11-15",
+  "superseded_by": null,
+  "asset_model": "NW-MOCK-3000",
+  "task_type": "blade_confined_space_entry",
+  "title": "[MOCK] Blade confined-space entry (version 2.0)",
+  "author": "OpenCode (AI-drafted mock procedure)",
+  "approver": "Mock Engineer (fictional; not a real approver)",
+  "mock": true,
+  "change_note": "Fictional approved version: adds continuous gas monitoring and explicit rescue-team briefing hold points.",
+  "hazards": [
+    "confined_space",
+    "work_at_height"
+  ],
+  "required_steps": [
+    {
+      "step_id": "CSE-11",
+      "order": 1,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Obtain a confined-space entry permit and confirm a standby attendant, rescue plan and rescue team are in place. Hold point: the permit and rescue briefing are signed before entry."
+    },
+    {
+      "step_id": "CSE-12",
+      "order": 2,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Test the atmosphere before entry and continuously monitor oxygen, flammable and toxic gases with a calibrated gas detector. Hold point: entry is allowed only while readings remain acceptable."
+    },
+    {
+      "step_id": "CSE-13",
+      "order": 3,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Confirm ventilation is running and the harness and lifeline are attached before entry. Hold point: the entry team checks are complete and recorded."
+    },
+    {
+      "step_id": "CSE-14",
+      "order": 4,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Enter with a harness and tethered equipment; record the entry time and equipment list and maintain contact with the standby attendant."
+    },
+    {
+      "step_id": "CSE-15",
+      "order": 5,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Inspect the blade root components and record findings and photographs; exit immediately if an alarm triggers or conditions change."
+    },
+    {
+      "step_id": "CSE-16",
+      "order": 6,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Exit the blade and confirm all persons and equipment are accounted for. Hold point: the permit is closed and the entry log is signed."
+    }
+  ]
+}

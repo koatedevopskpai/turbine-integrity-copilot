@@ -1,0 +1,54 @@
+{
+  "id": "MOCK-NW3000-CONV-ISO-2.0",
+  "version": "2.0",
+  "status": "approved",
+  "effective_date": "2026-11-15",
+  "superseded_by": null,
+  "asset_model": "NW-MOCK-3000",
+  "task_type": "converter_isolation",
+  "title": "[MOCK] Converter cabinet isolation (version 2.0)",
+  "author": "OpenCode (AI-drafted mock procedure)",
+  "approver": "Mock Engineer (fictional; not a real approver)",
+  "mock": true,
+  "change_note": "Fictional approved version: adds lock-out/tag-out and a proved-dead hold point at the point of work.",
+  "hazards": [
+    "electrical"
+  ],
+  "required_steps": [
+    {
+      "step_id": "CONV-ISO-11",
+      "order": 1,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Wear arc-rated PPE and confirm the work area is barriered before opening the converter cabinet. Hold point: the supervisor confirms PPE and barriers."
+    },
+    {
+      "step_id": "CONV-ISO-12",
+      "order": 2,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Apply lock-out/tag-out to the AC and DC isolators and confirm every isolation point is open and locked. Hold point: all isolation points are locked and tagged before work starts."
+    },
+    {
+      "step_id": "CONV-ISO-13",
+      "order": 3,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Prove the converter dead at the point of work with a calibrated voltage tester and confirm stored energy is discharged. Hold point: zero voltage is measured and recorded before any work begins."
+    },
+    {
+      "step_id": "CONV-ISO-14",
+      "order": 4,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Record the cabinet identifier, the isolation points and the test results."
+    },
+    {
+      "step_id": "CONV-ISO-15",
+      "order": 5,
+      "kind": "safety",
+      "hold_point": false,
+      "text": "Keep the lock and tag in place until the work is complete and the cabinet is ready to restore."
+    }
+  ]
+}

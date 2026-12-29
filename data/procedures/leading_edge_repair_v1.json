@@ -1,0 +1,61 @@
+{
+  "id": "MOCK-NW3000-LE-REPAIR-1.0",
+  "version": "1.0",
+  "status": "approved",
+  "effective_date": "2026-09-01",
+  "superseded_by": null,
+  "asset_model": "NW-MOCK-3000",
+  "task_type": "leading_edge_repair",
+  "title": "[MOCK] Leading-edge repair (version 1.0)",
+  "author": "OpenCode (AI-drafted mock procedure)",
+  "approver": "Mock Engineer (fictional; not a real approver)",
+  "mock": true,
+  "change_note": "Fictional approved procedure for workflow testing only.",
+  "hazards": [
+    "work_at_height"
+  ],
+  "required_steps": [
+    {
+      "step_id": "LE-01",
+      "order": 1,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Stop the turbine and secure the rotor; establish an exclusion zone below the work area. Hold point: rotor secured and exclusion zone confirmed."
+    },
+    {
+      "step_id": "LE-02",
+      "order": 2,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Confirm rope-access and fall-arrest equipment is inspected and the weather is within the site access limit. Hold point: the work-at-height supervisor authorises access."
+    },
+    {
+      "step_id": "LE-03",
+      "order": 3,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Inspect the blade surface and record the damage extent; clean and prepare the leading edge using the approved repair materials."
+    },
+    {
+      "step_id": "LE-04",
+      "order": 4,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Apply the repair coating in accordance with the product data sheet and record the batch number and conditions."
+    },
+    {
+      "step_id": "LE-05",
+      "order": 5,
+      "kind": "safety",
+      "hold_point": false,
+      "text": "Keep the rotor secured and the exclusion zone in place until the repair has cured and the area is handed back."
+    },
+    {
+      "step_id": "LE-06",
+      "order": 6,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Inspect the completed repair and sign the work record; report any blade damage beyond leading-edge erosion to the engineer."
+    }
+  ]
+}

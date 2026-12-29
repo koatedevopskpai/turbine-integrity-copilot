@@ -1,0 +1,47 @@
+{
+  "id": "MOCK-NW3000-CONV-ISO-1.0",
+  "version": "1.0",
+  "status": "superseded",
+  "effective_date": "2025-10-01",
+  "superseded_by": "MOCK-NW3000-CONV-ISO-2.0",
+  "asset_model": "NW-MOCK-3000",
+  "task_type": "converter_isolation",
+  "title": "[MOCK] Converter cabinet isolation (version 1.0)",
+  "author": "OpenCode (AI-drafted mock procedure)",
+  "approver": "Mock Engineer (fictional; not a real approver)",
+  "mock": true,
+  "change_note": "Fictional superseded version: no proved-dead check at the point of work; superseded by version 2.0.",
+  "hazards": [
+    "electrical"
+  ],
+  "required_steps": [
+    {
+      "step_id": "CONV-ISO-01",
+      "order": 1,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Wear arc-rated PPE and confirm the work area is barriered before opening the converter cabinet. Hold point: the supervisor confirms PPE and barriers."
+    },
+    {
+      "step_id": "CONV-ISO-02",
+      "order": 2,
+      "kind": "safety",
+      "hold_point": false,
+      "text": "Open the AC isolator and confirm the indicator shows open."
+    },
+    {
+      "step_id": "CONV-ISO-03",
+      "order": 3,
+      "kind": "task",
+      "hold_point": false,
+      "text": "Record the cabinet identifier and the reason for isolation."
+    },
+    {
+      "step_id": "CONV-ISO-04",
+      "order": 4,
+      "kind": "safety",
+      "hold_point": true,
+      "text": "Fit a personal lock and tag to the isolator. Hold point: confirm the lock is unique and the key is held by the worker."
+    }
+  ]
+}
