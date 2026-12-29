@@ -21,11 +21,11 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-03 | Hybrid lexical and dense retrieval with rank fusion | Built | `tests/test_hybrid.py`, `eval/baseline_hybrid.json` |
 | FR-04 | Find similar blade images | Planned | Image retrieval metrics |
 | FR-05 | Return a telemetry window with deterministic anomaly features | Planned | Unit tests on known windows |
-| FR-06 | Check safety rules for a task as deterministic code | Planned | Rule tests |
+| FR-06 | Check safety rules for a task as deterministic code | Built | `tests/test_graph.py` |
 | FR-07 | Inspect a blade image and return findings with confidence | Planned | Vision precision, recall and F1 |
-| FR-08 | Draft a recommendation or work order with valid citations | Planned | Citation and claim-support checks |
-| FR-09 | Require human approval; expose no send or submit tool to any model | Planned | Approval-gate and tool-list tests |
-| FR-10 | Say so when the evidence does not answer the question | Planned | Unanswerable queries |
+| FR-08 | Draft a recommendation or work order with valid citations | Built | `tests/test_graph.py` |
+| FR-09 | Require human approval; expose no send or submit tool to any model | Built | `tests/test_graph.py` |
+| FR-10 | Say so when the evidence does not answer the question | Built | `tests/test_graph.py` (behaviour only; refusal rate not yet measured) |
 | AG-01 | A LangGraph supervisor enforces step, tool and cost budgets | Planned | Budget tests |
 | AG-02 | Graph state survives a restart (Postgres checkpointer) | Planned | Resume test |
 | A2A-01 | Vision Inspector runs as a separate A2A 1.0 service with an Agent Card | Planned | Contract tests |

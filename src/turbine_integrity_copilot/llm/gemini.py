@@ -1,0 +1,60 @@
+from __future__ import annotations
+
+import os
+
+from turbine_integrity_copilot.config import load_model_config
+
+from .base import Reply, Schema
+
+# Workflow role -> model target in config/models.toml.
+ROLE_TARGETS = {
+    "supervisor": "gemini-3.5-flash-lite",
+    "retrieval": "gemini-3.5-flash-lite",
+    "verifier": "gemini-3.5-flash-lite",
+    "drafter": "gemini-3.8-flash",
+}
+
+
+class GeminiLLM:
+    def __init__(self, timeout: float = 60.0) -> None:
+        from google import genai
+        from google.genai import types
+
+        self._types = types
+        self._config = load_model_config()
+        provider = self._config.providers["vertex"]
+        project = os.environ.get(provider.project_env or "", "").strip()
+        if not project:
+            raise RuntimeError(f"{provider.project_env} is not set")
+        location = os.environ.get(provider.location_env or "", "").strip()
+        self._client = genai.Client(
+            vertexai=True,
+            project=project,
+            location=location or provider.default_location,
+            http_options=types.HttpOptions(timeout=int(timeout * 1000)),
+        )
+
+    def generate(self, role: str, system: str, prompt: str, schema: type[Schema]) -> Reply[Schema]:
+        model = self._config.target(ROLE_TARGETS[role]).model
+        response = self._client.models.generate_content(
+            model=model,
+            contents=prompt,
+            config=self._types.GenerateContentConfig(
+                system_instruction=system,
+                response_mime_type="application/json",
+                response_schema=schema,
+                temperature=0.0,
+                max_output_tokens=8192,
+            ),
+        )
+        if not response.text:
+            raise RuntimeError("model returned no output")
+        usage = response.usage_metadata
+        return Reply(
+            value=schema.model_validate_json(response.text),
+            model=response.model_version or model,
+            input_tokens=(usage.prompt_token_count or 0) if usage else 0,
+            output_tokens=((usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0))
+            if usage
+            else 0,
+        )

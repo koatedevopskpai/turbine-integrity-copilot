@@ -53,3 +53,10 @@
 - **Status:** Accepted
 - **Decision:** Use hybrid retrieval by default, keeping BM25 and dense selectable.
 - **Rationale:** Dense beat hybrid on paraphrased questions alone, but found only half of identifier queries in the top five. Hybrid did well on both. Revisit with real queries and the held-out set.
+
+## ADR-010: A fixed LangGraph workflow with code in control
+
+- **Status:** Accepted
+- **Decision:** Supervisor, retrieval, safety rules, drafter, verifier and approval run as a fixed graph. Safety rules and citation checks are code. A model can add a hazard but not remove one. Any step error or exhausted budget ends the run without a draft. A work order pauses for a named approver, and the graph has no send or submit step.
+- **Rationale:** The order of steps is known, so free-form agent routing would add cost and failure modes. Controls in code can be tested without a model.
+- **Not yet done:** durable (Postgres) checkpointer, multi-turn sessions, OpenTelemetry, injection test set, golden scenarios and agent accuracy measures.
