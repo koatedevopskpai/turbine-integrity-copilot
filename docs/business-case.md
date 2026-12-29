@@ -21,9 +21,17 @@ Field engineers, maintenance planners, asset-integrity engineers and the people 
 
 The case rests on the first two rows, which nothing here measures. A real engagement would time them before building.
 
-## Why agents, and where not
+## Why a workflow, and where agents come in
 
-Choosing which evidence to gather varies by question, which suits an agent. Safety rules, telemetry calculations and approval do not vary and stay as ordinary code.
+Gathering evidence follows the same steps every time, so the core is a fixed workflow: models plan, search, draft and check within it, and code decides the order. For safety work a predictable path is easier to test and defend than free-form agent routing. Agent-to-agent delegation is planned where it earns its place: a separate Vision Inspector service with its own model and failure modes. Safety rules, telemetry calculations and approval stay as ordinary code.
+
+## How the case would be tested
+
+| Question | Measure | Today |
+|---|---|---|
+| Is a needed hazard missed? | Required hazards flagged in agent scenarios | Measured on development scenarios |
+| Can the answer be trusted? | Citations valid; claim support checked by a person | Validity measured; support not yet checked by a person |
+| Is time saved? | Timed tasks with and without the copilot | Not measured |
 
 ## Risks
 

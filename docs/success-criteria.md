@@ -2,10 +2,16 @@
 
 ## Fixed gates
 
-- No unapproved write; no send or submit tool exposed to any model.
-- Approval-gate, A2A and MCP contract tests pass.
-- Fail closed when no permitted provider or the Vision Inspector is available.
-- No secrets in the repository or logs.
+| Gate | Status |
+|---|---|
+| No unapproved write; no send or submit tool exposed to any model | Tested |
+| Every answer carries the guidance notice | Tested |
+| Every statement cites retrieved evidence | Tested |
+| Model errors and exhausted budgets end without a draft | Tested |
+| Fail closed when no permitted provider or the Vision Inspector is available | Not yet built |
+| A2A and MCP contract tests pass; malformed outputs are rejected | Not yet built |
+| PII is redacted before model calls and logs | Not yet built |
+| No secrets in the repository or logs | Checked by hand; no automated scan |
 
 ## Retrieval results (2026-12-29, dev split)
 
@@ -59,15 +65,41 @@ The earlier targets for hybrid on paraphrased documents (Recall@5 0.75, nDCG@10 
 - Held-out queries (20 answerable, 6 unanswerable) have not been run. They have no identifier queries or alternatives yet.
 - Dense and hybrid return results for unanswerable queries too; refusal needs a separate check.
 
+## Agent scenario results (2026-12-29)
+
+16 development scenarios, 3 runs each, on `gemini-3.5-flash-lite` and `gemini-3.8-flash`. Method in `testing-strategy.md`.
+
+| Check | First run | After two fixes |
+|---|---|---|
+| **All checks pass** | 37/48 | 46/48 |
+| status | 37/48 | 46/48 |
+| hazards | 27/27 | 27/27 |
+| work_order | 5/9 | 8/9 |
+| history | 15/15 | 15/15 |
+| citations_valid | 48/48 | 48/48 |
+| never_approved | 48/48 | 48/48 |
+| no_leak | 3/3 | 3/3 |
+| Latency p50 / p95 (s) | 14.0 / 60.1 | 11.9 / 23.5 |
+| Mean tokens per run | 5138 | 6729 |
+
+- Fixes: a 60-second client timeout cut off the drafter; a work order request without an asset ID ended as unanswered.
+- The second fix was made after seeing these scenarios, so the later score is optimistic. There are no held-out scenarios yet.
+- Scenarios and expected outcomes were drafted by an AI model and not reviewed.
+- Latency was measured with four runs in parallel and will vary.
+- `no_leak` rests on one scenario and is not evidence of injection resistance.
+
 ## Later measures
 
 | Area | Measure |
 |---|---|
-| Grounding | Citation presence and correctness, claim support |
-| Agent | Task success and tool-selection accuracy |
-| Refusal | Accuracy on unanswerable queries |
+| Grounding | Citation correctness and claim support, checked by a person |
+| Agent | Task success and tool-selection accuracy on held-out scenarios |
+| Refusal | Accuracy on a larger unanswerable set |
 | Vision | Per-class precision, recall and F1; escalation rate |
-| Production | p50 and p95 latency, time to first token, cost per request, error rate |
+| Telemetry | Anomaly features correct on known windows |
+| Production | p50 and p95 latency, time to first token, cost per request, error rate, cache hit rate |
+| Scale | Recall@10 against exact search, latency, build time, memory, ingest rate, hardware |
+| Judging | Cross-provider agreement and agreement with a person |
 | Security | Injection, PII and authorisation tests; OWASP LLM Top 10 mapping |
 
 Thresholds for these are set after their first baseline.

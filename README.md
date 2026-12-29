@@ -105,7 +105,9 @@ uv run python scripts/ask.py "What must be done before anyone works on the conve
 - A work order stops for a named approver. Nothing is sent or submitted.
 - Model calls and tokens are budgeted per request, and errors end the run without a draft.
 
-Not yet done: the checkpointer is in memory, and agent accuracy has not been measured. Live output varies between runs.
+On 16 development scenarios run 3 times, 46 of 48 runs passed every check. These scenarios were used to fix faults, so the figure is optimistic; see `docs/success-criteria.md` and `docs/testing-strategy.md`.
+
+Not yet done: the checkpointer is in memory, and there are no held-out scenarios.
 
 ## Data
 

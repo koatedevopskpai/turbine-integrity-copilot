@@ -60,3 +60,9 @@
 - **Decision:** Supervisor, retrieval, safety rules, drafter, verifier and approval run as a fixed graph. Safety rules and citation checks are code. A model can add a hazard but not remove one. Any step error or exhausted budget ends the run without a draft. A work order pauses for a named approver, and the graph has no send or submit step.
 - **Rationale:** The order of steps is known, so free-form agent routing would add cost and failure modes. Controls in code can be tested without a model.
 - **Not yet done:** durable (Postgres) checkpointer, multi-turn sessions, OpenTelemetry, injection test set, golden scenarios and agent accuracy measures.
+
+## ADR-011: 180-second model timeout with one retry
+
+- **Status:** Accepted
+- **Decision:** Allow 180 seconds per model call and retry once on rate limits and server faults.
+- **Rationale:** A 60-second limit failed 8 of 48 scenario runs in the drafter. The trade-off is a longer worst-case wait; streaming and a latency budget come later.
