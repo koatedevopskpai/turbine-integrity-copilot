@@ -275,6 +275,11 @@ def build_graph(
                 "model": result.model,
                 "note": "Vision model findings, unverified. A person must check the image.",
             }
+            if not findings:
+                record["note"] = (
+                    "No listed defect was reported. This does not mean the blade is sound. "
+                    "A person must check the image."
+                )
         except ImageUnusable:
             record |= {
                 "status": "image_unusable",

@@ -45,3 +45,9 @@ No turbine manufacturer manual, no lifting or isolation procedure and no wind-sp
 |---|---|---|
 | WTBD blade images | Figshare `10.6084/m9.figshare.30210175` | CC BY 4.0 |
 | CARE to Compare v6 telemetry | Zenodo `10.5281/zenodo.15846963` | CC BY-SA 4.0 |
+
+## Blade images
+
+- **WTBD**, "Multiclass Dataset for Intelligent Detection of Wind Turbine Blade Defects Using Drone Imagery", [doi:10.6084/m9.figshare.30210175](https://doi.org/10.6084/m9.figshare.30210175), CC BY 4.0. 1,065 images, six classes, two annotators.
+- Downloaded by `scripts/download_blades.py` with a checksum; not committed.
+- Some images have patched-over areas, and some show whole turbines. They are not images of the fictional assets.

@@ -112,3 +112,11 @@
 - **Decision:** The supervisor suggests a task type and a person confirms it. Code fetches the one approved procedure in force for that task and asset model and writes its steps into the work order word for word. The drafter no longer writes work orders. With no confirmed task or no procedure there is no work order, and the request is referred to a person.
 - **Consequences:** Past jobs appear as quoted records, not as work order steps. This replaces the past-record work orders of ADR-012.
 - **Limits:** The procedures are fictional. Hold points are recorded but not enforced. The confirming name is typed, not authenticated. A person can still confirm the wrong task.
+
+## ADR-017: Blade inspection is a separate agent, called over A2A
+
+- **Status:** Accepted
+- **Context:** Inspection has its own model, prompt, data and failure modes.
+- **Decision:** The Vision Inspector is an A2A 1.0 service (`a2a-sdk` 1.4.1) with one skill. The request carries an image ID and checklist, not bytes or a URL. The result is a closed list of defect names with confidence, so no free text from an image reaches another model. Bearer token; the client refuses a card that points to another host. Timeout, one retry with the same message ID, and one model call per message.
+- **If it fails:** the result says inspection is unavailable and a person must inspect. An empty result is not reported as a sound blade.
+- **Limits:** Token over plain HTTP on the local machine only; a deployment needs TLS. Tasks and the duplicate cache are in memory, in one process. The trace ID is carried in the request, not yet through OpenTelemetry. The supervisor's image comes from the request; images are not actually of the fictional assets.

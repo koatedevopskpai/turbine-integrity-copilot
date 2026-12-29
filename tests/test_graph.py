@@ -325,3 +325,8 @@ def test_without_the_inspector_a_person_is_asked_and_nothing_is_invented(inspect
     assert result["inspection"]["status"] == "unavailable"
     assert result["inspection"]["findings"] == []
     assert "A person must inspect" in result["inspection"]["note"]
+
+
+def test_no_findings_is_never_presented_as_a_sound_blade():
+    note = _inspected(_Inspector([]))["inspection"]["note"]
+    assert "does not mean the blade is sound" in note

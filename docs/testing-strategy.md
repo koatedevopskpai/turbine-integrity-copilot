@@ -52,6 +52,10 @@ These are development scenarios: they are used to find and fix faults, so their 
 
 `tests/test_procedures.py` checks the files and `tests/test_lookup.py` the selection. The content is fictional, reviewed by the project owner as test data only, and not validated as manufacturer instructions.
 
+## A2A contract and vision
+
+`tests/test_a2a.py` runs the real server and client in process with a scripted model: success, wrong token, public card, card pointing elsewhere, unknown image, model failure, unusable image, timeout without a second model call, and unreachable service. Vision accuracy is a paid, manual run (`scripts/evaluate_vision.py`) on the validation split.
+
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.

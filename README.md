@@ -17,6 +17,30 @@ A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph
 | `eval/` | Labelled queries and retrieval baselines |
 | `evidence/` | Redacted live evidence files |
 
+## Blade inspection over A2A
+
+The supervisor delegates image inspection to a separate Vision Inspector service (A2A 1.0, ADR-017).
+
+```
+uv run python scripts/download_blades.py
+# terminal 1, with VISION_AGENT_TOKEN set
+uv run python scripts/run_vision_service.py
+# terminal 2, same token, VISION_AGENT_URL=http://127.0.0.1:8801
+uv run python scripts/ask.py "What damage is on this blade?" --image 0
+```
+
+One live handoff (2026-12-29):
+
+```
+supervisor     gemini-3.5-flash-lite   3.1 s
+inspect_image  trace 362a7c8d...       service logged the same trace: 2 findings
+retrieval      gemini-3.5-flash-lite   0.7 s
+drafter        gemini-3.8-flash       49.6 s
+verifier       gemini-3.8-flash        6.7 s
+```
+
+**The inspection model is not accurate enough to use:** macro F1 0.32 on 159 validation images, against 0.94 for a second human annotator. See `docs/success-criteria.md`.
+
 ## Quickstart
 
 Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).

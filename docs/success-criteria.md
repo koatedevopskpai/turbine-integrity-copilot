@@ -131,6 +131,27 @@ Kept apart from the table above because the output changed: answers are now sour
 - The expectation for the injection scenario was relaxed, and one no-procedure scenario was added, with this change.
 - These remain development scenarios, so this is not an accuracy figure.
 
+## Blade inspection (2026-12-29, WTBD validation split, `gemini-3.8-flash`)
+
+159 images, first prompt, no tuning. Source: `eval/vision_results.json`. The test split has not been run.
+
+| Class | Precision | Recall | F1 | Second annotator F1 |
+|---|---|---|---|---|
+| surface_injure | 0.43 | 0.73 | 0.55 | 0.93 |
+| corrosion | 0.40 | 0.78 | 0.53 | 0.82 |
+| thunderstrike | 0.50 | 0.67 | 0.57 | 1.00 |
+| crack | 0.12 | 0.26 | 0.17 | 0.95 |
+| craze | 0.33 | 0.03 | 0.06 | 0.95 |
+| hide_craze | 1.00 | 0.03 | 0.06 | 0.97 |
+| **Macro** | | | **0.32** | **0.94** |
+
+- **Not usable for decisions.** 30 of 159 images were reported unusable.
+- `craze` and `hide_craze` are mostly reported as `crack` or `surface_injure`.
+- `crack` includes whole turbines with broken blades. The prompt describes a crack on a blade surface, so these are often missed. The class descriptions in the prompt are our guesses; the dataset gives names only.
+- Every image has a defect, so false alarms on healthy blades cannot be measured.
+- The reported confidence has not been calibrated, so the low-confidence flag means little.
+- Any prompt tuning must use the training split, then be measured here.
+
 ## Verifier probe
 
 `scripts/probe_verifier.py` gives the live verifier 5 claims that the evidence supports and 7 that it does not, 5 times each.

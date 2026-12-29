@@ -22,7 +22,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-04 | Find similar blade images | Planned | Image retrieval metrics |
 | FR-05 | Return a telemetry window with deterministic anomaly features | Planned | Unit tests on known windows |
 | FR-06 | Check safety rules for a task as deterministic code | Built | `tests/test_graph.py` |
-| FR-07 | Inspect a blade image and return findings with confidence | Planned | Vision precision, recall and F1 |
+| FR-07 | Inspect a blade image and return findings with confidence | Built, accuracy poor | `tests/test_a2a.py`; scores in `success-criteria.md` |
 | FR-08 | Draft a recommendation or work order with valid citations | Built | `tests/test_graph.py` |
 | FR-09 | Require human approval; expose no send or submit tool to any model | Built | `tests/test_graph.py` |
 | FR-10 | Say so when the evidence does not answer the question | Built | `tests/test_graph.py` (behaviour only; refusal rate not yet measured) |
@@ -30,9 +30,9 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | AG-03 | Tool-call and cost budgets | Planned | Budget tests |
 | AG-02 | Graph state survives a restart (Postgres checkpointer) | Planned | Resume test |
 | AG-04 | Case memory scoped by site and asset, with a write policy, retention and deletion | Planned | Isolation, poisoning and utility tests |
-| A2A-01 | Vision Inspector runs as a separate A2A 1.0 service with an Agent Card | Planned | Contract tests |
-| A2A-02 | Calls are authenticated, time-limited, retried within bounds and not duplicated | Planned | Contract tests |
-| A2A-03 | If inspection is unavailable, say so and route to a person; never invent findings | Planned | Failure test |
+| A2A-01 | Vision Inspector runs as a separate A2A 1.0 service with an Agent Card | Built | `tests/test_a2a.py` |
+| A2A-02 | Calls are authenticated, time-limited, retried within bounds and not duplicated | Built | `tests/test_a2a.py` |
+| A2A-03 | If inspection is unavailable, say so and route to a person; never invent findings | Built | `tests/test_graph.py`, `tests/test_a2a.py` |
 | MCP-01 | Read-only tools are served over stdio and streamable HTTP with scopes and audit log | Planned | Contract and auth tests |
 | MCP-02 | The graph calls tools through an MCP client | Planned | Integration test |
 | DATA-01 | Documents are pinned by checksum, openly licensed and attributed | Built | `tests/test_corpus.py` |
@@ -77,7 +77,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | `get_sensor_window` | asset_id, signals, start, end | series and anomaly features | Planned |
 | `check_safety_policy` | task_type, asset_type | constraints, approval needed | Planned (rules exist as an internal function) |
 | `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Built in code from the approved procedure, not by a model (ADR-016) |
-| `inspect_image` (A2A skill) | image reference, asset_id, checklist | findings with confidence | Planned |
+| `inspect_image` (A2A skill) | image reference, asset_id, checklist | findings with confidence | Built |
 
 ## Constraints
 

@@ -1,0 +1,11 @@
+FROM python:3.13-slim
+WORKDIR /app
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+COPY config ./config
+COPY scripts/run_vision_service.py ./scripts/
+RUN uv sync --frozen --no-dev && useradd --system vision
+USER vision
+EXPOSE 8801
+CMD ["/app/.venv/bin/python", "scripts/run_vision_service.py", "--host", "0.0.0.0"]
