@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
+from pydantic import ValidationError
 
 from turbine_integrity_copilot.agents import safety
 from turbine_integrity_copilot.agents.graph import Budgets, build_graph
@@ -140,21 +141,41 @@ def test_model_errors_fail_closed_without_leaking_the_message():
     assert "not a turbine manufacturer's procedure" in result["notice"]
 
 
-def test_malformed_structured_output_fails_closed_without_a_draft():
-    class MalformedLLM:
+def test_reply_of_the_wrong_type_fails_closed_even_with_matching_fields():
+    class WrongTypeLLM:
         def generate(self, role, system, prompt, schema):
-            return SimpleNamespace(value=object(), model="bad", input_tokens=1, output_tokens=1)
+            lookalike = SimpleNamespace(**_plan().model_dump(), model_dump=_plan().model_dump)
+            return SimpleNamespace(value=lookalike, model="bad", input_tokens=1, output_tokens=1)
 
-    graph = build_graph(
-        MalformedLLM(),
-        checkpointer=InMemorySaver(),
-        search_documents=_search,
-        search_work_orders=_search,
-    )
-    result = graph.invoke({"question": "Check the converter cabinet", "asset_id": "WT-01"}, CONFIG)
+    _, result = _run(WrongTypeLLM())
     assert result["status"] == "failed"
-    assert result["reason"] == "supervisor: AttributeError"
+    assert result["reason"] == "supervisor: TypeError"
     assert "answer" not in result and "draft" not in result
+    assert "not a turbine manufacturer's procedure" in result["notice"]
+
+
+def test_invalid_model_json_fails_closed_without_a_draft():
+    try:
+        Plan.model_validate_json("not valid json")
+    except ValidationError as exc:
+        invalid = exc
+    _, result = _run(ScriptedLLM(_plan(), QUERIES, invalid))
+    assert result["status"] == "failed"
+    assert result["reason"] == "drafter: ValidationError"
+    assert "answer" not in result and "draft" not in result
+    assert "not a turbine manufacturer's procedure" in result["notice"]
+
+
+def test_no_evidence_is_unanswered_with_the_notice():
+    graph = build_graph(
+        ScriptedLLM(_plan(), QUERIES),
+        checkpointer=InMemorySaver(),
+        search_documents=lambda *a, **k: [],
+        search_work_orders=lambda *a, **k: [],
+    )
+    result = graph.invoke({"question": "Check the converter cabinet", "asset_id": None}, CONFIG)
+    assert result["status"] == "unanswered"
+    assert result["reason"] == "no evidence found"
     assert "not a turbine manufacturer's procedure" in result["notice"]
 
 

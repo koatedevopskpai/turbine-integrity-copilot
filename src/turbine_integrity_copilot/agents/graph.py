@@ -82,6 +82,9 @@ class _Meter:
         self.calls += 1
         reply = self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema)
         self.tokens += reply.input_tokens + reply.output_tokens
+        if not isinstance(reply.value, schema):
+            # An adapter must return the requested type; matching field names are not enough.
+            raise TypeError(f"model reply is not a {schema.__name__}")
         self.trace.append(
             {
                 "node": self.node,
