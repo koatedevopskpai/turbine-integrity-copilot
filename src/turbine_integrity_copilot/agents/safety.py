@@ -47,7 +47,9 @@ RULES = (
 
 # Deliberately broad: a false positive adds a reminder, a false negative loses one.
 KEYWORDS = {
-    "work_at_height": r"\b(blades?|tower|nacelle|hub|rope access|ladder|climb\w*|height|roof)\b",
+    # Yaw, pitch, gearbox and wind-sensor work is done in the nacelle or hub.
+    "work_at_height": r"\b(blades?|tower|nacelle|hub|rope access|ladder|climb\w*|height|roof|"
+    r"yaw|pitch|gearbox|anemometer|wind vane)\b",
     "confined_space": r"\b(confined|blade root|inside (the |a )?(blade|hub|tower)|tank|vessel)\b",
     "electrical": r"\b(electric\w*|converter|transformer|generator|cabinet|switchgear|voltage|"
     r"breaker|cables?|battery|batteries|slip ring)\b",

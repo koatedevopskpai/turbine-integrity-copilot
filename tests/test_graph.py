@@ -261,6 +261,11 @@ def test_graph_and_tools_expose_no_send_or_submit():
     assert not [n for n in names if "send" in n.lower() or "submit" in n.lower()]
 
 
+def test_nacelle_component_work_is_flagged_as_work_at_height():
+    for question in ("Investigate the yaw fault", "Pitch bearing noise", "Gearbox oil change"):
+        assert "work_at_height" in safety.hazards_in(question), question
+
+
 def test_every_safety_rule_quotes_its_source():
     passages = load_passages("documents")
     for rule in safety.RULES:

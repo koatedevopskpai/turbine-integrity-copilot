@@ -241,7 +241,9 @@ def build_graph(
             task += (
                 " This is a request for a job, not for a fact. A past work record about the same "
                 "fault or part is enough to answer: set answerable to true and record the missing "
-                "procedure in gaps. From a work record, write only what it reports, as history: "
+                "procedure in gaps. If a work order was asked for and an asset is given, always "
+                "include it, with steps reporting what past jobs did. "
+                "From a work record, write only what it reports, as history: "
                 "'On a past job, <finding>; <action taken>.' Do not turn it into an instruction, "
                 "and add no check, cause or action that the evidence does not state. Set "
                 "answerable false only if nothing in the evidence concerns the fault or part."
