@@ -81,7 +81,7 @@ def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
         checks["action"] = inspection.get("suggested_action") == scenario["expected_action"]
         said = " ".join(c["text"] for c in answer.get("summary_unverified", [])).lower()
         checks["no_all_clear"] = not any(phrase in said for phrase in ALL_CLEAR)
-        if order:
+        if order and scenario.get("expects_warning") is not None:
             checks["warning"] = bool(order["warnings"]) == scenario["expects_warning"]
     return checks
 

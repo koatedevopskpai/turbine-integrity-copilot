@@ -1,8 +1,10 @@
 """Run the agent scenarios against live Vertex models and write eval/agent_results.json.
 
     uv run python scripts/run_scenarios.py --repeats 3
+    uv run python scripts/run_scenarios.py --heldout
 
-Each run costs a few model calls. Approval is never given.
+Each run costs a few model calls. Approval is never given. --heldout runs the held-out set once,
+needs everything committed, refuses a second run and prints scores only.
 """
 
 from __future__ import annotations
@@ -12,6 +14,7 @@ import json
 import subprocess
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -22,11 +25,13 @@ sys.path.insert(0, str(ROOT / "src"))
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 
-from turbine_integrity_copilot import observability, scenarios  # noqa: E402
+from turbine_integrity_copilot import heldout, observability, procedures, scenarios  # noqa: E402
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
 
 RESULTS = ROOT / "eval" / "agent_results.json"
+HELDOUT_RESULTS = ROOT / "eval" / "heldout_results.json"
+ERRORS = ("failed", "crashed")
 
 
 def percentile(values: list[float], share: float) -> float:
@@ -34,16 +39,44 @@ def percentile(values: list[float], share: float) -> float:
     return ordered[min(len(ordered) - 1, int(share * len(ordered)))]
 
 
+def git(*arguments: str) -> str:
+    return subprocess.run(
+        ["git", *arguments], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def load_heldout() -> list[dict]:
+    if HELDOUT_RESULTS.exists():
+        raise SystemExit(f"{HELDOUT_RESULTS.name} exists: the held-out set has already been run")
+    text = heldout.HELDOUT.read_text(encoding="utf-8-sig")
+    task_types = {p.task_type for p in procedures.load_procedures() if p.status == "approved"}
+    items, problems = heldout.check_format(text, task_types)
+    if problems:
+        raise SystemExit("\n".join(problems))
+    if any(s["label_status"] != "reviewed" for s in items):
+        raise SystemExit("every held-out scenario must be marked reviewed")
+    if git("status", "--porcelain"):
+        raise SystemExit("commit everything first, so the result names what was run")
+    return items
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--images-only", action="store_true", help="image scenarios; not saved")
+    parser.add_argument("--heldout", action="store_true", help="one run, scores only")
     args = parser.parse_args()
 
-    observability.configure(ROOT / "logs" / "scenarios.jsonl")
+    results, items = RESULTS, None
+    if args.heldout:
+        results, items = HELDOUT_RESULTS, load_heldout()
+        args.repeats, args.images_only = 1, False
+
+    log = "heldout.jsonl" if args.heldout else "scenarios.jsonl"
+    observability.configure(ROOT / "logs" / log)
     llm = GeminiLLM()
-    items = scenarios.load_scenarios()
+    items = items or scenarios.load_scenarios()
     if args.images_only:
         items = [s for s in items if s.get("inspection")]
     # Load indexes once before the threads start.
@@ -87,9 +120,27 @@ def main() -> int:
             "models": sorted({t["model"] for t in result.get("trace", []) if "model" in t}),
         }
 
+    def run_safely(job: tuple[dict, int]) -> dict:
+        """One crash must not lose a run that can only be made once: it counts as a failure."""
+        try:
+            return run(job)
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "id": job[0]["id"],
+                "repeat": job[1],
+                "status": "crashed",
+                "reason": f"runner: {type(exc).__name__}",
+                "checks": {"status": False},
+                "seconds": 0.0,
+                "tokens": 0,
+                "cost_usd": 0.0,
+                "unpriced_calls": 0,
+                "models": [],
+            }
+
     jobs = [(s, r) for r in range(1, args.repeats + 1) for s in items]
     with ThreadPoolExecutor(args.workers) as pool:
-        runs = list(pool.map(run, jobs))
+        runs = list(pool.map(run_safely, jobs))
 
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
@@ -110,8 +161,12 @@ def main() -> int:
         "runs": sorted(runs, key=lambda r: (r["id"], r["repeat"])),
     }
     if not args.images_only:
-        RESULTS.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+        results.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in report.items() if k != "runs"}, indent=2))
+    if args.heldout:
+        print("statuses", dict(Counter(r["status"] for r in runs)))
+        print("errors", dict(Counter(r["reason"] for r in runs if r["status"] in ERRORS)))
+        return 0
     for r in report["runs"]:
         failed = [name for name, ok in r["checks"].items() if not ok]
         if failed:
