@@ -41,3 +41,15 @@
 - **Status:** Accepted
 - **Decision:** Commit the extracted text of openly licensed documents; keep the downloaded files out of git. Admit a document only when its own licence statement allows redistribution.
 - **Rationale:** CI and reviewers get the same inputs without depending on other sites.
+
+## ADR-008: In-process exact vector search, embeddings cached in git
+
+- **Status:** Accepted
+- **Decision:** Embed with `gemini-embedding-2` at 768 dimensions, commit the vectors keyed by input hash, and search them exactly in memory. Move to pgvector when the database arrives with the agent state.
+- **Rationale:** About 600 vectors need no index or server, exact search adds no approximation error to the comparison, and CI needs no credentials.
+
+## ADR-009: Which retriever the agent will use
+
+- **Status:** Proposed
+- **Decision:** Use dense retrieval by default, keeping BM25 and hybrid selectable.
+- **Rationale:** Dense scores highest on the dev set. Revisit with identifier-style queries and the held-out set.

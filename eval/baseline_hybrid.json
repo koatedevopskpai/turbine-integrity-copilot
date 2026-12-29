@@ -1,0 +1,34 @@
+{
+  "retriever": "hybrid",
+  "split": "dev",
+  "inputs": {
+    "eval/queries.jsonl": "6759144edcbce3c5ef97f271110eeac9069d09937f2a3f1db977a698acdb763b",
+    "data/corpus/chunks.jsonl": "9465ba3fa58350c77668be7c591d3f3e9ef7fb7557446a25065f367d3d536dfc",
+    "data/corpus/work_orders.jsonl": "1335598144226f33f15c2a7536eeee229addeb18c6511026580da994fa6f63c9",
+    "data/embeddings/gemini-embedding-2-768.npz": "3170509598d33ed16d8648596a29273272766641f6545d5697b5d4d04b3e08a7"
+  },
+  "overall": {
+    "n": 32,
+    "recall@5": 0.9062,
+    "recall@10": 0.9375,
+    "mrr@10": 0.6328,
+    "ndcg@10": 0.7102
+  },
+  "by_collection": {
+    "documents": {
+      "n": 26,
+      "recall@5": 0.8846,
+      "recall@10": 0.9231,
+      "mrr@10": 0.5673,
+      "ndcg@10": 0.6551
+    },
+    "work_orders": {
+      "n": 6,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.9167,
+      "ndcg@10": 0.9489
+    }
+  },
+  "unanswerable_not_scored": 3
+}

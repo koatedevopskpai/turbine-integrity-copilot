@@ -2,7 +2,7 @@
 
 A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph, multimodal retrieval over documents/images/telemetry, A2A vision inspection, MCP tools and human-approved drafting.
 
-**Status:** early build. BM25 search with citations over documents and work orders is built and tested. Agents, dense retrieval, vision, telemetry, A2A and MCP are planned; see `docs/prd.md`.
+**Status:** early build. BM25, dense and hybrid search with citations over documents and work orders are built and tested. Agents, vision, telemetry, A2A and MCP are planned; see `docs/prd.md`.
 
 ## Current layout
 
@@ -14,7 +14,7 @@ A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph
 | `docs/` | Business case, requirements, success criteria, decisions, data licences |
 | `tests/` | Offline unit tests |
 | `corpus/`, `data/corpus/` | Pinned source list and the committed text corpus |
-| `eval/` | Labelled queries and the BM25 baseline |
+| `eval/` | Labelled queries and retrieval baselines |
 | `evidence/` | Redacted live evidence files |
 
 ## Quickstart
@@ -61,16 +61,22 @@ Cross-provider fallback is off by default. Any use of OpenAI/DeepSeek is limited
 ## Retrieval
 
 ```bash
-uv run python scripts/evaluate.py          # BM25 metrics on the dev queries
-uv run python scripts/build_corpus.py      # rebuild the corpus from the pinned sources
+uv run python scripts/evaluate.py --retriever dense   # or bm25, hybrid
+uv run python scripts/build_corpus.py                 # rebuild the corpus from the pinned sources
+uv run python scripts/build_embeddings.py             # embed new text (needs Vertex access)
 ```
 
-| Dev split | Recall@5 | nDCG@10 |
-|---|---|---|
-| Documents | 0.58 | 0.52 |
-| Work orders and incidents | 1.00 | 0.87 |
+Document search on 26 dev queries:
 
-Scored on 32 answerable queries; 3 unanswerable ones are excluded from retrieval metrics. This is a lexical baseline on AI-drafted labels (dev reviewed by the project owner, held-out not yet); see `docs/success-criteria.md` before quoting it.
+| Retriever | Recall@5 | nDCG@10 |
+|---|---|---|
+| BM25 | 0.58 | 0.52 |
+| Dense (`gemini-embedding-2`) | 0.92 | 0.80 |
+| Hybrid (rank fusion) | 0.88 | 0.66 |
+
+Dense search currently beats hybrid. Labels were drafted by an AI model and the dev set reviewed by the project owner; the held-out set has not been run. See `docs/success-criteria.md` for the limits of these numbers.
+
+Embeddings are cached in `data/embeddings/`, so evaluation and CI need no cloud credentials.
 
 ## Data
 

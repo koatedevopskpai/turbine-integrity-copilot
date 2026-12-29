@@ -1,6 +1,7 @@
-"""Score BM25 retrieval on the labelled queries.
+"""Score retrieval on the labelled queries.
 
-uv run python scripts/evaluate.py                   # dev metrics
+uv run python scripts/evaluate.py                   # dev metrics, BM25
+uv run python scripts/evaluate.py --retriever hybrid
 uv run python scripts/evaluate.py --check           # fail on regression (used in CI)
 uv run python scripts/evaluate.py --write-baseline  # record a new dev baseline
 uv run python scripts/evaluate.py --split held_out  # final reporting only; never tune on it
@@ -20,26 +21,30 @@ sys.path.insert(0, str(ROOT / "src"))
 from turbine_integrity_copilot import evaluation  # noqa: E402
 from turbine_integrity_copilot.retrieval import tools  # noqa: E402
 
-BASELINE = ROOT / "eval" / "baseline_bm25.json"
+EMBEDDINGS = "data/embeddings/gemini-embedding-2-768.npz"
 TOLERANCE = 0.02
 INPUTS = ("eval/queries.jsonl", "data/corpus/chunks.jsonl", "data/corpus/work_orders.jsonl")
 
 
 def digest(relative: str) -> str:
-    # Normalise line endings so the hash is the same on Windows and Linux.
-    return hashlib.sha256((ROOT / relative).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    data = (ROOT / relative).read_bytes()
+    if not relative.endswith(".npz"):
+        # Normalise line endings so the hash is the same on Windows and Linux.
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
-def search(query: dict):
+def search(query: dict, retriever: str):
     tool = (
         tools.search_documents if query["collection"] == "documents" else tools.search_work_orders
     )
-    return tool(query["query"], top_k=10, **query["filters"])
+    return tool(query["query"], top_k=10, retriever=retriever, **query["filters"])
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=("dev", "held_out"), default="dev")
+    parser.add_argument("--retriever", choices=tools.RETRIEVERS, default="bm25")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write-baseline", action="store_true")
@@ -47,17 +52,27 @@ def main() -> int:
     if args.split != "dev" and (args.check or args.write_baseline):
         parser.error("the baseline and regression gate use the dev split only")
 
-    result = evaluation.evaluate(evaluation.load_queries(args.split), search)
-    report = {"retriever": "bm25", "split": args.split, "inputs": {p: digest(p) for p in INPUTS}}
+    baseline_path = ROOT / "eval" / f"baseline_{args.retriever}.json"
+    inputs = INPUTS if args.retriever == "bm25" else (*INPUTS, EMBEDDINGS)
+    result = evaluation.evaluate(
+        evaluation.load_queries(args.split), lambda q: search(q, args.retriever)
+    )
+    report = {
+        "retriever": args.retriever,
+        "split": args.split,
+        "inputs": {p: digest(p) for p in inputs},
+    }
     report |= {k: v for k, v in result.items() if k != "per_query"}
     print(json.dumps(report, indent=2))
     missed = [r["id"] for r in result["per_query"] if r["recall@5"] < 1]
     print(f"queries with evidence missing from the top 5: {', '.join(missed) or 'none'}")
 
     if args.write_baseline:
-        BASELINE.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+        baseline_path.write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
     if args.check:
-        baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
+        baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
         if baseline["inputs"] != report["inputs"]:
             print("FAIL: corpus or queries changed; review and record a new baseline")
             return 1

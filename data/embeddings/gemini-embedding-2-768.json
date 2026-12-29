@@ -1,0 +1,9 @@
+{
+  "model": "gemini-embedding-2",
+  "dimensions": 768,
+  "updated": "2026-12-29",
+  "inputs": 641,
+  "query_splits": [
+    "dev"
+  ]
+}

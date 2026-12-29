@@ -35,9 +35,23 @@ Dev split, 32 answerable queries. Source: `eval/baseline_bm25.json`.
 
 The held-out split (20 answerable, including 3 with metadata filters, and 6 unanswerable) has not been run.
 
-## Targets for hybrid retrieval (provisional)
+## Retrieval comparison (2026-12-29)
 
-On dev documents: Recall@5 at least 0.75 and nDCG@10 at least 0.65, with work-order scores not falling. Confirm after the labels are reviewed.
+Dev split: 26 document and 6 work-order queries, reviewed labels, frozen before dense retrieval was run.
+
+| Retriever | Documents Recall@5 | Documents MRR@10 | Documents nDCG@10 | Work orders Recall@5 | Work orders nDCG@10 |
+|---|---|---|---|---|---|
+| BM25 | 0.58 | 0.42 | 0.52 | 1.00 | 0.87 |
+| Dense (`gemini-embedding-2`) | 0.92 | 0.74 | 0.80 | 1.00 | 1.00 |
+| Hybrid (rank fusion) | 0.88 | 0.57 | 0.66 | 1.00 | 0.95 |
+
+The provisional hybrid target (documents Recall@5 at least 0.75, nDCG@10 at least 0.65) is met. **Dense alone does better than hybrid**, so fusion is not currently earning its place.
+
+- Fusion used equal weights, k=60 and 50 candidates per list, with no tuning.
+- A likely cause is that the queries are paraphrased, so BM25 ranks are weak and pull good dense results down. This has not been tested.
+- The result may not carry over to queries with exact identifiers, part numbers or standard names, which this set barely contains.
+- Dense retrieval returns something for every query, including unanswerable ones; refusal needs a separate check.
+- 32 queries is a small sample: one query moves Recall@5 by about 0.03.
 
 ## Later measures
 

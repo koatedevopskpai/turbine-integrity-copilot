@@ -18,7 +18,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 |---|---|---|---|
 | FR-01 | Search safety guidance and research papers; every hit cites document, page or section and passage ID | Built | `tests/test_retrieval.py` |
 | FR-02 | Search work orders and incidents, filtered by asset and date range | Built | `tests/test_retrieval.py` |
-| FR-03 | Hybrid lexical and dense retrieval with rank fusion | Planned | Dev and held-out retrieval metrics |
+| FR-03 | Hybrid lexical and dense retrieval with rank fusion | Built | `tests/test_hybrid.py`, `eval/baseline_hybrid.json` |
 | FR-04 | Find similar blade images | Planned | Image retrieval metrics |
 | FR-05 | Return a telemetry window with deterministic anomaly features | Planned | Unit tests on known windows |
 | FR-06 | Check safety rules for a task as deterministic code | Planned | Rule tests |
