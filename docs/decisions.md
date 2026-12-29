@@ -151,3 +151,11 @@
 - **Decision:** One trace ID per request covers the graph, the A2A inspection and MCP calls (as request metadata). Nodes, model calls, confirmations, approvals and inspections each write one JSON line with status, duration and tokens, and never questions, evidence, names or tokens. A reply stopped at the output limit raises `OutputTruncated`. The limit is 32,768 tokens.
 - **Consequences:** A higher limit allows a slower and dearer call when the model reasons at length.
 - **Limits:** These are log lines, not OpenTelemetry spans: no viewer, metrics, dashboards or alerts, and no cost per request. Log files are not rotated. Capping the model's reasoning is not yet measured.
+
+## ADR-022: Estimated cost per request and a cost cap
+
+- **Status:** Accepted
+- **Context:** Tokens were recorded but not priced, and the drafter and verifier price doubles on 2027-01-01.
+- **Decision:** `config/prices.toml` holds dated list prices for non-global endpoints. Each model call is priced by the model reported and the day. The request total is kept in state, logged and capped at USD 0.25, checked before each call. A model with no price is counted as unpriced, never as free.
+- **Consequences:** Prices must be maintained by hand.
+- **Limits:** An estimate, not a bill: discounts, cached input and long-context rates are ignored. The request total leaves out the vision call (logged by that service) and query embeddings (not logged). Failed or truncated calls are not priced, though some are billed. One call can take a request past the cap.

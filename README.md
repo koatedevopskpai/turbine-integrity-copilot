@@ -21,6 +21,8 @@ A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph
 
 Each request has one trace ID across the workflow, the vision service and the MCP tools. `ask.py` writes one JSON line per step and model call to `logs/events.jsonl` (ignored by git), without question text or names (ADR-021). There is no trace viewer or dashboard yet.
 
+Each model call is priced from `config/prices.toml` (ADR-022). On the development scenarios a request averaged about USD 0.014, and would be about 0.028 at the prices from 2027-01-01. This is an estimate that leaves out vision and embeddings.
+
 ## Tools over MCP
 
 Four read-only tools: `search_documents`, `search_work_orders`, `check_safety_policy` and `get_approved_procedure` (ADR-020).

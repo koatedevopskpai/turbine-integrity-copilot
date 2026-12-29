@@ -18,6 +18,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
 from turbine_integrity_copilot import observability, procedures
+from turbine_integrity_copilot.cost import cost_usd
 from turbine_integrity_copilot.llm.base import LLM, Schema
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
@@ -54,6 +55,8 @@ OBLIGATION = re.compile(r"\b(must|shall|should|never|always|required|mandatory)\
 class Budgets:
     llm_calls: int = 6
     tokens: int = 60_000
+    # Checked before each call, so one call can take a request past it.
+    cost_usd: float = 0.25
 
 
 class State(TypedDict, total=False):
@@ -76,6 +79,8 @@ class State(TypedDict, total=False):
     procedure: dict | None
     llm_calls: int
     tokens: int
+    cost_usd: float
+    unpriced_calls: int
     trace: Annotated[list[dict], operator.add]
 
 
@@ -90,6 +95,8 @@ class _Meter:
         self.llm, self.budgets, self.node = llm, budgets, node
         self.calls = state.get("llm_calls", 0)
         self.tokens = state.get("tokens", 0)
+        self.cost = state.get("cost_usd", 0.0)
+        self.unpriced = state.get("unpriced_calls", 0)
         self.trace: list[dict] = []
 
     def __call__(self, role: str, system: str, prompt: str, schema: type[Schema]) -> Schema:
@@ -97,6 +104,8 @@ class _Meter:
             raise BudgetExceeded("model call budget exhausted")
         if self.tokens >= self.budgets.tokens:
             raise BudgetExceeded("token budget exhausted")
+        if self.cost >= self.budgets.cost_usd:
+            raise BudgetExceeded("cost budget exhausted")
         started = time.perf_counter()
         self.calls += 1
         call = {"node": self.node, "role": role}
@@ -111,10 +120,16 @@ class _Meter:
                 **observability.error_fields(exc),
             )
             raise
+        cost = cost_usd(reply.model, reply.input_tokens, reply.output_tokens)
+        if cost is None:
+            self.unpriced += 1
+        else:
+            self.cost += cost
         observability.event(
             "llm_call",
             **call,
             status="ok",
+            cost_usd=cost,
             model=reply.model,
             input_tokens=reply.input_tokens,
             output_tokens=reply.output_tokens,
@@ -130,13 +145,15 @@ class _Meter:
                 "model": reply.model,
                 "input_tokens": reply.input_tokens,
                 "output_tokens": reply.output_tokens,
+                "cost_usd": cost,
                 "ms": round((time.perf_counter() - started) * 1000),
             }
         )
         return reply.value
 
     def update(self, **changes: Any) -> dict:
-        return {**changes, "llm_calls": self.calls, "tokens": self.tokens, "trace": self.trace}
+        totals = {"llm_calls": self.calls, "tokens": self.tokens, "trace": self.trace}
+        return {**changes, **totals, "cost_usd": self.cost, "unpriced_calls": self.unpriced}
 
 
 def _data(text: str) -> str:

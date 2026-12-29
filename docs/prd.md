@@ -38,7 +38,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | DATA-01 | Documents are pinned by checksum, openly licensed and attributed | Built | `tests/test_corpus.py` |
 | EV-01 | CI fails when dev retrieval metrics regress or the inputs change unreviewed | Built | `tests/test_evaluation.py`, `scripts/evaluate.py --check` |
 | EV-02 | Final results are reported on a held-out set that is never tuned on | Planned | Results file |
-| NFR-01 | Record latency, tokens and cost per request | Planned (latency and tokens are logged per step; cost is not calculated) | Trace tests, load test |
+| NFR-01 | Record latency, tokens and cost per request | Built (estimated cost; vision and embeddings are not in the request total; no load test) | `tests/test_cost.py` |
 | NFR-02 | Trace every graph node and tool call, across services | Built as event logs with one trace ID (no spans or trace viewer) | `tests/test_observability.py` |
 | NFR-03 | Cross-provider fallback is off by default and limited to synthetic or public data | Planned | Fallback tests |
 | SEC-01 | Provider errors in evidence files are redacted | Built | `tests/test_smoke.py` |

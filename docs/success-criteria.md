@@ -157,6 +157,18 @@ The drafter's reasoning counts against its output limit. At 8,192 tokens, 3 of 6
 
 Latency was lower than in the previous run (p50 21.2 s, p95 73.1 s), but one run of each does not show why.
 
+## Estimated model cost (ADR-022)
+
+The 69 scenario runs of 2026-12-29 (ADR-021), priced from their logged tokens. Drafter and verifier only change price on 2027-01-01.
+
+| USD per request | Prices to 2026-12-31 | Prices from 2027-01-01 |
+|---|---|---|
+| Mean | 0.014 | 0.028 |
+| p95 | 0.030 | 0.060 |
+| Highest | 0.040 | 0.080 |
+
+The drafter is about 78% of the cost. Vision and query embeddings are not included, and these are development requests, not real use.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.

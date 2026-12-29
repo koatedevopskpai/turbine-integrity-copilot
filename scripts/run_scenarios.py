@@ -82,6 +82,8 @@ def main() -> int:
             "suggested_task_type": suggested,
             "seconds": round(time.perf_counter() - started, 1),
             "tokens": result.get("tokens", 0),
+            "cost_usd": round(result.get("cost_usd", 0.0), 6),
+            "unpriced_calls": result.get("unpriced_calls", 0),
             "models": sorted({t["model"] for t in result.get("trace", []) if "model" in t}),
         }
 
@@ -103,6 +105,8 @@ def main() -> int:
         "seconds_p50": percentile(seconds, 0.5),
         "seconds_p95": percentile(seconds, 0.95),
         "mean_tokens": round(sum(r["tokens"] for r in runs) / len(runs)),
+        "mean_cost_usd": round(sum(r["cost_usd"] for r in runs) / len(runs), 5),
+        "unpriced_calls": sum(r["unpriced_calls"] for r in runs),
         "runs": sorted(runs, key=lambda r: (r["id"], r["repeat"])),
     }
     if not args.images_only:

@@ -104,6 +104,8 @@ def ask(args: argparse.Namespace, connections: ExitStack) -> int:
         "approval",
         "llm_calls",
         "tokens",
+        "cost_usd",
+        "unpriced_calls",
         "trace",
     )
     print(json.dumps({k: result[k] for k in keys if k in result}, indent=2, ensure_ascii=False))
