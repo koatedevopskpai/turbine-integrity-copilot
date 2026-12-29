@@ -58,7 +58,7 @@ These are development scenarios: they are used to find and fix faults, so their 
 
 ## Images in agent scenarios
 
-No agent scenario includes an image yet, so agent behaviour with findings is not measured.
+Six scenarios supply a fixed inspection: urgent, non-urgent, unusable, no findings, and a torque question that must stay unanswered. They check the action, the work order warning and that no all-clear is given. They do not exercise the A2A service or the vision model, and do not cover an unreachable inspector (unit tests do).
 
 ## Not covered by automated tests
 

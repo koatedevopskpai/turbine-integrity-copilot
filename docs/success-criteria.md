@@ -135,6 +135,19 @@ Kept apart from the table above because the output changed: answers are now sour
 
 17 development scenarios, 3 runs each: 51/51 passed, p50 23.0 s, p95 45.6 s. None of these scenarios includes an image; the image path is covered by tests and single live runs. In one live run after the change, with an image, the drafter judged the evidence insufficient and returned no answer, while the findings and urgent action were still shown. The cause is not confirmed.
 
+### Image scenarios, commit `a4a12a6`
+
+Six scenarios supply a fixed inspection result, so agent behaviour is measured apart from vision accuracy.
+
+| | Before the fix | After |
+|---|---|---|
+| Image runs passing | 5 of 15 (5 scenarios) | 18 of 18 (6 scenarios) |
+
+- Cause: the drafter was not told about the inspection and rejected the whole question. It did so 5 of 5 times both before and after ADR-019.
+- The sixth scenario, a torque question with an image, was added with the fix and is still left unanswered.
+- All 23 scenarios, 3 runs each: 69/69, p50 21.2 s, p95 73.1 s, about 7,700 tokens. p95 was 46 s before image scenarios were added.
+- The fix was made against these scenarios, so this is not an accuracy figure.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.
