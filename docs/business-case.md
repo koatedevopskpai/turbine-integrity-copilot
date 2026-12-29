@@ -1,34 +1,36 @@
-# Business case (draft)
+# Business case
 
-> Draft skeleton for Day 1; to be completed in Days 2–4. This is an illustrative portfolio project using synthetic and openly licensed public data — not a real client engagement.
+An illustrative portfolio project on synthetic and public data. There is no client, and every figure below is an assumption.
 
 ## Problem
 
-Wind-farm operations teams must combine inspection images, asset history, O&M documentation and telemetry under time pressure, while keeping safety decisions and work-order approvals with qualified people.
+Before attending a turbine, an engineer may need safety guidance, the asset's work history, inspection images and sensor trends. These sit in different places, and a missed item can mean a wasted visit or an unsafe job.
 
-## Intended users
+## Users
 
-- Field engineers and maintenance planners
-- Asset-integrity / reliability engineers
-- Operations and compliance reviewers
+Field engineers, maintenance planners, asset-integrity engineers and the people who approve work.
 
-## Value hypothesis
+## Proposed value (assumed, not measured)
 
-- Faster, evidence-backed asset assessments with citations and image findings.
-- Safer recommendations through deterministic safety checks and human approval.
-- Measurable quality and cost through an evaluation gate and per-request tracing.
+| Assumption | Value used for illustration |
+|---|---|
+| Time to gather evidence by hand, per job | 45 minutes |
+| Time with the copilot, including checking citations | 15 minutes |
+| Jobs per week per site | 20 |
+| Time released per site per week | 10 hours |
 
-All value figures in this project are stated assumptions, not measured customer outcomes.
+The case rests on the first two rows, which nothing here measures. A real engagement would time them before building.
 
-## Out of scope
+## Why agents, and where not
 
-- Automatic dispatch, sending or writing to enterprise work-order systems.
-- Real customer data or production operations claims.
-- Model fine-tuning or training a vision-language model.
+Choosing which evidence to gather varies by question, which suits an agent. Safety rules, telemetry calculations and approval do not vary and stay as ordinary code.
 
-## Risks and mitigations
+## Risks
 
-- Hallucinated or unsupported findings → citations, claim checks, low-confidence human review.
-- Image/telemetry pairings are constructed → state clearly in data card and README.
-- Public-data licence obligations → pin licences and attribution in `data-licences.md`.
-- Cloud and provider cost/availability → budgets, quotas and opt-in fallback.
+| Risk | Mitigation |
+|---|---|
+| Unsupported or invented findings | Citations, claim checks, low-confidence escalation, human approval |
+| Over-reliance on the draft | Nothing is sent; gaps are stated |
+| Guidance used outside its scope | General UK safety guidance is not a turbine manufacturer's procedure, and the output must say so |
+| Licence breach | Pinned sources with recorded licences; exclusions documented |
+| Model retirement or cost change | Model IDs in configuration; evaluation rerun before switching |

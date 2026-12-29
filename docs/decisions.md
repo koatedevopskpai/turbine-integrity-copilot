@@ -29,3 +29,15 @@
 - **Status:** Accepted
 - **Decision:** Do not install OpenShift Local or run ROSA. Test on kind and document OpenShift compatibility (`oc apply -k`, Routes, SCC/`restricted-v2`, image streams, `oc new-app`). Optional Developer Sandbox check.
 - **Rationale:** kind covers manifest testing without the host requirements of OpenShift Local or the cost of a managed cluster.
+
+## ADR-006: In-process BM25
+
+- **Status:** Accepted
+- **Decision:** Use `bm25s` with an English stemmer, in process, with metadata filtering applied to the scores. Label relevance on quoted evidence rather than passage IDs.
+- **Rationale:** No service to run in CI, deterministic results, and labels that survive re-chunking. Revisit a search service if the scale work needs one.
+
+## ADR-007: Commit the extracted corpus
+
+- **Status:** Accepted
+- **Decision:** Commit the extracted text of openly licensed documents; keep the downloaded files out of git. Admit a document only when its own licence statement allows redistribution.
+- **Rationale:** CI and reviewers get the same inputs without depending on other sites.

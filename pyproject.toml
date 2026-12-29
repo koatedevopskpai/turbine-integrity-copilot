@@ -5,15 +5,19 @@ description = "Wind-turbine asset-integrity copilot: multimodal retrieval, LangG
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "bm25s>=0.2",
     "google-genai>=1.0",
+    "numpy>=2",
     "openai>=1.0",
     "pydantic>=2.0",
     "pydantic-settings>=2.0",
+    "pystemmer>=2.2",
     "python-dotenv>=1.0",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "pypdf>=5",
     "pytest>=8.3",
     "ruff>=0.8",
 ]
