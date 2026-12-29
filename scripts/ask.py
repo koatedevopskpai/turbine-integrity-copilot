@@ -20,10 +20,25 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
 from langgraph.types import Command  # noqa: E402
+from mcp import StdioServerParameters  # noqa: E402
+from mcp.client.stdio import get_default_environment  # noqa: E402
 
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
+from turbine_integrity_copilot.mcp_tools.client import (  # noqa: E402
+    MCPSearch,
+    http_transport,
+)
 from turbine_integrity_copilot.vision.client import A2AInspector  # noqa: E402
+
+
+def stdio_server() -> StdioServerParameters:
+    """Start the tool server as a child process, passing only what Vertex needs."""
+    names = ("GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION", "GOOGLE_APPLICATION_CREDENTIALS")
+    env = get_default_environment() | {n: os.environ[n] for n in names if os.environ.get(n)}
+    return StdioServerParameters(
+        command=sys.executable, args=[str(ROOT / "scripts" / "run_mcp_server.py")], env=env
+    )
 
 
 def main() -> int:
@@ -32,11 +47,26 @@ def main() -> int:
     parser.add_argument("question")
     parser.add_argument("--asset", help="asset ID such as WT-01")
     parser.add_argument("--image", help="blade image ID, inspected by the Vision Inspector")
+    parser.add_argument(
+        "--mcp", help="run the searches over MCP: 'stdio', or a server URL with MCP_TOKEN set"
+    )
     args = parser.parse_args()
 
     url, token = os.environ.get("VISION_AGENT_URL"), os.environ.get("VISION_AGENT_TOKEN")
     inspector = A2AInspector(url, token) if url and token else None
-    graph = build_graph(GeminiLLM(), checkpointer=InMemorySaver(), inspector=inspector)
+    searches: dict = {}
+    if args.mcp:
+        if args.mcp == "stdio":
+            target = stdio_server()
+        else:
+            target = http_transport(args.mcp, os.environ["MCP_TOKEN"])
+        # The process exits after one request, which closes the connection.
+        mcp = MCPSearch(target).__enter__()
+        searches = {
+            "search_documents": mcp.search_documents,
+            "search_work_orders": mcp.search_work_orders,
+        }
+    graph = build_graph(GeminiLLM(), checkpointer=InMemorySaver(), inspector=inspector, **searches)
     config = {"configurable": {"thread_id": "cli"}}
     result = graph.invoke(
         {"question": args.question, "asset_id": args.asset, "image_id": args.image}, config
