@@ -42,8 +42,24 @@ Each step has `step_id`, contiguous `order` starting at 1, `kind` (`safety` or `
 - **Drafted by:** OpenCode (AI), from the `mock-procedures` brief, on 2026-12-29.
 - **Revised by:** OpenCode (AI), on 2026-12-29, at the project owner's request to add tether inspection/tag checks, continuous gas monitoring and threshold-triggered recovery.
 - **Self-check:** schema, step ordering, approved-version uniqueness, superseded links, safety hold points, tether checks and confined-space monitoring/recovery are checked by `tests/test_procedures.py`.
-- **Independent human review:** completed and reported by the project owner on 2026-12-29. Reviewer identity and any approval outcome were not recorded in this file. The `approver` field in each JSON record remains a fictional mock engineer for workflow testing only and does not represent a real or competent approval.
+- **Independent human review:** completed by the project owner on 2026-12-29; the record is below.
 - **Merge review:** an agent or human reviewer should record their own review outcome before these fixtures are cited as evidence. The content is fictional; tests show the mechanism works, not that the steps are correct.
+
+## Human review record (project owner, 2026-12-29)
+
+I reviewed the mock procedure set for all six task types, including both versioned chains (converter_isolation and blade_confined_space_entry). I checked that each task type has exactly one approved version, superseded versions link to the approved successor and differ in a safety-relevant way, hazards come from the agreed set, required steps are ordered and typed, and every procedure has at least one safety hold point.
+
+For the confined-space procedures I specifically required and checked:
+
+- before any harness, lanyard, lifeline or tether equipment is used, a visual inspection and a verified, in-date safety inspection tag, recorded at a hold point;
+- continuous gas monitoring throughout the confined-space entry;
+- stop work and immediate recovery if any monitored reading goes outside its acceptable limits — oxygen too low or too high, or flammable or toxic gas above its maximum — not only when a minimum threshold is reached.
+
+I also required the same tether visual-inspection and in-date safety-tag check in the other at-height procedures. I asked OpenCode to implement these changes and add tests, and I reviewed the resulting wording and test coverage.
+
+I did not edit the JSON files by hand; the changes were implemented by OpenCode at my direction.
+
+I accept the procedures as fictional test data for workflow testing: approved-only selection, quoted evidence, required-step and hold-point checks. I do not accept them as validated manufacturer procedures or safe work instructions for real use. I did not validate the technical accuracy of individual steps against a real manufacturer or standard. The AI-drafted authorship, fictional approver, mock: true flags and non-production disclaimer must remain.
 
 ## Intended use
 
