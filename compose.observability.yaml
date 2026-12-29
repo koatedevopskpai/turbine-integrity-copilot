@@ -1,6 +1,6 @@
 services:
   # Traces, metrics and a dashboard for local use: docker compose -f compose.observability.yaml up
-  # Grafana is at http://127.0.0.1:3000 with its default login. Not for a shared host.
+  # Grafana is at http://127.0.0.1:3000 and allows anonymous access. Not for a shared host.
   observability:
     image: grafana/otel-lgtm:0.44.0
     ports:

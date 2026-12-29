@@ -28,7 +28,8 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "min": 0
         },
         "overrides": []
       },
@@ -70,7 +71,8 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "min": 0
         },
         "overrides": []
       },
@@ -112,7 +114,9 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "min": 0,
+          "max": 60
         },
         "overrides": []
       },
@@ -154,7 +158,9 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "min": 0,
+          "max": 60
         },
         "overrides": []
       },
@@ -196,7 +202,8 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "min": 0
         },
         "overrides": []
       },
