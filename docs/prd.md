@@ -52,6 +52,8 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-15 | Use only the one approved procedure in force for the task type and asset model | Built | `tests/test_lookup.py` |
 | FR-16 | A person confirms the task type before a procedure is fetched | Built | `tests/test_graph.py` |
 | FR-17 | No approved procedure means no work order, with a referral to a person | Built | `tests/test_graph.py` |
+| FR-18 | Hazard-flagged answers require the reader to confirm before acting | Planned | Confirmation tests |
+| FR-19 | Log released answers, sample them for human review, and fall back to full review if an unsupported claim is found (ADR-014, ADR-015) | Planned | Logging tests and review record |
 | FR-12 | Rerank retrieved passages, kept only if the gain justifies latency and cost | Planned | Reranker comparison |
 | EV-03 | Measure agent behaviour on scenarios with expected outcomes | Built | `tests/test_scenarios.py`, `eval/agent_results.json` |
 | EV-04 | Sampled judging by a second provider, checked against human labels | Planned | Agreement report |

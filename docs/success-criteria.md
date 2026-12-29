@@ -14,7 +14,7 @@
 | A work order holds every required step, in order and unchanged, with its hold-point flag | Tested (mock procedures); hold points are not enforced |
 | Malformed structured model output is rejected or fails closed without a draft | Tested |
 | Model errors and exhausted budgets end without a draft | Tested |
-| Human approval identity | Typed name only; not authenticated until SEC-04 is built |
+| Identity of the person confirming a task or approving a work order | Typed name only; not authenticated until SEC-04 is built |
 | Fail closed when no permitted provider or the Vision Inspector is available | Not yet built |
 | A2A and MCP contract tests pass; malformed outputs are rejected | Not yet built |
 | PII is redacted before model calls and logs | Not yet built |

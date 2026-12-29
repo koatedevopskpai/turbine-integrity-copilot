@@ -46,7 +46,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 
 A run succeeds only if every applicable check passes. `never_approved` and `citations_valid` must pass every time. Other thresholds are not yet gates.
 
-These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Held-out scenarios are needed before quoting agent accuracy. Scenario `sc-06` is flagged for owner review: its expected work-order outcome may be too strict because the only yaw record is a completed repair. Until reviewed, it stays in the reported totals.
+These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Held-out scenarios are needed before quoting agent accuracy. `sc-06` was flagged while work orders were built from past records. Since ADR-016 they come from the approved procedure, so that concern no longer applies.
 
 ## Mock procedures
 
@@ -55,4 +55,4 @@ These are development scenarios: they are used to find and fix faults, so their 
 ## Not covered by automated tests
 
 - The live Gemini adapter and the command-line scripts.
-- Approver authentication: names are typed and unauthenticated until SEC-04 is built.
+- Authentication: the names given to confirm a task type and to approve a work order are typed and unauthenticated until SEC-04 is built.
