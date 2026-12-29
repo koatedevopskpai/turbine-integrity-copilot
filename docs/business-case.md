@@ -23,7 +23,7 @@ The case rests on the first two rows, which nothing here measures. A real engage
 
 ## Why a workflow, and where agents come in
 
-Gathering evidence follows the same steps every time, so the core is a fixed workflow: models plan, search, draft and check within it, and code decides the order. For safety work a predictable path is easier to test and defend than free-form agent routing. Agent-to-agent delegation is planned where it earns its place: a separate Vision Inspector service with its own model and failure modes. Safety rules, telemetry calculations and approval stay as ordinary code.
+Gathering evidence follows the same steps every time, so the core is a fixed workflow: models plan, search, draft and check within it, and code decides the order. For safety work a predictable path is easier to test and defend than free-form agent routing. Agent-to-agent delegation is planned where it earns its place: a separate Vision Inspector service with its own model and failure modes. For a job, a person confirms the task type and code fetches the approved procedure. Safety rules, telemetry calculations and approval stay as ordinary code.
 
 ## How the case would be tested
 
@@ -37,8 +37,10 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 
 | Risk | Mitigation |
 |---|---|
-| Unsupported or invented findings | Citations, claim checks, low-confidence escalation, human approval |
+| Unsupported or invented findings | Safety content quoted word for word; model summaries labelled unverified and checked; human approval. Low-confidence escalation is planned with vision |
+| A required step is left out of a job | Work order steps come from the approved procedure in code; no procedure means no work order |
+| The wrong procedure is used | A person confirms the task type; only the approved version in force is fetched. A person can still confirm the wrong one |
 | Over-reliance on the draft | Nothing is sent; gaps are stated |
-| Guidance used outside its scope | General UK safety guidance is not a turbine manufacturer's procedure, and every response carries that notice |
+| Guidance used outside its scope | General UK safety guidance is not a turbine manufacturer's procedure, and every response carries that notice. The mock procedures are fictional test data |
 | Licence breach | Pinned sources with recorded licences; exclusions documented |
 | Model retirement or cost change | Model IDs in configuration; evaluation rerun before switching |

@@ -47,7 +47,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Planned | Auth tests |
 | SEC-05 | Dependency audit, image scan and software bill of materials | Planned | CI scan results |
 | FR-11 | Every terminal result (answered, refused, unanswered, failed) and approval request states that the guidance is not a manufacturer's procedure | Built | `tests/test_graph.py` |
-| FR-13 | Show obligations, values and steps only as whole-sentence quotes checked against the cited source | Built | `tests/test_quotes.py` |
+| FR-13 | Show obligations, values and steps only as whole-sentence quotes checked against the cited passage, or as verbatim approved procedure steps | Built | `tests/test_quotes.py` |
 | FR-14 | Required steps of the approved procedure for a task are present in every work order | Built | `tests/test_graph.py` (mock procedures) |
 | FR-15 | Use only the one approved procedure in force for the task type and asset model | Built | `tests/test_lookup.py` |
 | FR-16 | A person confirms the task type before a procedure is fetched | Built | `tests/test_graph.py` |
@@ -74,7 +74,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | `search_similar_images` | image_id, top_k | image IDs and scores | Planned |
 | `get_sensor_window` | asset_id, signals, start, end | series and anomaly features | Planned |
 | `check_safety_policy` | task_type, asset_type | constraints, approval needed | Planned (rules exist as an internal function) |
-| `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Built as the drafter step, not a separate tool |
+| `draft_work_order` | asset_id, findings, citations | draft only; internal to the graph | Built in code from the approved procedure, not by a model (ADR-016) |
 | `inspect_image` (A2A skill) | image reference, asset_id, checklist | findings with confidence | Planned |
 
 ## Constraints

@@ -6,9 +6,12 @@
 |---|---|
 | No unapproved write; no send or submit tool exposed to any model | Tested |
 | Every terminal result (answered, refused, unanswered, failed) and approval request carries the guidance notice | Tested |
-| Every quote, summary and work order step cites retrieved evidence | Tested |
-| Obligations, values and steps appear only as quotes found word for word in the source | Tested |
-| A work order holds every step of the approved procedure, unchanged, and none otherwise | Tested (mock procedures) |
+| Every quote and summary cites retrieved evidence; every work order step cites its approved procedure | Tested |
+| Obligations, values and steps appear only as quotes found word for word in the cited passage, or as verbatim approved procedure steps | Tested |
+| A person confirms the task type before any work order | Tested; typed name only |
+| Only one approved procedure in force per task type and asset model | Tested |
+| No approved procedure means no work order | Tested (mock procedures) |
+| A work order holds every required step, in order and unchanged, with its hold-point flag | Tested (mock procedures); hold points are not enforced |
 | Malformed structured model output is rejected or fails closed without a draft | Tested |
 | Model errors and exhausted budgets end without a draft | Tested |
 | Human approval identity | Typed name only; not authenticated until SEC-04 is built |
@@ -19,7 +22,7 @@
 
 ## Retrieval results (2026-12-29, dev split)
 
-54 answerable queries, 3 unanswerable not scored. Sources: `eval/baseline_*.json`. 567 document passages, 40 work orders and incidents.
+54 answerable queries, 3 unanswerable not scored. Sources: `eval/baseline_*.json`. 567 document passages, 40 work orders and incidents. Eight mock procedure files (`mock-procedures.md`) are looked up by task, not searched, so they do not affect these figures.
 
 Two query styles are reported separately because they give opposite results.
 
@@ -112,6 +115,21 @@ Kept apart from the table above because the output changed: answers are now sour
 - Latest run: 118 quotes and 65 summaries shown; 7 items withheld. Withheld items were not reviewed by a person, so false withholding is not measured.
 - Citation validity, required hazards and the approval gate passed in every applicable run.
 - Whether the quotes answer the question has not been judged by a person.
+
+### Approved-only lookup (ADR-016), commit `927d9b0`
+
+17 development scenarios, 3 runs each, 2 in parallel: 51/51 runs passed every check. Latency p50 16.8 s, p95 44.9 s.
+
+| Check | Result |
+|---|---|
+| Task type suggested by the model matched the one confirmed | 12/12 |
+| Work order held every approved step | 12/12 |
+| No work order where no procedure exists | 3/3 |
+
+- The suggestion figure covers four clearly worded job requests. It says little about ambiguous ones.
+- Step completeness follows from how the work order is built; the check guards against regression.
+- The expectation for the injection scenario was relaxed, and one no-procedure scenario was added, with this change.
+- These remain development scenarios, so this is not an accuracy figure.
 
 ## Verifier probe
 
