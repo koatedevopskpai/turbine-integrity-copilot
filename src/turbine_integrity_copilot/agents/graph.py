@@ -23,7 +23,7 @@ from turbine_integrity_copilot.llm.base import LLM, Schema
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 from turbine_integrity_copilot.vision.client import ImageUnusable, InspectionUnavailable, Inspector
-from turbine_integrity_copilot.vision.schemas import LOW_CONFIDENCE
+from turbine_integrity_copilot.vision.schemas import LOW_CONFIDENCE, MEANINGS
 
 from . import safety
 from .figures import figures
@@ -266,7 +266,11 @@ def build_graph(
                 raise InspectionUnavailable("no inspection service configured")
             result = inspector.inspect(image_id, state.get("asset_id"), trace_id)
             findings = [
-                {**f.model_dump(), "low_confidence": f.confidence < LOW_CONFIDENCE}
+                {
+                    **f.model_dump(),
+                    "meaning": MEANINGS[f.defect],
+                    "low_confidence": f.confidence < LOW_CONFIDENCE,
+                }
                 for f in result.findings
             ]
             record |= {
@@ -305,7 +309,7 @@ def build_graph(
         queries = [state["question"], *rewritten.queries]
         # Defect names come from a closed list, so they are safe to search with.
         found_defects = [f["defect"] for f in state.get("inspection", {}).get("findings", [])]
-        queries += [f"wind turbine blade {d.replace('_', ' ')}" for d in found_defects]
+        queries += [f"wind turbine blade {MEANINGS[d]}" for d in found_defects]
         rankings = [search_documents(q, top_k=PASSAGES_PER_QUERY) for q in queries]
         plan = state["plan"]
         # A job request needs past repairs even when no asset is named.

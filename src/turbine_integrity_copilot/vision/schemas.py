@@ -10,6 +10,16 @@ from pydantic import BaseModel, ConfigDict, Field
 Defect = Literal["craze", "hide_craze", "crack", "corrosion", "surface_injure", "thunderstrike"]
 DEFECTS: tuple[str, ...] = get_args(Defect)
 
+# Shown to people, because the dataset's label names do not say what they mean.
+MEANINGS = {
+    "crack": "structural cracking, up to a broken or collapsed blade",
+    "craze": "breakage or a hole in the blade skin",
+    "hide_craze": "hairline crack or scratch",
+    "surface_injure": "coating damage, such as peeled paint or chips",
+    "corrosion": "erosion or pitting",
+    "thunderstrike": "lightning damage",
+}
+
 IMAGE_ID = r"^[A-Za-z0-9_-]{1,64}$"
 LOW_CONFIDENCE = 0.6
 
