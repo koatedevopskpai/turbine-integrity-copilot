@@ -16,7 +16,7 @@ ROLE_TARGETS = {
 
 
 class GeminiLLM:
-    def __init__(self, timeout: float = 60.0) -> None:
+    def __init__(self, timeout: float = 180.0) -> None:
         from google import genai
         from google.genai import types
 
@@ -31,7 +31,13 @@ class GeminiLLM:
             vertexai=True,
             project=project,
             location=location or provider.default_location,
-            http_options=types.HttpOptions(timeout=int(timeout * 1000)),
+            # The drafter can exceed 60 s. One retry covers brief rate limits and server faults.
+            http_options=types.HttpOptions(
+                timeout=int(timeout * 1000),
+                retry_options=types.HttpRetryOptions(
+                    attempts=2, http_status_codes=[429, 500, 502, 503]
+                ),
+            ),
         )
 
     def generate(self, role: str, system: str, prompt: str, schema: type[Schema]) -> Reply[Schema]:

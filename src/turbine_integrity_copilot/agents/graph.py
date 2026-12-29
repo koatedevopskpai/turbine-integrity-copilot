@@ -185,11 +185,15 @@ def build_graph(
 
     def drafter(state: State, ask: _Meter) -> dict:
         wants_order = state["plan"]["wants_work_order"] and bool(state.get("asset_id"))
-        task = (
-            "Also draft a work order for the asset."
-            if wants_order
-            else "Do not draft a work order."
-        )
+        if wants_order:
+            task = "Also draft a work order for the asset."
+        elif state["plan"]["wants_work_order"]:
+            task = (
+                "No asset ID was given, so do not draft a work order. Still state the guidance "
+                "and history that apply to the job described."
+            )
+        else:
+            task = "Do not draft a work order."
         constraints = "\n".join(f"- {c['constraint']}" for c in state["safety"]) or "- none"
         draft = ask(
             "drafter",
