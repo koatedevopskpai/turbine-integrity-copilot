@@ -77,8 +77,10 @@ def main() -> int:
         elif digest != source["sha256"]:
             print(f"checksum mismatch for {source['id']}: {digest}", file=sys.stderr)
             return 1
-        extractor = extract.jats_passages if source["format"] == "jats" else extract.pdf_passages
-        passages = extractor(data)
+        if source["format"] == "jats":
+            passages = extract.jats_passages(data)
+        else:
+            passages = extract.pdf_passages(data, source.get("skip_pages", 0))
         if not passages:
             print(f"no text extracted from {source['id']}", file=sys.stderr)
             return 1

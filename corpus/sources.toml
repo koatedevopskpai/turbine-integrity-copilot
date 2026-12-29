@@ -129,3 +129,17 @@ topic = "operations-data"
 licence = "CC-BY-4.0"
 licence_url = "https://creativecommons.org/licenses/by/4.0/"
 attribution = "Marti-Puig et al. (2024). Wind turbine database for intelligent operation and maintenance strategies. Scientific Data. CC BY 4.0."
+
+[[source]]
+id = "mcmorland-2022"
+sha256 = "eecabd439e2ce0051b6a16fe6ce2896023605735234bb566d7edfe79ccd6e5ae"
+title = "A review of operations and maintenance modelling with considerations for novel wind turbine concepts"
+publisher = "Renewable and Sustainable Energy Reviews"
+url = "https://pure.tudelft.nl/ws/portalfiles/portal/125395850/1_s2.0_S1364032122004774_main.pdf"
+format = "pdf"
+skip_pages = 1
+doc_type = "research"
+topic = "maintenance-modelling"
+licence = "CC-BY-4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+attribution = "McMorland, J. et al. (2022). A review of operations and maintenance modelling with considerations for novel wind turbine concepts. Renewable and Sustainable Energy Reviews 165, 112581. CC BY 4.0."

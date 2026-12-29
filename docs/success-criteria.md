@@ -13,13 +13,14 @@ Dev split, 32 answerable queries. Source: `eval/baseline_bm25.json`.
 
 | Collection | n | Recall@5 | Recall@10 | MRR@10 | nDCG@10 |
 |---|---|---|---|---|---|
-| Documents (489 passages) | 26 | 0.54 | 0.81 | 0.39 | 0.49 |
+| Documents (567 passages) | 26 | 0.54 | 0.81 | 0.38 | 0.48 |
 | Work orders and incidents (40) | 6 | 1.00 | 1.00 | 0.81 | 0.87 |
-| Overall | 32 | 0.62 | 0.84 | 0.47 | 0.56 |
+| Overall | 32 | 0.62 | 0.84 | 0.46 | 0.55 |
 
 **Changes to the baseline:**
 
 - 2026-12-29, label fixes (dev-017 pointed at the wrong passage; other quotes tightened): documents nDCG@10 0.50 to 0.49, overall 0.57 to 0.56, Recall@5 unchanged.
+- 2026-12-29, McMorland et al. added (489 to 567 passages), no queries added: see the table for the new figures.
 
 **Read these with care:**
 

@@ -67,7 +67,7 @@ uv run python scripts/build_corpus.py      # rebuild the corpus from the pinned 
 
 | Dev split | Recall@5 | nDCG@10 |
 |---|---|---|
-| Documents | 0.54 | 0.49 |
+| Documents | 0.54 | 0.48 |
 | Work orders and incidents | 1.00 | 0.87 |
 
 Scored on 32 answerable queries; 3 unanswerable ones are excluded from retrieval metrics. This is a lexical baseline on AI-drafted, unreviewed labels; see `docs/success-criteria.md` before quoting it.

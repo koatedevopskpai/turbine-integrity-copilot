@@ -27,11 +27,12 @@ def chunk(text: str, size: int = CHUNK_WORDS, overlap: int = OVERLAP_WORDS) -> l
     return [" ".join(words[i : i + size]) for i in range(0, max(len(words) - overlap, 1), step)]
 
 
-def pdf_passages(data: bytes) -> list[tuple[str, str]]:
+def pdf_passages(data: bytes, skip_pages: int = 0) -> list[tuple[str, str]]:
+    """`skip_pages` drops repository cover sheets; page numbers then count from the article."""
     import pypdf
 
     passages: list[tuple[str, str]] = []
-    for number, page in enumerate(pypdf.PdfReader(io.BytesIO(data)).pages, start=1):
+    for number, page in enumerate(pypdf.PdfReader(io.BytesIO(data)).pages[skip_pages:], start=1):
         text = page.extract_text() or ""
         # A research article's reference list is noise for retrieval.
         match = re.search(r"\n\s*References\s*\n", text)

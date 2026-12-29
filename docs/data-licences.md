@@ -2,13 +2,14 @@
 
 ## Documents (in the repository)
 
-Ten documents, pinned by URL and SHA-256 in `corpus/sources.toml`. Attribution is in `data/corpus/ATTRIBUTION.md`.
+Eleven documents, pinned by URL and SHA-256 in `corpus/sources.toml`. Attribution is in `data/corpus/ATTRIBUTION.md`.
 
 | Group | Count | Licence |
 |---|---|---|
 | HSE safety guidance | 4 | Open Government Licence v3.0 |
 | Wind Energy Science articles | 2 | CC BY 4.0 |
 | Open-access articles via Europe PMC | 4 | CC BY 4.0 |
+| Operations and maintenance review (McMorland et al., TU Delft repository) | 1 | CC BY 4.0 |
 
 Only text is extracted; images are not copied.
 
