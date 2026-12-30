@@ -236,6 +236,10 @@ def _work_order(procedure: dict) -> dict:
 
 
 NOT_A_PROCEDURE = "This answer is not a procedure."
+NO_ANSWER_WARNING = (
+    "No answer was found in the guidance. This procedure appears related but may not "
+    "answer your question."
+)
 
 
 def _reference(state: State) -> dict:
@@ -259,6 +263,18 @@ def _reference(state: State) -> dict:
     else:
         note = f"{NOT_A_PROCEDURE} No approved procedure was matched to the question."
     return {"procedure": None, "procedure_note": note}
+
+
+def _procedure_only(state: State) -> dict:
+    """A matched procedure is still shown when there is no answer (ADR-030).
+
+    The status stays as it was: showing a procedure does not answer the question.
+    """
+    if state["plan"]["wants_work_order"] or not state.get("reference"):
+        return {}
+    shown = _reference(state)
+    shown["procedure"]["warning"] = f"{NO_ANSWER_WARNING} {shown['procedure']['warning']}"
+    return {"answer": shown}
 
 
 def _quoted(quote: Quote, texts: dict[str, str]) -> tuple[dict | None, str | None]:
@@ -542,6 +558,7 @@ def build_graph(
                 reason="evidence does not answer",
                 draft=draft.model_dump(),
                 notice=GUIDANCE_NOTICE,
+                **_procedure_only(state),
             )
         return ask.update(draft=draft.model_dump())
 
@@ -615,7 +632,11 @@ def build_graph(
         if not quotes and not order and not (inspected and draft.answerable):
             reason = "no quoted evidence survived checking"
             return ask.update(
-                status="failed", reason=reason, notice=GUIDANCE_NOTICE, diagnostics=diagnostics
+                status="failed",
+                reason=reason,
+                notice=GUIDANCE_NOTICE,
+                diagnostics=diagnostics,
+                **_procedure_only(state),
             )
 
         answer = {
