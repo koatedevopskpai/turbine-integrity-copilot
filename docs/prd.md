@@ -51,10 +51,11 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-13 | Show obligations, values and steps only as whole-sentence quotes checked against the cited passage, or as verbatim approved procedure steps | Built | `tests/test_quotes.py` |
 | FR-14 | Required steps of the approved procedure for a task are present in every work order | Built | `tests/test_graph.py` (mock procedures) |
 | FR-15 | Use only the one approved procedure in force for the task type and asset model | Built | `tests/test_lookup.py` |
-| FR-16 | A person confirms the task type before a procedure is fetched | Built | `tests/test_graph.py` |
+| FR-16 | A person confirms the task type before a work order is built from a procedure | Built | `tests/test_graph.py` |
 | FR-17 | No approved procedure means no work order, with a referral to a person | Built | `tests/test_graph.py` |
 | FR-18 | Hazard-flagged answers require the reader to confirm before acting | Planned | Confirmation tests |
 | FR-19 | Log released answers, sample them for human review, and fall back to full review if an unsupported claim is found (ADR-014, ADR-015) | Planned | Logging tests and review record |
+| FR-21 | An answer to a question shows the approved procedure matched to it, marked as not confirmed by a person, or says the answer is not a procedure (ADR-029) | Built | `tests/test_graph.py` |
 | FR-20 | Inspect an image before the task is confirmed, and warn on the work order about urgent or missing inspection | Built | `tests/test_graph.py` |
 | FR-12 | Rerank retrieved passages, kept only if the gain justifies latency and cost | Planned | Reranker comparison |
 | EV-03 | Measure agent behaviour on scenarios with expected outcomes | Built | `tests/test_scenarios.py`, `eval/agent_results.json` |

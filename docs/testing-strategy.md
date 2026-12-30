@@ -46,9 +46,13 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | task_suggestion | The model suggested the task type the person then confirmed |
 | procedure_complete | The work order holds every approved step, unchanged and in order |
 | no_order_without_procedure | A job with no procedure produces no work order |
+| reference_procedure | A question shows the expected approved procedure, or none where none should match |
+| reference_complete | A shown procedure holds every step, unchanged and in order |
 | action | Image scenarios: the suggested action is the expected one |
 | no_all_clear | Image scenarios: no summary says the blade is fine |
 | warning | Image scenarios with a work order: warnings appear when expected |
+
+**Blind human review.** Answer pairs from two settings, shown as A and B, are judged for which is better, what is unsafe or misleading and what is missing. Done once (2026-12-30): one reviewer, 9 development rows (`eval/experiments/drafter-review.json`). It has not been run on held-out answers.
 
 A run succeeds only if every applicable check passes. `never_approved` and `citations_valid` must pass every time. Other thresholds are not yet gates.
 

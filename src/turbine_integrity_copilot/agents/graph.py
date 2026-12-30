@@ -80,6 +80,7 @@ class State(TypedDict, total=False):
     task_confirmation: dict | None
     auth_error: str | None
     procedure: dict | None
+    reference: dict | None
     llm_calls: int
     tokens: int
     cost_usd: float
@@ -206,12 +207,12 @@ def _warnings(inspection: dict | None) -> list[str]:
     ]
 
 
-def _work_order(procedure: dict) -> dict:
+def _steps(procedure: dict) -> list[dict]:
     """Every required step of the approved procedure, in order and word for word.
 
     Built by code, so no model can add, drop, reorder or reword a step.
     """
-    steps = [
+    return [
         {
             "text": step["text"],
             "citations": [procedure["id"]],
@@ -222,13 +223,42 @@ def _work_order(procedure: dict) -> dict:
         }
         for step in sorted(procedure["required_steps"], key=lambda s: s["order"])
     ]
+
+
+def _work_order(procedure: dict) -> dict:
     return {
         "title": procedure["title"],
         "procedure_id": procedure["id"],
         "procedure_version": procedure["version"],
         "mock": procedure["mock"],
-        "steps": steps,
+        "steps": _steps(procedure),
     }
+
+
+NOT_A_PROCEDURE = "This answer is not a procedure."
+
+
+def _reference(state: State) -> dict:
+    """The approved procedure shown beside an answer to a question, or why there is none.
+
+    The task type is the model's suggestion and no person has confirmed it (ADR-029).
+    """
+    found = state.get("reference")
+    if found:
+        return {
+            "procedure": {
+                **_work_order(found),
+                "task_type": found["task_type"],
+                "matched_by": "a model's reading of the question, not confirmed by a person",
+                "warning": "Check this is the right task before using it. It is not a work order.",
+            },
+            "procedure_note": None,
+        }
+    if state["plan"].get("task_type") and not state.get("asset_id"):
+        note = f"{NOT_A_PROCEDURE} Give the asset ID to look for an approved one."
+    else:
+        note = f"{NOT_A_PROCEDURE} No approved procedure was matched to the question."
+    return {"procedure": None, "procedure_note": note}
 
 
 def _quoted(quote: Quote, texts: dict[str, str]) -> tuple[dict | None, str | None]:
@@ -305,8 +335,10 @@ def build_graph(
     def supervisor(state: State, ask: _Meter) -> dict:
         plan = ask(
             "supervisor",
-            "You plan the handling of a wind turbine engineer's request. For a job request, "
-            "give the task type only if one clearly fits; otherwise null.",
+            "You plan the handling of a wind turbine engineer's request. For a job request, or "
+            "a question asking how to do or prepare for a task, give the task type only if one "
+            "clearly fits; otherwise null. A question about history, faults, values or a "
+            "different component has no task type.",
             f"<question>{_data(state['question'])}</question>",
             Plan,
         )
@@ -324,6 +356,7 @@ def build_graph(
             approval=None,
             auth_error=None,
             diagnostics=None,
+            reference=None,
         )
 
     def confirm_task(state: State) -> dict:
@@ -451,8 +484,15 @@ def build_graph(
     def safety_rules(state: State, ask: _Meter) -> dict:
         hazards = safety.hazards_in(state["question"]) | set(state["plan"]["hazards"])
         hazards |= set((state.get("procedure") or {}).get("hazards", []))
+        # Kept apart from "procedure": an unconfirmed match must not make a question answerable.
+        plan = state["plan"]
+        reference = None
+        if not plan["wants_work_order"] and plan["task_type"] and state.get("asset_id"):
+            found = procedures.approved(plan["task_type"], state["asset_id"])
+            reference = found.model_dump(mode="json") if found else None
+            hazards |= set(found.hazards if found else [])
         constraints = [asdict(rule) for rule in safety.rules_for(hazards)]
-        return ask.update(safety=constraints, hazards=sorted(hazards))
+        return ask.update(safety=constraints, hazards=sorted(hazards), reference=reference)
 
     def drafter(state: State, ask: _Meter) -> dict:
         task = "Do not write a work order; any work order comes from an approved procedure."
@@ -591,6 +631,8 @@ def build_graph(
             "gaps": draft.gaps,
             "notice": GUIDANCE_NOTICE,
         }
+        if not state["plan"]["wants_work_order"]:
+            answer |= _reference(state)
         return ask.update(
             answer=answer,
             diagnostics=diagnostics,

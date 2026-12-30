@@ -496,3 +496,42 @@ def test_each_rejection_is_counted_with_its_reason():
     assert (found["quotes_offered"], found["quotes_shown"], found["quotes_repeated"]) == (5, 1, 1)
     assert (found["summaries_offered"], found["summaries_shown"]) == (5, 0)
     assert found["summaries_sent_to_verifier"] == 1
+
+
+def _ask(*, asset="WT-02", task="converter_isolation", draft=ANSWER):
+    llm = ScriptedLLM(_plan(task_type=task), QUERIES, draft, Verdicts(unsupported=[]))
+    return _run(llm, asset=asset)[1]
+
+
+def test_a_question_shows_every_step_of_the_approved_procedure_as_unconfirmed():
+    result = _ask()
+    shown = result["answer"]["procedure"]
+    wanted = procedures.approved("converter_isolation", "WT-02")
+    assert result["status"] == "answered"
+    assert [s["text"] for s in shown["steps"]] == [s.text for s in wanted.required_steps]
+    assert shown["procedure_version"] == "2.0"
+    assert "not confirmed by a person" in shown["matched_by"]
+    assert "not a work order" in shown["warning"]
+    assert result["answer"]["work_order"] is None
+    assert "electrical" in result["hazards"]
+
+
+@pytest.mark.parametrize(
+    ("asset", "task", "note"),
+    [
+        ("WT-02", None, "No approved procedure was matched"),
+        (None, "converter_isolation", "Give the asset ID"),
+        ("WT-99", "converter_isolation", "No approved procedure was matched"),
+    ],
+)
+def test_without_a_match_the_answer_says_it_is_not_a_procedure(asset, task, note):
+    answer = _ask(asset=asset, task=task)["answer"]
+    assert answer["procedure"] is None
+    assert answer["procedure_note"].startswith("This answer is not a procedure.")
+    assert note in answer["procedure_note"]
+
+
+def test_a_matched_procedure_does_not_make_a_question_answerable():
+    result = _ask(draft=Draft(answerable=False, quotes=[]))
+    assert result["status"] == "unanswered"
+    assert "answer" not in result

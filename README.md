@@ -10,7 +10,7 @@ An assistant for wind-turbine maintenance. It searches safety guidance and work 
 |---|---|
 | Agents | A fixed LangGraph workflow with model-call, token and cost budgets; a Vision Inspector as a separate service over A2A 1.0 |
 | Retrieval | BM25 and embeddings combined by rank fusion, with citations; sharded search and a benchmark at 1,000,000 synthetic vectors |
-| Grounding | Obligations, values and steps appear only as quotes that code finds in the cited source; work orders are built by code from an approved procedure |
+| Grounding | Obligations, values and steps appear only as quotes that code finds in the cited source; work orders are built by code from an approved procedure, and how-to questions show the matching one |
 | Tools | Five read-only MCP tools over stdio and HTTP, with a scope per tool and an audit line per call |
 | Security | Signed, expiring tokens for confirmation, approval, MCP and the vision service (development issuer, no identity provider) |
 | Operations | OpenTelemetry traces, a local Grafana dashboard and estimated cost per request; two services deployed to Cloud Run from Terraform, then destroyed |
@@ -38,20 +38,20 @@ Every figure has limits; [success criteria](docs/success-criteria.md) gives them
 
 | Measure | Result | Read it as |
 |---|---|---|
-| Held-out agent scenarios | 92 of 100 passed every automated check, run once | Automated checks, not a person judging answers. Quote checking has had two fixes since |
-| Development scenarios | 69 of 69 runs passed | Optimistic: faults were fixed against these |
+| Held-out agent scenarios | 92 of 100 passed every automated check, run once | Automated checks, not a person judging answers. Measured on an earlier version (ADR-029) |
+| Development scenarios | 81 of 81 runs passed | Optimistic: faults were fixed against these |
 | Retrieval, 54 development queries | Evidence in the top five for 94% | AI-drafted labels, partly reviewed; held-out set not run |
 | Blade inspection, 161 held-out images | Macro F1 0.61, against 0.93 for a second human annotator | Not good enough to act on. No healthy blades in the data |
 | Time and cost per request | p50 21 s, p95 82 s, about USD 0.015 | 46 development runs; too slow for interactive use. Model prices double from 2027-01-01 |
 | Vector search, 1,000,000 vectors | HNSW recall@10 1.00, p95 under 1 ms, against 98 ms exact | Synthetic data on a laptop, FAISS only ([benchmark](docs/scale-benchmark.md)) |
 
-A blind review of answer pairs found answers **often incomplete**, and some misleading. That is the main open weakness ([decision record 28](docs/decisions.md)).
+A blind review of answer pairs found answers **often incomplete**, and some misleading. Answers now also show the approved procedure where one matches; that change has not been reviewed by a person ([decision records 28 and 29](docs/decisions.md)).
 
 ## What is not built
 
 - A web API, a deployed workflow, an identity provider, and state that survives a restart.
 - Use of sensor data in the workflow. The sensor tool exists, but on two datasets ending in a fault its flags missed the failing part.
-- Use of approved procedures to answer questions: only work orders use them.
+- A person's check of the procedure shown beside an answer: a model matches it, and it can match the wrong one.
 - Injection resistance testing, personal-data redaction, dependency and image scanning.
 - Multi-terabyte operation, pgvector or Qdrant. There is a [design](docs/large-scale-retrieval.md), not a system.
 - Anything on AWS or Kubernetes.

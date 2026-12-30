@@ -30,7 +30,7 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 | Question | Measure | Today |
 |---|---|---|
 | Is a needed hazard missed? | Required hazards flagged in agent scenarios | 54 of 55 across 100 held-out scenarios, one run, automated checks only |
-| Can the answer be trusted? | Citations valid; claim support checked by a person | Validity measured; support not yet checked by a person |
+| Can the answer be trusted? | Citations valid; claim support checked by a person | Validity measured; one person has reviewed a few development answers and found them often incomplete. No systematic check of claim support |
 | Is time saved? | Timed tasks with and without the copilot | Not measured |
 
 ## Risks
@@ -39,7 +39,7 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 |---|---|
 | Unsupported or invented findings | Safety content quoted word for word; model summaries labelled unverified and checked; human approval. Image findings below a confidence of 0.6 are marked, but confidence is not calibrated |
 | A required step is left out of a job | Work order steps come from the approved procedure in code; no procedure means no work order |
-| The wrong procedure is used | A person confirms the task type; only the approved version in force is fetched. A person can still confirm the wrong one |
+| The wrong procedure is used | A person confirms the task type; only the approved version in force is fetched. A person can still confirm the wrong one. Beside an answer to a question, the match is not confirmed and says so |
 | Over-reliance on the draft | Nothing is sent; gaps are stated |
 | Guidance used outside its scope | General UK safety guidance is not a turbine manufacturer's procedure, and every response carries that notice. The mock procedures are fictional test data |
 | Licence breach | Pinned sources with recorded licences; exclusions documented |
