@@ -270,6 +270,15 @@ Agreed by the project owner as the standard starting point. Not yet measured: it
 | Nothing shown, where none applies | At least 90% |
 | Fresh cases, written by someone other than the builder | At least 60 |
 
+### Acceptance set and scoring rules (fixed before the run)
+
+`eval/procedure_acceptance.jsonl`: 60 questions, 8 per procedure and 12 expecting none. The project owner wrote them with an AI tool's help. Before the run, Claude, which built the feature, pointed out five that did not name the job (rows 27, 38, 42, 43 and 44), and the owner had them reworded.
+
+- One run per question. No reruns.
+- A service error, or a pause asking to confirm a job, counts as a failure for that row.
+- A procedure shown where none is expected counts against the "nothing shown" threshold, not as a wrong procedure.
+- To pass: no wrong procedure, at least 44 of 48 expected procedures shown, and at least 11 of 12 correct declines.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.

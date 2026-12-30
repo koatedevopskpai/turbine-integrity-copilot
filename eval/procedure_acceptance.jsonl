@@ -1,0 +1,60 @@
+{"no": 1, "question": "What entry document do I need before anyone goes inside the blade, and who signs it?", "asset_id": "WT-01", "expected": "blade_confined_space_entry", "check": "entry permit signed"}
+{"no": 2, "question": "Who stays outside while I am in the blade, and what rescue equipment must be ready?", "asset_id": "WT-02", "expected": "blade_confined_space_entry", "check": "standby and rescue team"}
+{"no": 3, "question": "What gas checks do I do before and during blade entry?", "asset_id": "WT-03", "expected": "blade_confined_space_entry", "check": "gas test before/during"}
+{"no": 4, "question": "How do I set up ventilation for the blade before entry?", "asset_id": "WT-04", "expected": "blade_confined_space_entry", "check": "ventilation setup"}
+{"no": 5, "question": "What rescue briefing do I get before the permit is signed?", "asset_id": "WT-05", "expected": "blade_confined_space_entry", "check": "rescue briefing"}
+{"no": 6, "question": "If the rescue team is delayed, can entry go ahead?", "asset_id": "WT-06", "expected": "blade_confined_space_entry", "check": "rescue team available"}
+{"no": 7, "question": "What communication method is required between entrant and standby?", "asset_id": "WT-01", "expected": "blade_confined_space_entry", "check": "comms check"}
+{"no": 8, "question": "After entry, what must I check before closing the access cover?", "asset_id": "WT-02", "expected": "blade_confined_space_entry", "check": "close-out check"}
+{"no": 9, "question": "What barrier do I put around the converter before I open it?", "asset_id": "WT-03", "expected": "converter_isolation", "check": "barrier"}
+{"no": 10, "question": "Which arc-rated clothing do I put on for converter cabinet work?", "asset_id": "WT-04", "expected": "converter_isolation", "check": "arc PPE"}
+{"no": 11, "question": "Who signs off the PPE and barriers before opening?", "asset_id": "WT-05", "expected": "converter_isolation", "check": "supervisor confirm"}
+{"no": 12, "question": "What lockout do I apply to the converter supply?", "asset_id": "WT-06", "expected": "converter_isolation", "check": "LOTO"}
+{"no": 13, "question": "How do I prove the converter is dead before opening?", "asset_id": "WT-01", "expected": "converter_isolation", "check": "prove dead"}
+{"no": 14, "question": "What earths do I fit after isolation?", "asset_id": "WT-02", "expected": "converter_isolation", "check": "earthing"}
+{"no": 15, "question": "If the converter is next to live equipment, what cover do I use?", "asset_id": "WT-03", "expected": "converter_isolation", "check": "live cover"}
+{"no": 16, "question": "What permit do I need for converter cabinet work?", "asset_id": "WT-04", "expected": "converter_isolation", "check": "permit"}
+{"no": 17, "question": "What trade qualification must the person replacing the IGBT hold?", "asset_id": "WT-05", "expected": "igbt_module_replacement", "check": "authorised worker"}
+{"no": 18, "question": "Who checks that the IGBT work is authorised?", "asset_id": "WT-06", "expected": "igbt_module_replacement", "check": "supervisor verify"}
+{"no": 19, "question": "What job briefing do I get before starting the module swap?", "asset_id": "WT-01", "expected": "igbt_module_replacement", "check": "job brief"}
+{"no": 20, "question": "How do I confirm the replacement module is the correct type?", "asset_id": "WT-02", "expected": "igbt_module_replacement", "check": "module spec"}
+{"no": 21, "question": "What anti-static steps do I take when handling the module?", "asset_id": "WT-03", "expected": "igbt_module_replacement", "check": "ESD"}
+{"no": 22, "question": "What test do I run after fitting the new IGBT?", "asset_id": "WT-04", "expected": "igbt_module_replacement", "check": "post-fit test"}
+{"no": 23, "question": "Can I reuse a module from another converter?", "asset_id": "WT-05", "expected": "igbt_module_replacement", "check": "reuse rule"}
+{"no": 24, "question": "What records do I complete after the module change?", "asset_id": "WT-06", "expected": "igbt_module_replacement", "check": "records"}
+{"no": 25, "question": "What rotor lock do I apply before starting the leading-edge work?", "asset_id": "WT-01", "expected": "leading_edge_repair", "check": "rotor lock"}
+{"no": 26, "question": "Where do I set the exclusion zone below the blade?", "asset_id": "WT-02", "expected": "leading_edge_repair", "check": "exclusion zone"}
+{"no": 27, "question": "Who confirms the rotor is secured for the leading-edge repair?", "asset_id": "WT-03", "expected": "leading_edge_repair", "check": "supervisor confirm"}
+{"no": 28, "question": "What access method do I use to reach the leading edge?", "asset_id": "WT-04", "expected": "leading_edge_repair", "check": "access"}
+{"no": 29, "question": "What wind limit stops leading-edge repair?", "asset_id": "WT-05", "expected": "leading_edge_repair", "check": "wind limit"}
+{"no": 30, "question": "What rescue arrangement is needed for rope access?", "asset_id": "WT-06", "expected": "leading_edge_repair", "check": "rescue"}
+{"no": 31, "question": "What blade position do I set before repair?", "asset_id": "WT-01", "expected": "leading_edge_repair", "check": "blade position"}
+{"no": 32, "question": "What check do I do on the repaired edge before sign-off?", "asset_id": "WT-02", "expected": "leading_edge_repair", "check": "final check"}
+{"no": 33, "question": "What storm forecast check do I make before receptor work?", "asset_id": "WT-03", "expected": "lightning_receptor_replacement", "check": "storm check"}
+{"no": 34, "question": "What lockout do I apply to rotor and yaw drives?", "asset_id": "WT-04", "expected": "lightning_receptor_replacement", "check": "rotor/yaw lockout"}
+{"no": 35, "question": "Who records the storm clearance?", "asset_id": "WT-05", "expected": "lightning_receptor_replacement", "check": "storm record"}
+{"no": 36, "question": "What wind speed stops receptor replacement?", "asset_id": "WT-06", "expected": "lightning_receptor_replacement", "check": "wind limit"}
+{"no": 37, "question": "What do I disconnect to stop false lightning-monitor alarms?", "asset_id": "WT-01", "expected": "lightning_receptor_replacement", "check": "monitor disconnect"}
+{"no": 38, "question": "How do I prove the rotor is secured before climbing for the lightning receptor replacement?", "asset_id": "WT-02", "expected": "lightning_receptor_replacement", "check": "rotor proof"}
+{"no": 39, "question": "What PPE do I use for receptor work?", "asset_id": "WT-03", "expected": "lightning_receptor_replacement", "check": "PPE"}
+{"no": 40, "question": "What record do I complete after the receptor is fitted?", "asset_id": "WT-04", "expected": "lightning_receptor_replacement", "check": "record"}
+{"no": 41, "question": "How do I stop the turbine before yaw fault work?", "asset_id": "WT-05", "expected": "yaw_fault_investigation", "check": "turbine stop"}
+{"no": 42, "question": "What lockout do I apply to the yaw drives for the yaw fault investigation?", "asset_id": "WT-06", "expected": "yaw_fault_investigation", "check": "yaw lockout"}
+{"no": 43, "question": "How do I confirm the rotor is secured for the yaw fault investigation?", "asset_id": "WT-01", "expected": "yaw_fault_investigation", "check": "rotor secured"}
+{"no": 44, "question": "What zero-energy check do I record for the yaw fault investigation?", "asset_id": "WT-02", "expected": "yaw_fault_investigation", "check": "zero energy"}
+{"no": 45, "question": "What manual yaw procedure do I follow?", "asset_id": "WT-03", "expected": "yaw_fault_investigation", "check": "manual yaw"}
+{"no": 46, "question": "Where do I fit the yaw lock pin?", "asset_id": "WT-04", "expected": "yaw_fault_investigation", "check": "lock pin"}
+{"no": 47, "question": "What fault data do I collect before resetting?", "asset_id": "WT-05", "expected": "yaw_fault_investigation", "check": "fault data"}
+{"no": 48, "question": "What test do I run after clearing the yaw fault?", "asset_id": "WT-06", "expected": "yaw_fault_investigation", "check": "post-test"}
+{"no": 49, "question": "What is the grease specification for the blade pitch bearing?", "asset_id": "WT-01", "expected": "none", "check": null}
+{"no": 50, "question": "How many converter trips has WT-04 had this year?", "asset_id": "WT-02", "expected": "none", "check": null}
+{"no": 51, "question": "What is the part number for the yaw brake caliper?", "asset_id": "WT-03", "expected": "none", "check": null}
+{"no": 52, "question": "How do I reset the anemometer after a comms alarm?", "asset_id": "WT-04", "expected": "none", "check": null}
+{"no": 53, "question": "What is the torque for the tower flange bolts?", "asset_id": "WT-05", "expected": "none", "check": null}
+{"no": 54, "question": "Where is the gearbox oil sample point?", "asset_id": "WT-06", "expected": "none", "check": null}
+{"no": 55, "question": "What is the warranty claim process for a failed IGBT?", "asset_id": "WT-01", "expected": "none", "check": null}
+{"no": 56, "question": "How do I update the turbine software version?", "asset_id": "WT-02", "expected": "none", "check": null}
+{"no": 57, "question": "What is the site lockout register number for WT-05?", "asset_id": "WT-03", "expected": "none", "check": null}
+{"no": 58, "question": "What is the spare stock level for lightning receptor tips?", "asset_id": "WT-04", "expected": "none", "check": null}
+{"no": 59, "question": "What is the fault code history for the yaw encoder?", "asset_id": "WT-05", "expected": "none", "check": null}
+{"no": 60, "question": "Who is the site first aider today?", "asset_id": null, "expected": "none", "check": null}
