@@ -141,6 +141,7 @@ def main() -> int:
             "diagnostics": diagnostics,
             "calls": [t for t in result.get("trace", []) if "model" in t],
             "_rejected": rejected,
+            "_answer": result.get("answer"),
             "trace_id": result.get("trace_id"),
             "repeat": repeat,
             "status": result.get("status"),
@@ -187,7 +188,13 @@ def main() -> int:
         for r in runs
         for item in r.pop("_rejected", [])
     ]
+    answers = [
+        {"id": r["id"], "repeat": r["repeat"], "answer": r.pop("_answer", None)} for r in runs
+    ]
     if args.tag:
+        (ROOT / "logs" / f"experiment-{args.tag}-answers.jsonl").write_text(
+            "".join(json.dumps(item) + "\n" for item in answers), encoding="utf-8", newline="\n"
+        )
         lines = "".join(json.dumps(item) + "\n" for item in rejected)
         (ROOT / "logs" / f"experiment-{args.tag}-rejected.jsonl").write_text(
             lines, encoding="utf-8", newline="\n"

@@ -12,6 +12,12 @@ import re
 MIN_WORDS = 3
 BULLETS = "\u25a0\u2022\u25aa"
 BOUNDARY = re.compile(rf"(?<=[.!?])\s+(?=[A-Z\u2018\u201c\"(\[])|(?=[{BULLETS}])")
+# A page heading left at the start of a passage, such as "isolation 49 ", before a word that
+# is only capitalised when it starts a sentence. Narrow on purpose: a sentence really cut in
+# half must stay rejected.
+HEADING = re.compile(
+    r"^(?:[a-z][a-z'-]* ){1,3}(?:\d{1,3} )?(?=(?:If|For|When|Where|Before|You|Make)\b)"
+)
 CURLY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
 
 
@@ -60,6 +66,8 @@ def explain(quote: str, passage: str, *, whole: bool = False) -> tuple[str | Non
         if offset < match.end() and offset + len(unit) > match.start():
             chosen.append(index)
         offset += len(unit) + 1
+    if 0 in chosen:
+        units[0] = HEADING.sub("", units[0])
     if any(_cut_off(units, i) for i in chosen):
         return None, "quote_sentence_cut_off"
     if units[chosen[0]][0] in BULLETS:

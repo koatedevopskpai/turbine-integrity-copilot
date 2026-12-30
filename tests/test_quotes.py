@@ -63,3 +63,15 @@ def test_quotes_resolve_against_the_real_corpus():
         "As an employer, you should provide training, supervision, monitoring and support "
         "for lone workers."
     )
+
+
+def test_a_leftover_heading_does_not_hide_a_complete_first_sentence():
+    passage = "isolation 49 For adequate isolation, use a suitable device. Then lock it off."
+    assert resolve("use a suitable device", passage) == (
+        "For adequate isolation, use a suitable device."
+    )
+
+
+def test_a_first_sentence_cut_in_half_is_still_rejected():
+    passage = "not be energised unless the Safety Officer agrees. Lock it off."
+    assert resolve("unless the Safety Officer agrees", passage) is None
