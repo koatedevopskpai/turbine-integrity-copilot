@@ -23,6 +23,8 @@ Region: `europe-west1`, a Cloud Run tier 1 region. Each service: minimum 0 insta
 
 **Result:** a valid token got an answer from each service; missing, expired and wrong-service tokens were refused; one trace ID appeared in both services' logs; `terraform destroy` removed all 17 resources. No console screenshot was taken; the evidence is the test output and log lines. The APIs it enabled stay enabled.
 
+**Required on the next run:** a console screenshot of the running services, taken before `terraform destroy`, with the project ID, project number and account address removed.
+
 ## Phase 2: the workflow itself
 
 The workflow is a command-line program. Deploying it needs real new code:

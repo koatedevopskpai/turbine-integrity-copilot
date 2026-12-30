@@ -208,5 +208,6 @@ gcloud auth configure-docker europe-west1-docker.pkg.dev
 bash deploy/build_and_push.sh europe-west1-docker.pkg.dev/<project>/turbine-phase1 <tag>
 terraform -chdir=deploy/terraform apply -var tag=<tag>
 uv run python scripts/smoke_deployment.py --vision-url <url> --mcp-url <url>
+# take a console screenshot of the services before the next command
 terraform -chdir=deploy/terraform destroy -var tag=<tag>
 ```
