@@ -291,7 +291,7 @@ Agreed by the project owner as the standard starting point. Measured once on a f
 
 - All 8 misses showed no procedure. By procedure: lightning receptor replacement 3, one each for the other five.
 - Only 13 of the 48 showed the expected procedure **and** answered from the guidance. Whether a shown procedure holds what was asked has not been judged.
-- The result is not evidence for a lower true miss rate than about 1 in 6, and 0 wrong in 60 still allows about 5%.
+- The miss rate seen was 8 in 48, about 1 in 6. No wrong procedure in 60 still allows a true rate of up to about 5%.
 - These 60 are now development questions. A changed system needs a new set.
 
 ## Blade inspection (2026-12-29, WTBD)
