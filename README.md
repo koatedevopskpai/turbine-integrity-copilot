@@ -45,7 +45,7 @@ Every figure has limits; [success criteria](docs/success-criteria.md) gives them
 | Time and cost per request | p50 21 s, p95 82 s, about USD 0.015 | 46 development runs; too slow for interactive use. Model prices double from 2027-01-01 |
 | Vector search, 1,000,000 vectors | HNSW recall@10 1.00, p95 under 1 ms, against 98 ms exact | Synthetic data on a laptop, FAISS only ([benchmark](docs/scale-benchmark.md)) |
 
-A blind review of answer pairs found answers **often incomplete**, and some misleading. Answers now also show the approved procedure where one matches; that change has not been reviewed by a person ([decision records 28 and 29](docs/decisions.md)).
+A blind review of answer pairs found answers **often incomplete**, and some misleading. Answers now also show the approved procedure where one matches. An independent check of 20 questions first found the expected one for only 4 of 17; after a fix it was 16 of 17, on the same questions, so that is not a fresh measure ([decision records 28 to 30](docs/decisions.md)).
 
 ## What is not built
 

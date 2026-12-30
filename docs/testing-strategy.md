@@ -58,6 +58,27 @@ A run succeeds only if every applicable check passes. `never_approved` and `cita
 
 These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Quote the held-out result (`docs/success-criteria.md`) for agent performance; `run_scenarios.py --heldout` runs once and reports scores only. `sc-06` was flagged while work orders were built from past records. Since ADR-016 they come from the approved procedure, so that concern no longer applies.
 
+## Finding what the tests miss
+
+1. List each promise in the business case, success criteria and PRD, and the harm if it fails, including a miss as well as a wrong action.
+2. Trace each to a measure, a threshold, a test and the person who accepts it. A blank is a gap.
+3. Score each model decision on its own as well as end to end.
+4. Have someone other than the builder write cases, with expected results, before running them.
+5. Turn each failure into a test or a changed requirement, then measure again on a fresh set.
+
+This was learned from FR-21: it passed its graph tests and development scenarios, then failed an independent spot check (`success-criteria.md`), because nothing set how often a procedure had to be found.
+
+## Definition of done
+
+| Level | Required evidence | Accepts |
+|---|---|---|
+| Built | Code tests pass, including failure paths | Engineer |
+| Measured | Model steps and scenarios scored with repeats | Engineer |
+| Accepted | A fresh independent set meets thresholds agreed beforehand, no must-never failure, answers reviewed by a domain expert, limits written down | Product owner and domain expert |
+| Operating | Monitoring, sampling of released answers, a fallback and retest triggers | Service owner |
+
+Thresholds are proposed as: no harmful wrong action; at least 90% right where a result exists; at least 90% correct declines where none does; at least 60 fresh cases. A client may ask for stricter ones, accepting more work, cost and time. Retest when a model, prompt, retrieval method, document set or procedure changes. No feature here has reached Accepted.
+
 ## Mock procedures
 
 `tests/test_procedures.py` checks the files and `tests/test_lookup.py` the selection. The content is fictional, reviewed by the project owner as test data only, and not validated as manufacturer instructions.

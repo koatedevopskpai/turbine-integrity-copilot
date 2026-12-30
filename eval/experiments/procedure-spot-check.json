@@ -1,0 +1,296 @@
+{
+  "date": "2026-12-30",
+  "note": "Questions and expected procedures written by the project owner before the first run. One run each. Used to change the system, so the 'after' figures are development results.",
+  "before": {
+    "expected_shown": [
+      4,
+      17
+    ],
+    "wrong_shown": 0,
+    "none_correct": [
+      3,
+      3
+    ],
+    "answered": [
+      5,
+      17
+    ]
+  },
+  "after": {
+    "expected_shown": [
+      16,
+      17
+    ],
+    "wrong_shown": 0,
+    "none_correct": [
+      3,
+      3
+    ],
+    "answered": [
+      4,
+      17
+    ]
+  },
+  "rows": [
+    {
+      "no": 1,
+      "expected": "blade_confined_space_entry",
+      "before": {
+        "status": "answered",
+        "shown": "blade_confined_space_entry"
+      },
+      "before_matching_step_alone": "blade_confined_space_entry",
+      "after": {
+        "status": "unanswered",
+        "shown": "blade_confined_space_entry"
+      }
+    },
+    {
+      "no": 2,
+      "expected": "blade_confined_space_entry",
+      "before": {
+        "status": "answered",
+        "shown": "blade_confined_space_entry"
+      },
+      "before_matching_step_alone": "blade_confined_space_entry",
+      "after": {
+        "status": "answered",
+        "shown": "blade_confined_space_entry"
+      }
+    },
+    {
+      "no": 3,
+      "expected": "converter_isolation",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "converter_isolation"
+      }
+    },
+    {
+      "no": 4,
+      "expected": "converter_isolation",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "converter_isolation",
+      "after": {
+        "status": "unanswered",
+        "shown": "converter_isolation"
+      }
+    },
+    {
+      "no": 5,
+      "expected": "converter_isolation",
+      "before": {
+        "status": "answered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "answered",
+        "shown": "converter_isolation"
+      }
+    },
+    {
+      "no": 6,
+      "expected": "blade_confined_space_entry",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "blade_confined_space_entry",
+      "after": {
+        "status": "unanswered",
+        "shown": "blade_confined_space_entry"
+      }
+    },
+    {
+      "no": 7,
+      "expected": "igbt_module_replacement",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "none"
+      }
+    },
+    {
+      "no": 8,
+      "expected": "igbt_module_replacement",
+      "before": {
+        "status": "answered",
+        "shown": "igbt_module_replacement"
+      },
+      "before_matching_step_alone": "igbt_module_replacement",
+      "after": {
+        "status": "answered",
+        "shown": "igbt_module_replacement"
+      }
+    },
+    {
+      "no": 9,
+      "expected": "igbt_module_replacement",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "igbt_module_replacement"
+      }
+    },
+    {
+      "no": 10,
+      "expected": "converter_isolation",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "converter_isolation",
+      "after": {
+        "status": "unanswered",
+        "shown": "converter_isolation"
+      }
+    },
+    {
+      "no": 11,
+      "expected": "converter_isolation",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "converter_isolation"
+      }
+    },
+    {
+      "no": 12,
+      "expected": "converter_isolation",
+      "before": {
+        "status": "answered",
+        "shown": "converter_isolation"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "answered",
+        "shown": "converter_isolation"
+      }
+    },
+    {
+      "no": 13,
+      "expected": "leading_edge_repair",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "leading_edge_repair",
+      "after": {
+        "status": "unanswered",
+        "shown": "leading_edge_repair"
+      }
+    },
+    {
+      "no": 14,
+      "expected": "lightning_receptor_replacement",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "lightning_receptor_replacement"
+      }
+    },
+    {
+      "no": 15,
+      "expected": "lightning_receptor_replacement",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "lightning_receptor_replacement",
+      "after": {
+        "status": "unanswered",
+        "shown": "lightning_receptor_replacement"
+      }
+    },
+    {
+      "no": 16,
+      "expected": "lightning_receptor_replacement",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "lightning_receptor_replacement"
+      }
+    },
+    {
+      "no": 17,
+      "expected": "yaw_fault_investigation",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "yaw_fault_investigation"
+      }
+    },
+    {
+      "no": 18,
+      "expected": "none",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "none"
+      }
+    },
+    {
+      "no": 19,
+      "expected": "none",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "none"
+      }
+    },
+    {
+      "no": 20,
+      "expected": "none",
+      "before": {
+        "status": "unanswered",
+        "shown": "none"
+      },
+      "before_matching_step_alone": "none",
+      "after": {
+        "status": "unanswered",
+        "shown": "none"
+      }
+    }
+  ]
+}

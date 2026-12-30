@@ -220,3 +220,12 @@
 - **Why no confirmation here:** ADR-016 has a person confirm the task before a work order is built. Asking for that on every question would require a signed token to read an answer. The answer is for reference; a work order still needs confirmation and approval.
 - **Limits:** The model can match the wrong task, and the reader may follow it. A match does not turn an unanswered question into an answered one. Matching was checked on a few development questions only. No asset ID means no procedure.
 - **Consequences:** The supervisor prompt changed, so the held-out result of 92/100 describes an earlier version.
+
+## ADR-030: Show a matched procedure even without an answer, and describe the jobs to the matcher
+
+- **Status:** Accepted
+- **Context:** On 20 questions written by the project owner, the expected procedure was shown for 4 of 17, although 81 of 81 development runs had passed. A matched procedure was discarded when the retrieved passages held no answer, and the matching instruction missed about half the cases.
+- **Decision:** An unanswered question, or one whose quotes all fail checking, keeps that status and shows the matched procedure with a warning that it may not answer the question. The supervisor is given each job's title and a wider description of which questions belong to a job.
+- **Result:** 16 of 17 expected procedures shown, none wrong, 3 of 3 correct where none applied (`eval/experiments/procedure-spot-check.json`). These questions informed the change, so this is a development result.
+- **Limits:** Only 4 of the 17 were answered. A procedure shown beside no answer may not hold what was asked, and no person has judged whether it does.
+- **Consequences:** ADR-029 stands. The held-out result describes an earlier version. FR-21 is built, not accepted.

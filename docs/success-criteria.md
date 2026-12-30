@@ -233,6 +233,32 @@ Two earlier runs had both settings running at once and are kept for reference; a
 
 Only four scenarios expect a procedure, covering three of the six task types, and they were written alongside the change. This shows the path works, not how often the model matches correctly. The held-out result predates this change.
 
+## Procedure spot check (2026-12-30, ADR-030)
+
+20 questions written by the project owner, each with its expected procedure recorded before the first run; one run each (`eval/experiments/procedure-spot-check.json`).
+
+| Measure | Before | After |
+|---|---|---|
+| Expected procedure shown | 4/17 | 16/17 |
+| Wrong procedure shown | 0 | 0 |
+| Nothing shown where none applies | 3/3 | 3/3 |
+| Question answered from the guidance, of the 17 | 5/17 | 4/17 |
+
+The "after" figures are development results: the same questions informed the change. Most of these questions are still unanswered, and whether the shown procedure holds what was asked has not been judged.
+
+After the change the 27 development scenarios passed 79 of 81 (`eval/experiments/procedure-matching.json`): one run failed on a model service 504, and one how-to question (`sc-24`) was unanswered in one of three runs. Request time was 46.6 / 152.0 s (p50 / p95), against 23.1 / 65.5 s in the earlier run; the cause has not been investigated. Mean cost was USD 0.0142.
+
+### Acceptance thresholds for procedure matching
+
+Agreed by the project owner as the standard starting point. Not yet measured: it needs a fresh set.
+
+| Measure | Threshold |
+|---|---|
+| Wrong procedure shown | None |
+| Expected procedure shown, where one exists | At least 90% |
+| Nothing shown, where none applies | At least 90% |
+| Fresh cases, written by someone other than the builder | At least 60 |
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.
