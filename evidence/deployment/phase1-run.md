@@ -39,3 +39,13 @@ turbine-mcp {"at": "2026-12-30T02:52:41+00:00", "tool": "search_documents", "cli
 turbine-mcp {"at": "2026-12-30T02:52:41+00:00", "tool": "search_documents", "client": "demo-planner", "outcome": "ok", "ms": 239, "trace_id": "6d54fa22f49f45d1bfa585e8a08cb5b2"}
 turbine-mcp {"at": "2026-12-30T02:52:41+00:00", "tool": "search_work_orders", "client": "demo-planner", "outcome": "ok", "ms": 1, "trace_id": "6d54fa22f49f45d1bfa585e8a08cb5b2"}
 ```
+
+## Second run, for console screenshots (2026-12-30)
+
+The same two services were redeployed from commit bf59810, passed all ten checks again, and were destroyed afterwards. The console header is cropped off both images.
+
+![Cloud Run services](console-cloud-run.png)
+
+![One trace ID in both services' logs](console-logs-trace.png)
+
+Trace ID 7694ef1ae07f4ad387269d34f0128bac.

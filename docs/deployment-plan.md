@@ -21,9 +21,9 @@ Region: `europe-west1`, a Cloud Run tier 1 region. Each service: minimum 0 insta
 
 **Code changes made for it:** the MCP server accepts its public host name and refuses others; the deployed Vision Inspector image carries three sample images (CC BY 4.0, with attribution).
 
-**Result:** a valid token got an answer from each service; missing, expired and wrong-service tokens were refused; one trace ID appeared in both services' logs; `terraform destroy` removed all 17 resources. No console screenshot was taken; the evidence is the test output and log lines. The APIs it enabled stay enabled.
+**Result:** a valid token got an answer from each service; missing, expired and wrong-service tokens were refused; one trace ID appeared in both services' logs; `terraform destroy` removed all 17 resources. Console screenshots were taken on a second run the same day and are in the evidence file. The APIs it enabled stay enabled.
 
-**Required on the next run:** a console screenshot of the running services, taken before `terraform destroy`, with the project ID, project number and account address removed.
+**Required on every run:** a console screenshot of the running services, taken before `terraform destroy`, with the project ID, project number and account address removed.
 
 ## Phase 2: the workflow itself
 
