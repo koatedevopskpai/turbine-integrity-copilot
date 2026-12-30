@@ -5,4 +5,9 @@
 !src/**
 !config/**
 !scripts/run_vision_service.py
+!scripts/run_mcp_server.py
+!data/corpus/**
+!data/embeddings/**
+!data/procedures/**
+!data/telemetry/**
 **/__pycache__
