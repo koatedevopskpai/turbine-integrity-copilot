@@ -220,6 +220,19 @@ Two earlier runs had both settings running at once and are kept for reference; a
 
 **Outcome:** the drafter keeps the model default. The held-out result below was measured with it, before two fixes to quote checking, and that set is not reused as fresh evidence.
 
+## Approved procedures in answers (2026-12-30, ADR-029)
+
+27 development scenarios, 3 runs each, four at a time (`eval/experiments/procedure-answers.json`): 81/81 passed every check.
+
+| Check | Result |
+|---|---|
+| Expected procedure shown, or none where none should match (9 scenarios) | 27/27 |
+| Shown procedure holds every approved step in order | 12/12 |
+| Request time, p50 / p95 | 23.1 / 65.5 s |
+| Mean cost per request | USD 0.0161 |
+
+Only four scenarios expect a procedure, covering three of the six task types, and they were written alongside the change. This shows the path works, not how often the model matches correctly. The held-out result predates this change.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.

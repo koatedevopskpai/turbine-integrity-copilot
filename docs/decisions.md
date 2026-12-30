@@ -211,3 +211,12 @@
 - **Limits:** The `sc-16` repeat is one question, 10 runs per setting, so it does not show how often this happens elsewhere. The review is one reviewer, one answer per setting, on development questions the system was tuned on. It flagged answers as unsafe or misleading under `low` in 4 of 9 rows and under the default in 7.
 - **Found while adopting it:** one run of the 23 scenarios with `low` passed 22: `sc-16`, a lone electrical fault check, came back unanswered. Repeated 10 times per setting, `low` answered 8 and showed a median of 3 quotes; the default answered 10 and showed a median of 5.5. One question only.
 - **Open:** Both settings give thin answers. Approved procedures are used only for work orders, not to answer questions.
+
+## ADR-029: Show the approved procedure beside answers to questions
+
+- **Status:** Accepted
+- **Context:** A blind review found answers often incomplete, while approved procedures were used only for work orders.
+- **Decision:** For a question, the supervisor model suggests a task type and code fetches the one approved procedure in force for the asset. The answer shows every step word for word, with its ID and version, labelled as matched by a model and not confirmed by a person. Without a match, the answer says it is not a procedure.
+- **Why no confirmation here:** ADR-016 has a person confirm the task before a work order is built. Asking for that on every question would require a signed token to read an answer. The answer is for reference; a work order still needs confirmation and approval.
+- **Limits:** The model can match the wrong task, and the reader may follow it. A match does not turn an unanswered question into an answered one. Matching was checked on a few development questions only. No asset ID means no procedure.
+- **Consequences:** The supervisor prompt changed, so the held-out result of 92/100 describes an earlier version.
