@@ -545,7 +545,7 @@ def test_a_failed_quote_check_still_shows_the_matched_procedure():
     invented = Quote(source="doc#999", text="Isolate the supply first.")
     result = _ask(draft=Draft(answerable=True, quotes=[invented]))
     assert result["status"] == "failed"
-    assert result["answer"]["procedure"]["warning"].startswith("No answer was found")
+    assert result["answer"]["procedure"]["warning"].startswith("No checked answer could be given")
 
 
 def test_an_unanswered_question_without_a_match_has_no_answer():

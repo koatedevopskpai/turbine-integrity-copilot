@@ -12,7 +12,7 @@ A wind-turbine asset-integrity copilot. A field engineer asks about an asset; th
 
 ## Requirements
 
-Status is **Built** (tested in this repository) or **Planned**. A test fails the build if a Built row names no existing test.
+Status is **Built** (tested in this repository) or **Planned**. A test fails the build if a Built row names no existing test. **Built, not accepted** means the tests pass but the agreed acceptance measure has not been met on fresh cases.
 
 | ID | Requirement | Status | Verified by |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-17 | No approved procedure means no work order, with a referral to a person | Built | `tests/test_graph.py` |
 | FR-18 | Hazard-flagged answers require the reader to confirm before acting | Planned | Confirmation tests |
 | FR-19 | Log released answers, sample them for human review, and fall back to full review if an unsupported claim is found (ADR-014, ADR-015) | Planned | Logging tests and review record |
-| FR-21 | An answer to a question shows the approved procedure matched to it, marked as not confirmed by a person, or says the answer is not a procedure; a match is also shown when there is no answer (ADR-029, ADR-030) | Built | `tests/test_graph.py` |
+| FR-21 | An answer to a question shows the approved procedure matched to it, marked as not confirmed by a person, or says the answer is not a procedure; a match is also shown when there is no answer (ADR-029, ADR-030) | Built, not accepted | `tests/test_graph.py`; [thresholds](success-criteria.md#acceptance-thresholds-for-procedure-matching) not yet measured |
 | FR-20 | Inspect an image before the task is confirmed, and warn on the work order about urgent or missing inspection | Built | `tests/test_graph.py` |
 | FR-12 | Rerank retrieved passages, kept only if the gain justifies latency and cost | Planned | Reranker comparison |
 | EV-03 | Measure agent behaviour on scenarios with expected outcomes | Built | `tests/test_scenarios.py`, `eval/agent_results.json` |

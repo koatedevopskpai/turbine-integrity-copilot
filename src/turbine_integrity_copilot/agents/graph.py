@@ -240,6 +240,10 @@ NO_ANSWER_WARNING = (
     "No answer was found in the guidance. This procedure appears related but may not "
     "answer your question."
 )
+FAILED_CHECK_WARNING = (
+    "No checked answer could be given. This procedure appears related but may not "
+    "answer your question."
+)
 
 
 def _reference(state: State) -> dict:
@@ -265,7 +269,7 @@ def _reference(state: State) -> dict:
     return {"procedure": None, "procedure_note": note}
 
 
-def _procedure_only(state: State) -> dict:
+def _procedure_only(state: State, lead: str) -> dict:
     """A matched procedure is still shown when there is no answer (ADR-030).
 
     The status stays as it was: showing a procedure does not answer the question.
@@ -273,7 +277,7 @@ def _procedure_only(state: State) -> dict:
     if state["plan"]["wants_work_order"] or not state.get("reference"):
         return {}
     shown = _reference(state)
-    shown["procedure"]["warning"] = f"{NO_ANSWER_WARNING} {shown['procedure']['warning']}"
+    shown["procedure"]["warning"] = f"{lead} {shown['procedure']['warning']}"
     return {"answer": shown}
 
 
@@ -567,7 +571,7 @@ def build_graph(
                 reason="evidence does not answer",
                 draft=draft.model_dump(),
                 notice=GUIDANCE_NOTICE,
-                **_procedure_only(state),
+                **_procedure_only(state, NO_ANSWER_WARNING),
             )
         return ask.update(draft=draft.model_dump())
 
@@ -645,7 +649,7 @@ def build_graph(
                 reason=reason,
                 notice=GUIDANCE_NOTICE,
                 diagnostics=diagnostics,
-                **_procedure_only(state),
+                **_procedure_only(state, FAILED_CHECK_WARNING),
             )
 
         answer = {
