@@ -2,7 +2,7 @@
 
 A wind-turbine asset-integrity copilot: multi-agent orchestration with LangGraph, multimodal retrieval over documents/images/telemetry, A2A vision inspection, MCP tools and human-approved drafting.
 
-**Status:** a working prototype on public and mock data, not a production system. Built and tested: hybrid search with citations, a LangGraph workflow with token-checked approval, a Vision Inspector over A2A (accuracy too low for decisions), read-only MCP tools including sensor readings, and tracing. Not built: a web API, a cloud deployment and an identity provider; the workflow does not yet use sensor data. Requirement status: `docs/prd.md`.
+**Status:** a working prototype on public and mock data, not a production system. Built and tested: hybrid search with citations, a LangGraph workflow with token-checked approval, a Vision Inspector over A2A (accuracy too low for decisions), read-only MCP tools including sensor readings, and tracing. Two services have been deployed to Cloud Run briefly and destroyed. Not built: a web API, a deployed workflow and an identity provider; the workflow does not yet use sensor data. Requirement status: `docs/prd.md`.
 
 ## Current layout
 
@@ -28,7 +28,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 uv run python scripts/ask.py "
 
 Grafana is at http://127.0.0.1:3000 (no login: this image allows anonymous access, so it is bound to this machine only). The "Turbine copilot" dashboard shows outcomes, latency, tokens and estimated cost; traces are under Explore, Tempo, by the `trace_id` that `ask.py` prints. There are no alerts and no cloud export (ADR-023).
 
-Each model call is priced from `config/prices.toml` (ADR-022). On the development scenarios a request averaged about USD 0.014, and would be about 0.028 at the prices from 2027-01-01. This is an estimate that leaves out vision and embeddings.
+Each model call is priced from `config/prices.toml` (ADR-022). On the development scenarios a request averaged about USD 0.007 with the drafter on low reasoning (ADR-028), against 0.015 before; prices double from 2027-01-01. This is an estimate that leaves out vision and embeddings.
 
 ## Tokens
 
@@ -176,9 +176,9 @@ uv run python scripts/ask.py "What must be done before anyone works on the conve
 
 On 23 development scenarios run 3 times, 69 of 69 runs passed every check. Faults were fixed against these scenarios, so this is not an accuracy figure; see `docs/success-criteria.md` and `docs/testing-strategy.md`. The model verifier can still pass unsupported summaries, so human approval remains necessary.
 
-Not yet done: the checkpointer is in memory, and no person has judged the quality of the answers.
+The checkpointer is in memory. The project owner has judged 9 answer pairs blind and found answers under both reasoning settings often incomplete (ADR-028).
 
-On 100 held-out scenarios, run once, 92 passed every automated check.
+On 100 held-out scenarios, run once, 92 passed every automated check. That was before the drafter moved to low reasoning (ADR-028), so it does not describe the current version.
 
 ## Data
 

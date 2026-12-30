@@ -150,7 +150,7 @@
 - **Context:** A drafter reply cut off at the output limit was reported only as a validation error, and finding the cause needed a separate probe.
 - **Decision:** One trace ID per request covers the graph, the A2A inspection and MCP calls (as request metadata). Nodes, model calls, confirmations, approvals and inspections each write one JSON line with status, duration and tokens, and never questions, evidence, names or tokens. A reply stopped at the output limit raises `OutputTruncated`. The limit is 32,768 tokens.
 - **Consequences:** A higher limit allows a slower and dearer call when the model reasons at length.
-- **Limits:** These are log lines, not OpenTelemetry spans: no viewer, metrics, dashboards or alerts, and no cost per request. Log files are not rotated. Capping the model's reasoning is not yet measured.
+- **Limits:** These are log lines, not OpenTelemetry spans: no viewer, metrics, dashboards or alerts, and no cost per request. Log files are not rotated. Capping the model's reasoning was measured later (ADR-028).
 
 ## ADR-022: Estimated cost per request and a cost cap
 
@@ -200,3 +200,14 @@
 - **Decision:** Deploy the Vision Inspector and the MCP server to Cloud Run from Terraform, at most one instance each, one service account each, the public key set from Secret Manager, and no key files. Public addresses, with the application checking tokens. Destroy after the evidence is captured.
 - **Consequences:** The MCP server now takes a public address and accepts only that host name. Model calls use each service's identity.
 - **Limits:** Development tokens, so no real sign-in. The workflow is not deployed. No load test, alerting, private networking or AWS. Terraform state was local.
+
+## ADR-028: The drafter uses low reasoning
+
+- **Status:** Proposed, not merged: the project owner chose `low`, then the finding below needs their decision
+- **Context:** The drafter was the slowest and most expensive step, mostly reasoning. Default and `low` were compared on the development scenarios, and the project owner judged answer pairs blind.
+- **Decision:** The drafter runs with `thinking_level=low`. Other roles keep the model default.
+- **Evidence:** In the sequential run both passed 46 of 46. Median request time fell from 21.1 to 6.5 s, p95 from 81.7 to 19.9 s, and mean cost from USD 0.0147 to 0.0071. In the review, 4 answers were better with `low`, 4 with the default, 1 the same and 1 not judged. See `docs/success-criteria.md`.
+- **Consequences:** `low` had more quotes rejected (12 against 5, leaving out a page-number bug since fixed), mostly copied into passages cut off mid-sentence. The held-out result of 92/100 was measured with the default and does not describe this version.
+- **Limits:** The condition set beforehand, no worse and nothing unsafe, was only half met: the reviewer flagged answers as unsafe or misleading under `low` in 4 of 9 rows and under the default in 7. One reviewer, one answer per setting, and development questions the system was tuned on.
+- **Found while adopting it:** one run of the 23 scenarios with `low` passed 22: `sc-16`, a lone electrical fault check, came back unanswered. Repeated 10 times per setting, `low` answered 8 and showed a median of 3 quotes; the default answered 10 and showed a median of 5.5. One question only.
+- **Open:** Both settings give thin answers. Approved procedures are used only for work orders, not to answer questions.

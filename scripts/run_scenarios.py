@@ -33,7 +33,7 @@ from turbine_integrity_copilot import (  # noqa: E402
     scenarios,
 )
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
-from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
+from turbine_integrity_copilot.llm.gemini import THINKING, GeminiLLM  # noqa: E402
 
 RESULTS = ROOT / "eval" / "agent_results.json"
 HELDOUT_RESULTS = ROOT / "eval" / "heldout_results.json"
@@ -83,7 +83,7 @@ def main() -> int:
     parser.add_argument("--heldout", action="store_true", help="one run, scores only")
     parser.add_argument(
         "--drafter-thinking",
-        choices=["low", "medium", "high"],
+        choices=["default", "low", "medium", "high"],
         help="experiment arm: cap the drafter's reasoning",
     )
     parser.add_argument("--tag", help="write eval/experiments/<tag>.json, not the main results")
@@ -104,7 +104,8 @@ def main() -> int:
         results.parent.mkdir(exist_ok=True)
         log = f"experiment-{args.tag}.jsonl"
     observability.configure(ROOT / "logs" / log)
-    thinking = {"drafter": args.drafter_thinking} if args.drafter_thinking else None
+    level = args.drafter_thinking
+    thinking = {"drafter": None if level == "default" else level} if level else None
     llm = GeminiLLM(thinking=thinking)
     items = items or scenarios.load_scenarios()
     if args.images_only:
@@ -208,7 +209,7 @@ def main() -> int:
         "date": datetime.now(UTC).date().isoformat(),
         "code_version": commit,
         "models": sorted({m for r in runs for m in r["models"]}),
-        "drafter_thinking": args.drafter_thinking or "model default",
+        "drafter_thinking": args.drafter_thinking or THINKING["drafter"],
         "repeats": args.repeats,
         "scenarios": len(items),
         "summary": scenarios.summarise(runs),
