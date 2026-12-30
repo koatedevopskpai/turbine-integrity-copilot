@@ -261,7 +261,7 @@ Steps that did not change slowed on similar token counts. This is inferred from 
 
 ### Acceptance thresholds for procedure matching
 
-Agreed by the project owner as the standard starting point. Not yet measured: it needs a fresh set.
+Agreed by the project owner as the standard starting point. Measured once on a fresh set: **not met** (below).
 
 | Measure | Threshold |
 |---|---|
@@ -278,6 +278,21 @@ Agreed by the project owner as the standard starting point. Not yet measured: it
 - A service error, or a pause asking to confirm a job, counts as a failure for that row.
 - A procedure shown where none is expected counts against the "nothing shown" threshold, not as a wrong procedure.
 - To pass: no wrong procedure, at least 44 of 48 expected procedures shown, and at least 11 of 12 correct declines.
+
+### Acceptance result (run once, 2026-12-30): failed
+
+| Measure | Result | To pass | |
+|---|---|---|---|
+| Wrong procedure shown | 0 | None | Met |
+| Expected procedure shown | 40 of 48 | At least 44 | **Not met** |
+| Nothing shown, where none applies | 12 of 12 | At least 11 | Met |
+
+`eval/experiments/procedure-acceptance.json`, commit `b342f1e`. No service errors or pauses. USD 0.52; p50 5.4 s, p95 33.1 s.
+
+- All 8 misses showed no procedure. By procedure: lightning receptor replacement 3, one each for the other five.
+- Only 13 of the 48 showed the expected procedure **and** answered from the guidance. Whether a shown procedure holds what was asked has not been judged.
+- The result is not evidence for a lower true miss rate than about 1 in 6, and 0 wrong in 60 still allows about 5%.
+- These 60 are now development questions. A changed system needs a new set.
 
 ## Blade inspection (2026-12-29, WTBD)
 
