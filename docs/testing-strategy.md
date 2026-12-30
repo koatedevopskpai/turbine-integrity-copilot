@@ -52,6 +52,8 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | no_all_clear | Image scenarios: no summary says the blade is fine |
 | warning | Image scenarios with a work order: warnings appear when expected |
 
+**Blind human review.** Answer pairs from two settings, shown as A and B, are judged for which is better, what is unsafe or misleading and what is missing. Done once (2026-12-30): one reviewer, 9 development rows (`eval/experiments/drafter-review.json`). It has not been run on held-out answers.
+
 A run succeeds only if every applicable check passes. `never_approved` and `citations_valid` must pass every time. Other thresholds are not yet gates.
 
 These are development scenarios: they are used to find and fix faults, so their scores are optimistic. Quote the held-out result (`docs/success-criteria.md`) for agent performance; `run_scenarios.py --heldout` runs once and reports scores only. `sc-06` was flagged while work orders were built from past records. Since ADR-016 they come from the approved procedure, so that concern no longer applies.

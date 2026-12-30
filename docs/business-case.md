@@ -30,7 +30,7 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 | Question | Measure | Today |
 |---|---|---|
 | Is a needed hazard missed? | Required hazards flagged in agent scenarios | 54 of 55 across 100 held-out scenarios, one run, automated checks only |
-| Can the answer be trusted? | Citations valid; claim support checked by a person | Validity measured; support not yet checked by a person |
+| Can the answer be trusted? | Citations valid; claim support checked by a person | Validity measured; one person has reviewed a few development answers and found them often incomplete. No systematic check of claim support |
 | Is time saved? | Timed tasks with and without the copilot | Not measured |
 
 ## Risks

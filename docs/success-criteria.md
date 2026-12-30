@@ -214,9 +214,9 @@ From the dashboard after 7 requests (one blade request and 6 image scenarios): t
 
 Two earlier runs had both settings running at once and are kept for reference; across all three, each passed 137 of 138.
 
-**Blind review by the project owner** (`eval/experiments/drafter-review.json`): 4 answers better with `low`, 4 with the default, 1 the same, 1 not judged. Flagged unsafe or misleading: `low` in 4 of 9 rows, the default in 7. **Both settings gave answers the reviewer found incomplete.** This is one reviewer on development questions, not an accuracy figure.
+**Blind review by the project owner** (`eval/experiments/drafter-review.json`): 4 answers better with `low`, 4 with the default, 1 the same, 1 not judged. Flagged unsafe or misleading: `low` in 4 of 9 rows, the default in 7. **Both settings gave answers the reviewer found incomplete.** This is one reviewer on development questions, not an accuracy figure. Four of the rows ask the same blade question, so they are not independent.
 
-**Found while adopting it:** one run of the 23 scenarios with `low` passed 22: `sc-16`, a lone electrical fault check, came back unanswered. Repeated 10 times per setting, `low` answered 8 and showed a median of 3 quotes; the default answered 10 and showed a median of 5.5. One question only.
+**Found while adopting it:** one run of the 23 scenarios with `low` passed 22: `sc-16`, a lone electrical fault check, came back unanswered. Repeated 10 times per setting, `low` answered 8 and showed a median of 3 quotes; the default answered 10 and showed a median of 6 (`eval/experiments/drafter-sc16-repeat.json`). One question only.
 
 **Outcome:** the drafter keeps the model default. The held-out result below was measured with it, before two fixes to quote checking, and that set is not reused as fresh evidence.
 

@@ -511,6 +511,7 @@ def test_a_question_shows_every_step_of_the_approved_procedure_as_unconfirmed():
     assert [s["text"] for s in shown["steps"]] == [s.text for s in wanted.required_steps]
     assert shown["procedure_version"] == "2.0"
     assert "not confirmed by a person" in shown["matched_by"]
+    assert "not a work order" in shown["warning"]
     assert result["answer"]["work_order"] is None
     assert "electrical" in result["hazards"]
 

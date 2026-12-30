@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-30",
+  "scenario": "sc-16",
+  "runs_per_setting": 10,
+  "note": "Copied from the console output of a one-off script, which saved no file. Run before ADR-029.",
+  "low": {
+    "answered": 8,
+    "unanswered": 2,
+    "quotes_shown": [
+      5,
+      0,
+      3,
+      8,
+      5,
+      0,
+      3,
+      3,
+      3,
+      2
+    ],
+    "median_quotes": 3
+  },
+  "default": {
+    "answered": 10,
+    "unanswered": 0,
+    "quotes_shown": [
+      4,
+      5,
+      6,
+      4,
+      4,
+      7,
+      7,
+      6,
+      6,
+      6
+    ],
+    "median_quotes": 6
+  }
+}
