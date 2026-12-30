@@ -32,6 +32,11 @@ ROLE_TARGETS = {
 }
 
 
+# Reasoning caps by role. None are set: low reasoning for the drafter was tried and not adopted
+# (ADR-028). A role that is not listed uses the model's own default.
+THINKING: dict[str, str] = {}
+
+
 def vertex_client(timeout: float):
     """A Vertex client with a timeout and bounded retries."""
     from google import genai
@@ -57,10 +62,16 @@ def vertex_client(timeout: float):
 
 
 class GeminiLLM:
-    def __init__(self, timeout: float = 180.0) -> None:
+    _thinking: dict[str, str | None] = THINKING
+
+    def __init__(
+        self, timeout: float = 180.0, thinking: dict[str, str | None] | None = None
+    ) -> None:
+        """`thinking` overrides THINKING by role; None for a role means the model's default."""
         from google.genai import types
 
         self._types = types
+        self._thinking = {**THINKING, **(thinking or {})}
         self._config = load_model_config()
         self._client = vertex_client(timeout)
 
@@ -75,6 +86,7 @@ class GeminiLLM:
                 response_schema=schema,
                 temperature=0.0,
                 max_output_tokens=MAX_OUTPUT_TOKENS,
+                thinking_config=self._thinking_config(role),
             ),
         )
         check_complete(response)
@@ -90,3 +102,7 @@ class GeminiLLM:
             else 0,
             reasoning_tokens=(usage.thoughts_token_count or 0) if usage else 0,
         )
+
+    def _thinking_config(self, role: str):
+        level = self._thinking.get(role)
+        return self._types.ThinkingConfig(thinking_level=level.upper()) if level else None

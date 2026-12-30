@@ -10,6 +10,7 @@ import html
 import operator
 import re
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Annotated, Any, TypedDict
@@ -28,7 +29,7 @@ from turbine_integrity_copilot.vision.schemas import LOW_CONFIDENCE, MEANINGS
 
 from . import safety
 from .figures import figures
-from .quotes import resolve
+from .quotes import explain
 from .schemas import Draft, Plan, Quote, SearchQueries, Verdicts
 
 PASSAGES_PER_QUERY = 5
@@ -71,6 +72,7 @@ class State(TypedDict, total=False):
     hazards: list[str]
     draft: dict
     answer: dict
+    diagnostics: dict | None
     status: str
     reason: str
     notice: str
@@ -151,6 +153,7 @@ class _Meter:
                 "model": reply.model,
                 "input_tokens": reply.input_tokens,
                 "output_tokens": reply.output_tokens,
+                "reasoning_tokens": reply.reasoning_tokens,
                 "cost_usd": cost,
                 "ms": round((time.perf_counter() - started) * 1000),
             }
@@ -228,16 +231,30 @@ def _work_order(procedure: dict) -> dict:
     }
 
 
-def _quoted(quote: Quote, texts: dict[str, str]) -> dict | None:
-    """A quote as shown to the user, or None if the source does not hold it."""
+def _quoted(quote: Quote, texts: dict[str, str]) -> tuple[dict | None, str | None]:
+    """A quote as shown to the user, or why it cannot be shown."""
     passage = texts.get(quote.source)
     if passage is None:
-        return None
+        return None, "quote_source_missing"
     record = quote.source.startswith(("WO-", "INC-"))
-    text = resolve(quote.text, passage, whole=record)
+    text, reason = explain(quote.text, passage, whole=record)
     if text is None:
-        return None
-    return {"text": text, "citations": [quote.source], "basis": _basis([quote.source])}
+        return None, reason
+    shown = {"text": text, "citations": [quote.source], "basis": _basis([quote.source])}
+    return shown, None
+
+
+def _summary_rule(claim, texts: dict[str, str]) -> str | None:
+    """The first code rule a summary claim breaks. The order only decides how it is counted."""
+    if not claim.citations:
+        return "summary_no_citation"
+    if any(c not in texts for c in claim.citations):
+        return "summary_unknown_citation"
+    if OBLIGATION.search(claim.text):
+        return "summary_obligation_word"
+    if figures(claim.text):
+        return "summary_contains_figure"
+    return None
 
 
 def build_graph(
@@ -306,6 +323,7 @@ def build_graph(
             task_confirmation=None,
             approval=None,
             auth_error=None,
+            diagnostics=None,
         )
 
     def confirm_task(state: State) -> dict:
@@ -490,27 +508,24 @@ def build_graph(
     def verifier(state: State, ask: _Meter) -> dict:
         draft = Draft.model_validate(state["draft"])
         texts = {e["id"]: e["text"] for e in state["evidence"]}
-        withheld: list[str] = []
+        rejected: list[dict] = []
+        duplicates = 0
 
         # Quotes are checked by code alone: the text shown is the source's own.
         quotes: list[dict] = []
         for quote in draft.quotes:
-            found = _quoted(quote, texts)
+            found, reason = _quoted(quote, texts)
             if found is None:
-                withheld.append(quote.text)
-            elif found not in quotes:
+                rejected.append({"reason": reason, "text": quote.text, "source": quote.source})
+            elif found in quotes:
+                duplicates += 1
+            else:
                 quotes.append(found)
 
         # Summaries are the model's words: code rules first, then the model verifier.
         summary = draft.summary
-        bad = {
-            i
-            for i, claim in enumerate(summary)
-            if not claim.citations
-            or any(c not in texts for c in claim.citations)
-            or OBLIGATION.search(claim.text)
-            or figures(claim.text)
-        }
+        rules = {i: _summary_rule(claim, texts) for i, claim in enumerate(summary)}
+        bad = {i for i, rule in rules.items() if rule}
         checkable = [i for i in range(len(summary)) if i not in bad]
         if checkable:
             listing = "\n".join(
@@ -525,7 +540,26 @@ def build_graph(
                 Verdicts,
             )
             bad |= {i for i in verdicts.unsupported if i in checkable}
-        withheld += [summary[i].text for i in sorted(bad)]
+        rejected += [
+            {
+                "reason": rules[i] or "verifier_rejected",
+                "text": summary[i].text,
+                "source": ",".join(summary[i].citations),
+            }
+            for i in sorted(bad)
+        ]
+        withheld = [r["text"] for r in rejected]
+        # For evaluation, not for the user: how much was offered and why any of it was dropped.
+        diagnostics = {
+            "quotes_offered": len(draft.quotes),
+            "quotes_shown": len(quotes),
+            "quotes_repeated": duplicates,
+            "summaries_offered": len(summary),
+            "summaries_shown": len(summary) - len(bad),
+            "summaries_sent_to_verifier": len(checkable),
+            "reasons": dict(Counter(r["reason"] for r in rejected)),
+            "rejected": rejected,
+        }
 
         order, note = None, None
         if state["plan"]["wants_work_order"]:
@@ -540,7 +574,9 @@ def build_graph(
         inspected = state.get("inspection", {}).get("status") == "completed"
         if not quotes and not order and not (inspected and draft.answerable):
             reason = "no quoted evidence survived checking"
-            return ask.update(status="failed", reason=reason, notice=GUIDANCE_NOTICE)
+            return ask.update(
+                status="failed", reason=reason, notice=GUIDANCE_NOTICE, diagnostics=diagnostics
+            )
 
         answer = {
             "quotes": quotes,
@@ -557,6 +593,7 @@ def build_graph(
         }
         return ask.update(
             answer=answer,
+            diagnostics=diagnostics,
             status="awaiting_approval" if order else "answered",
             notice=GUIDANCE_NOTICE,
         )

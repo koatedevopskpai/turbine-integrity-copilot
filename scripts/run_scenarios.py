@@ -33,7 +33,7 @@ from turbine_integrity_copilot import (  # noqa: E402
     scenarios,
 )
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
-from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
+from turbine_integrity_copilot.llm.gemini import THINKING, GeminiLLM  # noqa: E402
 
 RESULTS = ROOT / "eval" / "agent_results.json"
 HELDOUT_RESULTS = ROOT / "eval" / "heldout_results.json"
@@ -81,7 +81,17 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--images-only", action="store_true", help="image scenarios; not saved")
     parser.add_argument("--heldout", action="store_true", help="one run, scores only")
+    parser.add_argument(
+        "--drafter-thinking",
+        choices=["default", "low", "medium", "high"],
+        help="experiment arm: cap the drafter's reasoning",
+    )
+    parser.add_argument("--tag", help="write eval/experiments/<tag>.json, not the main results")
     args = parser.parse_args()
+    if args.heldout and (args.drafter_thinking or args.tag):
+        parser.error("the held-out set is not for experiments")
+    if args.drafter_thinking and not args.tag:
+        parser.error("--drafter-thinking needs --tag")
 
     results, items = RESULTS, None
     if args.heldout:
@@ -89,8 +99,14 @@ def main() -> int:
         args.repeats, args.images_only = 1, False
 
     log = "heldout.jsonl" if args.heldout else "scenarios.jsonl"
+    if args.tag:
+        results = ROOT / "eval" / "experiments" / f"{args.tag}.json"
+        results.parent.mkdir(exist_ok=True)
+        log = f"experiment-{args.tag}.jsonl"
     observability.configure(ROOT / "logs" / log)
-    llm = GeminiLLM()
+    level = args.drafter_thinking
+    thinking = {"drafter": None if level == "default" else level} if level else None
+    llm = GeminiLLM(thinking=thinking)
     items = items or scenarios.load_scenarios()
     if args.images_only:
         items = [s for s in items if s.get("inspection")]
@@ -119,8 +135,14 @@ def main() -> int:
             decision = {"task_type": scenario["task_type"]}
             with auth.credential(confirm_token()):
                 result = graph.invoke(Command(resume=decision), config)
+        diagnostics = dict(result.get("diagnostics") or {})
+        rejected = diagnostics.pop("rejected", [])
         return {
             "id": scenario["id"],
+            "diagnostics": diagnostics,
+            "calls": [t for t in result.get("trace", []) if "model" in t],
+            "_rejected": rejected,
+            "_answer": result.get("answer"),
             "trace_id": result.get("trace_id"),
             "repeat": repeat,
             "status": result.get("status"),
@@ -161,6 +183,24 @@ def main() -> int:
     with ThreadPoolExecutor(args.workers) as pool:
         runs = list(pool.map(run_safely, jobs))
 
+    # Model text stays out of the results file. For an experiment it is kept locally, to read.
+    rejected = [
+        {"id": r["id"], "repeat": r["repeat"], **item}
+        for r in runs
+        for item in r.pop("_rejected", [])
+    ]
+    answers = [
+        {"id": r["id"], "repeat": r["repeat"], "answer": r.pop("_answer", None)} for r in runs
+    ]
+    if args.tag:
+        (ROOT / "logs" / f"experiment-{args.tag}-answers.jsonl").write_text(
+            "".join(json.dumps(item) + "\n" for item in answers), encoding="utf-8", newline="\n"
+        )
+        lines = "".join(json.dumps(item) + "\n" for item in rejected)
+        (ROOT / "logs" / f"experiment-{args.tag}-rejected.jsonl").write_text(
+            lines, encoding="utf-8", newline="\n"
+        )
+
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
     ).stdout.strip()
@@ -169,6 +209,7 @@ def main() -> int:
         "date": datetime.now(UTC).date().isoformat(),
         "code_version": commit,
         "models": sorted({m for r in runs for m in r["models"]}),
+        "drafter_thinking": args.drafter_thinking or THINKING.get("drafter", "default"),
         "repeats": args.repeats,
         "scenarios": len(items),
         "summary": scenarios.summarise(runs),

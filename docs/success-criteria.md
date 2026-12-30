@@ -200,6 +200,26 @@ Latency p50 11.8 s, p95 49.2 s; about 6,350 tokens and USD 0.012 a request; no s
 
 From the dashboard after 7 requests (one blade request and 6 image scenarios): the drafter used 29,736 reasoning tokens against 1,609 of answer, and was the slowest step. A small sample, so these are pointers for measurement, not performance figures.
 
+## Drafter reasoning (2026-12-30, ADR-028: the default is kept)
+
+23 development scenarios, 2 runs each per setting, one setting after the other (`eval/experiments/drafter-*-3.json`). Costs leave out vision and embeddings.
+
+| | Model default | `low` |
+|---|---|---|
+| Passed every check | 46/46 | 46/46 |
+| Request time, p50 / p95 | 21.1 / 81.7 s | 6.5 / 19.9 s |
+| Mean cost per request | USD 0.0147 | USD 0.0071 |
+| Claims rejected, as recorded | 6 | 15 |
+| Excluding a page-number bug fixed afterwards | 5 | 12 |
+
+Two earlier runs had both settings running at once and are kept for reference; across all three, each passed 137 of 138.
+
+**Blind review by the project owner** (`eval/experiments/drafter-review.json`): 4 answers better with `low`, 4 with the default, 1 the same, 1 not judged. Flagged unsafe or misleading: `low` in 4 of 9 rows, the default in 7. **Both settings gave answers the reviewer found incomplete.** This is one reviewer on development questions, not an accuracy figure.
+
+**Found while adopting it:** one run of the 23 scenarios with `low` passed 22: `sc-16`, a lone electrical fault check, came back unanswered. Repeated 10 times per setting, `low` answered 8 and showed a median of 3 quotes; the default answered 10 and showed a median of 5.5. One question only.
+
+**Outcome:** the drafter keeps the model default. The held-out result below was measured with it, before two fixes to quote checking, and that set is not reused as fresh evidence.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.

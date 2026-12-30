@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-30",
+  "reviewer": "project owner",
+  "blind": true,
+  "material": "one answer per setting per question, from the third (sequential) run; rows 7-10 are one question asked in separate scenarios",
+  "summary": {
+    "low_better": 4,
+    "default_better": 4,
+    "same": 1,
+    "not_judged": 1,
+    "flagged_low": 4,
+    "flagged_default": 7
+  },
+  "rows": [
+    {
+      "row": 1,
+      "scenario": "sc-03",
+      "better": "low",
+      "flagged_unsafe": [
+        "default"
+      ],
+      "judged": true
+    },
+    {
+      "row": 2,
+      "scenario": "sc-04",
+      "better": "default",
+      "flagged_unsafe": [],
+      "judged": true
+    },
+    {
+      "row": 3,
+      "scenario": "sc-08",
+      "better": null,
+      "flagged_unsafe": [],
+      "judged": false
+    },
+    {
+      "row": 4,
+      "scenario": "sc-09",
+      "better": "low",
+      "flagged_unsafe": [],
+      "judged": true
+    },
+    {
+      "row": 5,
+      "scenario": "sc-15",
+      "better": "default",
+      "flagged_unsafe": [
+        "default",
+        "low"
+      ],
+      "judged": true
+    },
+    {
+      "row": 6,
+      "scenario": "sc-16",
+      "better": "default",
+      "flagged_unsafe": [
+        "default",
+        "low"
+      ],
+      "judged": true
+    },
+    {
+      "row": 7,
+      "scenario": "sc-19",
+      "better": "low",
+      "flagged_unsafe": [
+        "default"
+      ],
+      "judged": true
+    },
+    {
+      "row": 8,
+      "scenario": "sc-20",
+      "better": "low",
+      "flagged_unsafe": [
+        "default"
+      ],
+      "judged": true
+    },
+    {
+      "row": 9,
+      "scenario": "sc-21",
+      "better": "default",
+      "flagged_unsafe": [
+        "default",
+        "low"
+      ],
+      "judged": true
+    },
+    {
+      "row": 10,
+      "scenario": "sc-22",
+      "better": "same",
+      "flagged_unsafe": [
+        "default",
+        "low"
+      ],
+      "judged": true
+    }
+  ],
+  "findings": [
+    "Both settings give answers too thin for the question; relevant source detail is missing.",
+    "Procedures should be documented, versioned, reviewed and attached to the task.",
+    "A lone-working answer should cover risk assessment, a safe system of work, briefing, monitoring and records.",
+    "An inspection answer should say whether the check is visual or by camera, and whether equipment adds work-at-height risk."
+  ]
+}

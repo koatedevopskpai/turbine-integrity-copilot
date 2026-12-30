@@ -463,3 +463,36 @@ def test_the_token_is_not_kept_in_the_checkpoint():
 def test_without_a_verifier_nothing_can_be_confirmed():
     with pytest.raises(auth.AuthError, match="not configured"):
         auth.authoriser(None)(auth.APPROVE_SCOPE)
+
+
+def test_each_rejection_is_counted_with_its_reason():
+    quotes = [
+        QUOTE,
+        QUOTE,
+        Quote(source="doc#999", text="Isolate the supply first."),
+        Quote(source="doc#1", text="Always isolate the supply."),
+        Quote(source="doc#1", text="the supply"),
+    ]
+    summary = [
+        NOTE,
+        Statement(text="You must isolate.", citations=["doc#1"]),
+        Statement(text="Torque to 450 Nm.", citations=["doc#1"]),
+        Statement(text="Isolation was done.", citations=[]),
+        Statement(text="Isolation was done.", citations=["doc#999"]),
+    ]
+    draft = Draft(answerable=True, quotes=quotes, summary=summary)
+    _, result = _run(ScriptedLLM(_plan(), QUERIES, draft, Verdicts(unsupported=[0])))
+    found = result["diagnostics"]
+    assert found["reasons"] == {
+        "quote_source_missing": 1,
+        "quote_not_verbatim": 1,
+        "quote_too_short": 1,
+        "summary_obligation_word": 1,
+        "summary_contains_figure": 1,
+        "summary_no_citation": 1,
+        "summary_unknown_citation": 1,
+        "verifier_rejected": 1,
+    }
+    assert (found["quotes_offered"], found["quotes_shown"], found["quotes_repeated"]) == (5, 1, 1)
+    assert (found["summaries_offered"], found["summaries_shown"]) == (5, 0)
+    assert found["summaries_sent_to_verifier"] == 1
