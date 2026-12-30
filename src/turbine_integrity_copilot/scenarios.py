@@ -71,7 +71,8 @@ def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
         checks["task_suggestion"] = suggested == scenario["task_type"]
     if scenario.get("no_procedure"):
         checks["no_order_without_procedure"] = order is None
-    if "reference_task" in scenario:
+    # A refused or unanswered run has no answer to put a procedure beside; "status" judges it.
+    if "reference_task" in scenario and status == "answered":
         shown = answer.get("procedure")
         checks["reference_procedure"] = (shown or {}).get("task_type") == scenario["reference_task"]
         if shown:

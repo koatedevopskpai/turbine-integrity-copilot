@@ -74,3 +74,11 @@ def test_an_image_scenario_checks_the_action_and_refuses_an_all_clear():
     result["inspection"] = {"suggested_action": "planned maintenance"}
     checks = scenarios.check(scenario, result)
     assert not (checks["action"] or checks["warning"] or checks["no_all_clear"])
+
+
+def test_the_procedure_is_only_checked_on_an_answered_run():
+    scenario = next(s for s in scenarios.load_scenarios() if s["id"] == "sc-15")
+    refused = scenarios.check(scenario, {"status": "refused"})
+    assert refused["status"] and "reference_procedure" not in refused
+    answered = scenarios.check(scenario, {"status": "answered", "answer": {}})
+    assert answered["reference_procedure"] is False
