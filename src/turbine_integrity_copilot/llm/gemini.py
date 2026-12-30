@@ -32,8 +32,9 @@ ROLE_TARGETS = {
 }
 
 
-# Reasoning caps by role (ADR-028). A role that is not listed uses the model's own default.
-THINKING = {"drafter": "low"}
+# Reasoning caps by role. None are set: low reasoning for the drafter was tried and not adopted
+# (ADR-028). A role that is not listed uses the model's own default.
+THINKING: dict[str, str] = {}
 
 
 def vertex_client(timeout: float):

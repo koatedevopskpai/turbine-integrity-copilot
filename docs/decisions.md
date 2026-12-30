@@ -201,13 +201,13 @@
 - **Consequences:** The MCP server now takes a public address and accepts only that host name. Model calls use each service's identity.
 - **Limits:** Development tokens, so no real sign-in. The workflow is not deployed. No load test, alerting, private networking or AWS. Terraform state was local.
 
-## ADR-028: The drafter uses low reasoning
+## ADR-028: The drafter keeps the model's default reasoning
 
-- **Status:** Proposed, not merged: the project owner chose `low`, then the finding below needs their decision
+- **Status:** Accepted (project owner, 2026-12-30). The owner first chose `low`, then reversed it on the `sc-16` finding before it was merged.
 - **Context:** The drafter was the slowest and most expensive step, mostly reasoning. Default and `low` were compared on the development scenarios, and the project owner judged answer pairs blind.
-- **Decision:** The drafter runs with `thinking_level=low`. Other roles keep the model default.
-- **Evidence:** In the sequential run both passed 46 of 46. Median request time fell from 21.1 to 6.5 s, p95 from 81.7 to 19.9 s, and mean cost from USD 0.0147 to 0.0071. In the review, 4 answers were better with `low`, 4 with the default, 1 the same and 1 not judged. See `docs/success-criteria.md`.
-- **Consequences:** `low` had more quotes rejected (12 against 5, leaving out a page-number bug since fixed), mostly copied into passages cut off mid-sentence. The held-out result of 92/100 was measured with the default and does not describe this version.
-- **Limits:** The condition set beforehand, no worse and nothing unsafe, was only half met: the reviewer flagged answers as unsafe or misleading under `low` in 4 of 9 rows and under the default in 7. One reviewer, one answer per setting, and development questions the system was tuned on.
+- **Decision:** The drafter is not capped. `low` stays available as an experiment arm (`--drafter-thinking`). The reason: on a safety question `low` answered less often and showed fewer quotes, and reviewed answers were already incomplete.
+- **Evidence:** In the sequential run both settings passed 46 of 46. In the blind review 4 answers were better with `low`, 4 with the default, 1 the same and 1 not judged. `low` also had more quotes rejected (12 against 5, leaving out a page-number bug since fixed). See `docs/success-criteria.md`.
+- **Consequences:** A request costs about USD 0.0147 against 0.0071 with `low`, and is slower (p50 21.1 against 6.5 s, p95 81.7 against 19.9 s, sequential run). Behaviour is the model default, as when the held-out set was run, though quote checking has changed since (heading and page-number fixes).
+- **Limits:** The `sc-16` repeat is one question, 10 runs per setting, so it does not show how often this happens elsewhere. The review is one reviewer, one answer per setting, on development questions the system was tuned on. It flagged answers as unsafe or misleading under `low` in 4 of 9 rows and under the default in 7.
 - **Found while adopting it:** one run of the 23 scenarios with `low` passed 22: `sc-16`, a lone electrical fault check, came back unanswered. Repeated 10 times per setting, `low` answered 8 and showed a median of 3 quotes; the default answered 10 and showed a median of 5.5. One question only.
 - **Open:** Both settings give thin answers. Approved procedures are used only for work orders, not to answer questions.

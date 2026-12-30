@@ -44,8 +44,8 @@ def test_reasoning_is_capped_only_for_the_named_role():
     assert adapter._thinking_config("verifier") is None
 
 
-def test_the_drafter_reasons_less_by_default():
+def test_no_role_has_its_reasoning_capped_by_default():
     llm = GeminiLLM.__new__(GeminiLLM)
     llm._types = types
-    assert llm._thinking_config("drafter").thinking_level == types.ThinkingLevel.LOW
+    assert llm._thinking_config("drafter") is None
     assert llm._thinking_config("verifier") is None

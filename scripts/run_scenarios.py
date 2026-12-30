@@ -209,7 +209,7 @@ def main() -> int:
         "date": datetime.now(UTC).date().isoformat(),
         "code_version": commit,
         "models": sorted({m for r in runs for m in r["models"]}),
-        "drafter_thinking": args.drafter_thinking or THINKING["drafter"],
+        "drafter_thinking": args.drafter_thinking or THINKING.get("drafter", "default"),
         "repeats": args.repeats,
         "scenarios": len(items),
         "summary": scenarios.summarise(runs),

@@ -200,7 +200,7 @@ Latency p50 11.8 s, p95 49.2 s; about 6,350 tokens and USD 0.012 a request; no s
 
 From the dashboard after 7 requests (one blade request and 6 image scenarios): the drafter used 29,736 reasoning tokens against 1,609 of answer, and was the slowest step. A small sample, so these are pointers for measurement, not performance figures.
 
-## Drafter reasoning (2026-12-30, ADR-028)
+## Drafter reasoning (2026-12-30, ADR-028: the default is kept)
 
 23 development scenarios, 2 runs each per setting, one setting after the other (`eval/experiments/drafter-*-3.json`). Costs leave out vision and embeddings.
 
@@ -218,7 +218,7 @@ Two earlier runs had both settings running at once and are kept for reference; a
 
 **Found while adopting it:** one run of the 23 scenarios with `low` passed 22: `sc-16`, a lone electrical fault check, came back unanswered. Repeated 10 times per setting, `low` answered 8 and showed a median of 3 quotes; the default answered 10 and showed a median of 5.5. One question only.
 
-**The held-out result below was measured before this change**, and that set is not reused as fresh evidence.
+**Outcome:** the drafter keeps the model default. The held-out result below was measured with it, before two fixes to quote checking, and that set is not reused as fresh evidence.
 
 ## Blade inspection (2026-12-29, WTBD)
 
