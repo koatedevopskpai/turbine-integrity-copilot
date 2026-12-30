@@ -81,7 +81,17 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--images-only", action="store_true", help="image scenarios; not saved")
     parser.add_argument("--heldout", action="store_true", help="one run, scores only")
+    parser.add_argument(
+        "--drafter-thinking",
+        choices=["low", "medium", "high"],
+        help="experiment arm: cap the drafter's reasoning",
+    )
+    parser.add_argument("--tag", help="write eval/experiments/<tag>.json, not the main results")
     args = parser.parse_args()
+    if args.heldout and (args.drafter_thinking or args.tag):
+        parser.error("the held-out set is not for experiments")
+    if args.drafter_thinking and not args.tag:
+        parser.error("--drafter-thinking needs --tag")
 
     results, items = RESULTS, None
     if args.heldout:
@@ -89,8 +99,13 @@ def main() -> int:
         args.repeats, args.images_only = 1, False
 
     log = "heldout.jsonl" if args.heldout else "scenarios.jsonl"
+    if args.tag:
+        results = ROOT / "eval" / "experiments" / f"{args.tag}.json"
+        results.parent.mkdir(exist_ok=True)
+        log = f"experiment-{args.tag}.jsonl"
     observability.configure(ROOT / "logs" / log)
-    llm = GeminiLLM()
+    thinking = {"drafter": args.drafter_thinking} if args.drafter_thinking else None
+    llm = GeminiLLM(thinking=thinking)
     items = items or scenarios.load_scenarios()
     if args.images_only:
         items = [s for s in items if s.get("inspection")]
@@ -169,6 +184,7 @@ def main() -> int:
         "date": datetime.now(UTC).date().isoformat(),
         "code_version": commit,
         "models": sorted({m for r in runs for m in r["models"]}),
+        "drafter_thinking": args.drafter_thinking or "model default",
         "repeats": args.repeats,
         "scenarios": len(items),
         "summary": scenarios.summarise(runs),

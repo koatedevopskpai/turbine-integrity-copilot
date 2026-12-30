@@ -34,3 +34,11 @@ def test_gemini_adapter_rejects_malformed_structured_output():
 
     with pytest.raises(ValidationError):
         llm.generate("supervisor", "system", "prompt", Plan)
+
+
+def test_reasoning_is_capped_only_for_the_named_role():
+    adapter = GeminiLLM.__new__(GeminiLLM)
+    adapter._types, adapter._thinking = types, {"drafter": "low"}
+
+    assert adapter._thinking_config("drafter").thinking_level == types.ThinkingLevel.LOW
+    assert adapter._thinking_config("verifier") is None
