@@ -191,3 +191,7 @@ The code is MIT licensed (see `LICENSE`). Documents and datasets keep their own 
 ## Search at scale
 
 On 1,000,000 synthetic vectors on a laptop, HNSW kept recall@10 at 1.00 with p95 under 1 ms, against 98 ms for exact search. FAISS only, and synthetic data makes recall optimistic: see [docs/scale-benchmark.md](docs/scale-benchmark.md). The design for multi-terabyte data is in [docs/large-scale-retrieval.md](docs/large-scale-retrieval.md); it is not built.
+
+## Deployment
+
+Nothing is deployed. The proposed short-lived deployment and its price estimate are in [docs/deployment-plan.md](docs/deployment-plan.md).
