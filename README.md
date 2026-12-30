@@ -39,13 +39,14 @@ Every figure has limits; [success criteria](docs/success-criteria.md) gives them
 | Measure | Result | Read it as |
 |---|---|---|
 | Held-out agent scenarios | 92 of 100 passed every automated check, run once | Automated checks, not a person judging answers. Measured on an earlier version (ADR-029) |
-| Development scenarios | 81 of 81 runs passed | Optimistic: faults were fixed against these |
+| Development scenarios | 79 of 81 runs passed | Optimistic: faults were fixed against these. One run hit a service error; one question went unanswered |
+| Procedure matching, 60 fresh questions | Expected procedure shown for 40 of 48, no wrong one, 12 of 12 correct declines. **Failed** the 90% bar | Run once. Questions written by the project owner with an AI tool's help |
 | Retrieval, 54 development queries | Evidence in the top five for 94% | AI-drafted labels, partly reviewed; held-out set not run |
 | Blade inspection, 161 held-out images | Macro F1 0.61, against 0.93 for a second human annotator | Not good enough to act on. No healthy blades in the data |
 | Time and cost per request | p50 21 s, p95 82 s, about USD 0.015 | 46 development runs; too slow for interactive use. Model prices double from 2027-01-01 |
 | Vector search, 1,000,000 vectors | HNSW recall@10 1.00, p95 under 1 ms, against 98 ms exact | Synthetic data on a laptop, FAISS only ([benchmark](docs/scale-benchmark.md)) |
 
-A blind review of answer pairs found answers **often incomplete**, and some misleading. Answers now also show the approved procedure where one matches. An independent check of 20 questions first found the expected one for only 4 of 17; after a fix it was 16 of 17, on the same questions, so that is not a fresh measure ([decision records 28 to 30](docs/decisions.md)).
+A blind review of answer pairs found answers **often incomplete**, and some misleading. Answers now also show the approved procedure where one matches. An independent check of 20 questions first found the expected one for only 4 of 17; after a fix it was 16 of 17 on the same questions, and 40 of 48 on fresh ones ([decision records 28 to 30](docs/decisions.md)).
 
 ## What is not built
 

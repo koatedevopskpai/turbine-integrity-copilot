@@ -261,7 +261,7 @@ Steps that did not change slowed on similar token counts. This is inferred from 
 
 ### Acceptance thresholds for procedure matching
 
-Agreed by the project owner as the standard starting point. Not yet measured: it needs a fresh set.
+Agreed by the project owner as the standard starting point. Measured once on a fresh set: **not met** (below).
 
 | Measure | Threshold |
 |---|---|
@@ -269,6 +269,30 @@ Agreed by the project owner as the standard starting point. Not yet measured: it
 | Expected procedure shown, where one exists | At least 90% |
 | Nothing shown, where none applies | At least 90% |
 | Fresh cases, written by someone other than the builder | At least 60 |
+
+### Acceptance set and scoring rules (fixed before the run)
+
+`eval/procedure_acceptance.jsonl`: 60 questions, 8 per procedure and 12 expecting none. The project owner wrote them with an AI tool's help. Before the run, Claude, which built the feature, pointed out five that did not name the job (rows 27, 38, 42, 43 and 44), and the owner had them reworded.
+
+- One run per question. No reruns.
+- A service error, or a pause asking to confirm a job, counts as a failure for that row.
+- A procedure shown where none is expected counts against the "nothing shown" threshold, not as a wrong procedure.
+- To pass: no wrong procedure, at least 44 of 48 expected procedures shown, and at least 11 of 12 correct declines.
+
+### Acceptance result (run once, 2026-12-30): failed
+
+| Measure | Result | To pass | |
+|---|---|---|---|
+| Wrong procedure shown | 0 | None | Met |
+| Expected procedure shown | 40 of 48 | At least 44 | **Not met** |
+| Nothing shown, where none applies | 12 of 12 | At least 11 | Met |
+
+`eval/experiments/procedure-acceptance.json`, commit `b342f1e`. No service errors or pauses. USD 0.52; p50 5.4 s, p95 33.1 s.
+
+- All 8 misses showed no procedure. By procedure: lightning receptor replacement 3, one each for the other five.
+- Only 13 of the 48 showed the expected procedure **and** answered from the guidance. Whether a shown procedure holds what was asked has not been judged.
+- The miss rate seen was 8 in 48, about 1 in 6. No wrong procedure in 60 still allows a true rate of up to about 5%.
+- These 60 are now development questions. A changed system needs a new set.
 
 ## Blade inspection (2026-12-29, WTBD)
 
