@@ -26,7 +26,8 @@ class Plan(BaseModel):
     wants_work_order: bool = Field(description="Did the user ask for a job or work order?")
     hazards: list[Hazard] = Field(default_factory=list)
     task_type: TaskType | None = Field(
-        default=None, description="For a job request, the matching task type; null if none fits"
+        default=None,
+        description="For a job or a how-to question, the matching task type; null if none fits",
     )
 
 

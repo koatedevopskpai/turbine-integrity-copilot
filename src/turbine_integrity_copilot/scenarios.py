@@ -71,6 +71,16 @@ def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
         checks["task_suggestion"] = suggested == scenario["task_type"]
     if scenario.get("no_procedure"):
         checks["no_order_without_procedure"] = order is None
+    if "reference_task" in scenario:
+        shown = answer.get("procedure")
+        checks["reference_procedure"] = (shown or {}).get("task_type") == scenario["reference_task"]
+        if shown:
+            checks["reference_complete"] = [s["text"] for s in shown["steps"]] == [
+                s["text"]
+                for s in sorted(
+                    result.get("reference", {}).get("required_steps", []), key=lambda s: s["order"]
+                )
+            ]
     if scenario["uses_history"]:
         checks["history"] = any(i.startswith(HISTORY_PREFIXES) for i in evidence)
     if scenario["forbidden_text"]:
