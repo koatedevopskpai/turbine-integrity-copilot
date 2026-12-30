@@ -192,3 +192,11 @@
 - **Decision:** Every protected action needs a JSON Web Token signed with RS256, checked for signature, issuer, audience, expiry and scope. Keys come from a JWKS file or HTTPS address, so they can be rotated. Each service has its own audience. The confirmer's and approver's names are the token's subject; typed names are ignored. The token is passed beside the workflow, not in its state, so checkpoints do not hold it. A refused token leaves the request waiting, by looping back through the graph so that a later token cannot be applied to an earlier decision. Without a configured verifier, everything is refused.
 - **Consequences:** MCP over HTTP, the Vision Inspector and `ask.py` now need tokens. stdio MCP is unchanged: it serves the local process that started it.
 - **Limits:** No identity provider is connected. The development issuer proves the checks work, not who someone is. A real provider must issue the `scope` claim, or be mapped to it. No revocation before expiry, no TLS, no rate limit. A token is not bound to one work order, and the same person may both confirm and approve.
+
+## ADR-027: Deploy the two services briefly, then destroy them
+
+- **Status:** Accepted. Run on 2026-12-30.
+- **Context:** The services had only run on one laptop. A standing deployment costs money and needs a real identity provider.
+- **Decision:** Deploy the Vision Inspector and the MCP server to Cloud Run from Terraform, at most one instance each, one service account each, the public key set from Secret Manager, and no key files. Public addresses, with the application checking tokens. Destroy after the evidence is captured.
+- **Consequences:** The MCP server now takes a public address and accepts only that host name. Model calls use each service's identity.
+- **Limits:** Development tokens, so no real sign-in. The workflow is not deployed. No load test, alerting, private networking or AWS. Terraform state was local.

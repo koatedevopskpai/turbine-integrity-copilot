@@ -1,0 +1,15 @@
+FROM python:3.13-slim
+WORKDIR /app
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+COPY config ./config
+COPY data/corpus ./data/corpus
+COPY data/embeddings ./data/embeddings
+COPY data/procedures ./data/procedures
+COPY data/telemetry ./data/telemetry
+COPY scripts/run_mcp_server.py ./scripts/
+RUN uv sync --frozen --no-dev && useradd --system mcp
+USER mcp
+EXPOSE 8802
+CMD ["/app/.venv/bin/python", "scripts/run_mcp_server.py", "--transport", "http", "--host", "0.0.0.0"]

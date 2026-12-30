@@ -11,12 +11,14 @@ from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from mcp.server import MCPServer
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -200,3 +202,12 @@ def build_server(
             raise ToolError(str(exc)) from None
 
     return server
+
+
+def http_app(server: MCPServer, public_url: str | None = None, **options):
+    """The HTTP app. Behind a public address, accept only that Host and Origin."""
+    if public_url:
+        options["transport_security"] = TransportSecuritySettings(
+            allowed_hosts=[urlsplit(public_url).netloc], allowed_origins=[public_url]
+        )
+    return server.streamable_http_app(**options)

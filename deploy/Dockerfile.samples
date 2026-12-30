@@ -1,0 +1,5 @@
+# The Vision Inspector with a few sample images, built from a temporary folder.
+ARG BASE
+FROM ${BASE}
+COPY ATTRIBUTION.md *.jpg /images/
+ENV VISION_IMAGE_DIR=/images
