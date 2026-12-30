@@ -23,6 +23,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 | Live model smoke | `scripts/smoke_models.py` | On a model or SDK change | By review | In place |
 | Injection and PII | Attacks through questions, documents, metadata and images; redaction | Every push | Yes | Planned (two scenarios and tag escaping only) |
 | Contract | A2A and MCP schemas, tokens and scopes, timeouts, failure paths | Every push | Yes | In place |
+| Deployment smoke | `scripts/smoke_deployment.py`: refused and accepted tokens against running containers or services; two model calls | By hand, after a deployment | By review | Run on 2026-12-30 |
 | Sharded search | Merged results match one exact index, filters reach the right shard, a failed shard fails the search | Every push | Yes | In place |
 | Vector benchmark | `scripts/benchmark_vectors.py`: synthetic vectors, FAISS, one laptop; results in `eval/` | By hand | No | 100,000 and 1,000,000 |
 | Resume and sessions | Postgres checkpointer survives restart; multi-turn | Every push | Yes | Planned |

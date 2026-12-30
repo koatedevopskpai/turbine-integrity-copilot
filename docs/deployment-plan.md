@@ -1,6 +1,6 @@
 # Deployment plan and price estimate
 
-**Status: proposed. Nothing has been created in any cloud.** Prices were read from Google Cloud's public pages on 2026-12-29 and are estimates, not a quote.
+**Status: Phase 1 was run and destroyed on 2026-12-30 ([evidence](../evidence/deployment/phase1-run.md)). Phase 2 is proposed only.** Prices were read from Google Cloud's public pages on 2026-12-29 and are estimates, not a quote.
 
 ## Aim
 
@@ -19,9 +19,9 @@ A short, disposable deployment that shows the services running with their token 
 
 Region: `europe-west1`, a Cloud Run tier 1 region. Each service: minimum 0 instances, maximum 1, its own service account with only the roles it needs.
 
-**Code changes first:** the MCP server listens only on the local machine and must accept the public host name; the Vision Inspector needs a few sample images (CC BY 4.0, with attribution).
+**Code changes made for it:** the MCP server accepts its public host name and refuses others; the deployed Vision Inspector image carries three sample images (CC BY 4.0, with attribution).
 
-**Done when:** a valid token gets an answer from each service; a missing, expired or wrong-service token is refused; logs show one trace ID; a screenshot is saved; and `terraform destroy` leaves nothing billable.
+**Result:** a valid token got an answer from each service; missing, expired and wrong-service tokens were refused; one trace ID appeared in both services' logs; `terraform destroy` removed all 17 resources. No console screenshot was taken; the evidence is the test output and log lines. The APIs it enabled stay enabled.
 
 ## Phase 2: the workflow itself
 

@@ -64,7 +64,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | SCALE-02 | Sharded scatter-gather retrieval, merged by score | Built | `tests/test_sharded.py`; single process only, results in `docs/scale-benchmark.md` |
 | SCALE-03 | Design multi-terabyte retrieval, labelled designed, not built | Planned | Design written: `docs/large-scale-retrieval.md` (not built) |
 | OPS-01 | Load test and drift measure with a dashboard | Planned | Load and drift reports |
-| DEP-01 | Short-lived GCP deployment from Terraform, then destroyed | Planned | Deployment evidence |
+| DEP-01 | Short-lived GCP deployment from Terraform, then destroyed | Built for the Vision Inspector and MCP server; the workflow is not deployed | tests/test_mcp_public.py, evidence/deployment/phase1-run.md |
 | DEP-02 | Short-lived AWS deployment (EKS, or ECS or EC2 as fallback) | Planned | Deployment evidence |
 | DEP-03 | Kubernetes manifests tested on kind, with OpenShift compatibility notes | Planned | Manifest tests |
 | DEP-04 | Offline profile with a local model and no outbound traffic | Planned | No-egress test |

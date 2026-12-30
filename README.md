@@ -194,4 +194,19 @@ On 1,000,000 synthetic vectors on a laptop, HNSW kept recall@10 at 1.00 with p95
 
 ## Deployment
 
-Nothing is deployed. The proposed short-lived deployment and its price estimate are in [docs/deployment-plan.md](docs/deployment-plan.md).
+Nothing is running now. On 2026-12-30 the Vision Inspector and the MCP server were deployed to Cloud Run from Terraform, checked, and destroyed ([what ran](evidence/deployment/phase1-run.md), [plan and price estimate](docs/deployment-plan.md)). The workflow itself has not been deployed.
+
+To repeat it (creates paid resources in your own project):
+
+```bash
+export TF_VAR_project=<project>
+uv run python scripts/download_blades.py
+uv run python scripts/dev_token.py --subject deployer --audience turbine-mcp   # creates the key set
+terraform -chdir=deploy/terraform init
+terraform -chdir=deploy/terraform apply -target=google_artifact_registry_repository.images
+gcloud auth configure-docker europe-west1-docker.pkg.dev
+bash deploy/build_and_push.sh europe-west1-docker.pkg.dev/<project>/turbine-phase1 <tag>
+terraform -chdir=deploy/terraform apply -var tag=<tag>
+uv run python scripts/smoke_deployment.py --vision-url <url> --mcp-url <url>
+terraform -chdir=deploy/terraform destroy -var tag=<tag>
+```
