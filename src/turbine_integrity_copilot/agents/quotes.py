@@ -36,32 +36,37 @@ def _cut_off(units: list[str], index: int) -> bool:
 
 
 def resolve(quote: str, passage: str, *, whole: bool = False) -> str | None:
-    """The source text holding `quote`, or None if it is not there word for word.
+    """The source text holding `quote`, or None if it cannot be shown.
 
     `whole` returns the entire passage, for short records that only make sense together.
     """
+    return explain(quote, passage, whole=whole)[0]
+
+
+def explain(quote: str, passage: str, *, whole: bool = False) -> tuple[str | None, str | None]:
+    """As `resolve`, with the reason when there is nothing to show."""
     needle = _normalise(quote).strip(" .;:,")
     if len(needle.split()) < MIN_WORDS:
-        return None
+        return None, "quote_too_short"
     units = _units(passage)
     plain = [_normalise(u) for u in units]
     match = re.search(rf"(?<!\w){re.escape(needle)}(?!\w)", " ".join(plain))
     if not match:
-        return None
+        return None, "quote_not_verbatim"
     if whole:
-        return " ".join(units)
+        return " ".join(units), None
     chosen, offset = [], 0
     for index, unit in enumerate(plain):
         if offset < match.end() and offset + len(unit) > match.start():
             chosen.append(index)
         offset += len(unit) + 1
     if any(_cut_off(units, i) for i in chosen):
-        return None
+        return None, "quote_sentence_cut_off"
     if units[chosen[0]][0] in BULLETS:
         lead = next((i for i in range(chosen[0] - 1, -1, -1) if units[i][0] not in BULLETS), None)
         if lead is None:
             # The line that introduces this list is in another passage.
-            return None
+            return None, "quote_list_introduction_missing"
         if units[lead].endswith(":"):
             chosen.insert(0, lead)
-    return " ".join(units[i] for i in chosen)
+    return " ".join(units[i] for i in chosen), None

@@ -134,8 +134,13 @@ def main() -> int:
             decision = {"task_type": scenario["task_type"]}
             with auth.credential(confirm_token()):
                 result = graph.invoke(Command(resume=decision), config)
+        diagnostics = dict(result.get("diagnostics") or {})
+        rejected = diagnostics.pop("rejected", [])
         return {
             "id": scenario["id"],
+            "diagnostics": diagnostics,
+            "calls": [t for t in result.get("trace", []) if "model" in t],
+            "_rejected": rejected,
             "trace_id": result.get("trace_id"),
             "repeat": repeat,
             "status": result.get("status"),
@@ -175,6 +180,18 @@ def main() -> int:
     jobs = [(s, r) for r in range(1, args.repeats + 1) for s in items]
     with ThreadPoolExecutor(args.workers) as pool:
         runs = list(pool.map(run_safely, jobs))
+
+    # Model text stays out of the results file. For an experiment it is kept locally, to read.
+    rejected = [
+        {"id": r["id"], "repeat": r["repeat"], **item}
+        for r in runs
+        for item in r.pop("_rejected", [])
+    ]
+    if args.tag:
+        lines = "".join(json.dumps(item) + "\n" for item in rejected)
+        (ROOT / "logs" / f"experiment-{args.tag}-rejected.jsonl").write_text(
+            lines, encoding="utf-8", newline="\n"
+        )
 
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
