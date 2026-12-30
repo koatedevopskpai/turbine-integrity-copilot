@@ -27,7 +27,7 @@ class Plan(BaseModel):
     hazards: list[Hazard] = Field(default_factory=list)
     task_type: TaskType | None = Field(
         default=None,
-        description="For a job or a how-to question, the matching task type; null if none fits",
+        description="For a job, or a question about doing one, the matching task type; else null",
     )
 
 

@@ -233,6 +233,43 @@ Two earlier runs had both settings running at once and are kept for reference; a
 
 Only four scenarios expect a procedure, covering three of the six task types, and they were written alongside the change. This shows the path works, not how often the model matches correctly. The held-out result predates this change.
 
+## Procedure spot check (2026-12-30, ADR-030)
+
+20 questions written by the project owner, each with its expected procedure recorded before the first run; one run each (`eval/experiments/procedure-spot-check.json`).
+
+| Measure | Before | After |
+|---|---|---|
+| Expected procedure shown | 4/17 | 16/17 |
+| Wrong procedure shown | 0 | 0 |
+| Nothing shown where none applies | 3/3 | 3/3 |
+| Question answered from the guidance, of the 17 | 5/17 | 4/17 |
+
+The "after" figures are development results: the same questions informed the change. Most of these questions are still unanswered, and whether the shown procedure holds what was asked has not been judged.
+
+After the change the 27 development scenarios passed 79 of 81 (`eval/experiments/procedure-matching.json`): one run failed on a model service 504, and one how-to question (`sc-24`) was unanswered in one of three runs. Request time was 46.6 / 152.0 s (p50 / p95), against 23.1 / 65.5 s in the earlier run. Mean cost was USD 0.0142.
+
+The slowdown is most likely the model service, not the change. Per call, median to p95:
+
+| Step | Instruction changed | Earlier run | This run |
+|---|---|---|---|
+| Retrieval | No | 0.6 / 0.8 s | 0.7 / 8.0 s |
+| Verifier | No | 5.8 / 22.8 s | 18.1 / 81.8 s |
+| Drafter | No | 15.4 / 44.3 s | 23.8 / 84.3 s |
+| Supervisor | Yes (406 to 587 input tokens) | 0.7 / 1.0 s | 0.7 / 6.5 s |
+
+Steps that did not change slowed on similar token counts. This is inferred from two runs, not proven.
+
+### Acceptance thresholds for procedure matching
+
+Agreed by the project owner as the standard starting point. Not yet measured: it needs a fresh set.
+
+| Measure | Threshold |
+|---|---|
+| Wrong procedure shown | None |
+| Expected procedure shown, where one exists | At least 90% |
+| Nothing shown, where none applies | At least 90% |
+| Fresh cases, written by someone other than the builder | At least 60 |
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.

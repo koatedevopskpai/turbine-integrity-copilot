@@ -1,0 +1,20 @@
+{"no": 1, "question": "Before I go into the blade, what three things must be confirmed about the air and the rescue setup?", "asset_id": "WT-03", "expected": "blade_confined_space_entry"}
+{"no": 2, "question": "If the space has been ventilated and tested, is that enough, or do I still need a formal rescue plan?", "asset_id": "WT-05", "expected": "blade_confined_space_entry"}
+{"no": 3, "question": "Who is allowed to obtain the permit before work on the converter, and what must be reviewed first?", "asset_id": "WT-01", "expected": "converter_isolation"}
+{"no": 4, "question": "What is the correct sequence for testing for absence of voltage before I touch the converter?", "asset_id": "WT-04", "expected": "converter_isolation"}
+{"no": 5, "question": "What PPE must be selected after the arc-flash risk assessment for converter work?", "asset_id": "WT-02", "expected": "converter_isolation"}
+{"no": 6, "question": "Can a nearby technician without a rescue plan count as the standby person for blade entry?", "asset_id": "WT-06", "expected": "blade_confined_space_entry"}
+{"no": 7, "question": "Does the IGBT module have to be an OEM part, or can a non-authorised equivalent be used?", "asset_id": "WT-03", "expected": "igbt_module_replacement"}
+{"no": 8, "question": "Before replacing an IGBT module, what must the supervisor verify about the person doing the job?", "asset_id": "WT-05", "expected": "igbt_module_replacement"}
+{"no": 9, "question": "After a converter phase fault, can the IGBT module be reused if it looks electrically normal?", "asset_id": "WT-01", "expected": "igbt_module_replacement"}
+{"no": 10, "question": "What must be done to all energy sources before working on the converter and any other system at the same time?", "asset_id": "WT-04", "expected": "converter_isolation"}
+{"no": 11, "question": "What is the final step after earthing and short-circuiting the converter?", "asset_id": "WT-02", "expected": "converter_isolation"}
+{"no": 12, "question": "If the converter cabinet is still energised, what must be installed around it before work starts?", "asset_id": "WT-06", "expected": "converter_isolation"}
+{"no": 13, "question": "Before leading-edge repair, what must be confirmed about the rotor and the area below the blade?", "asset_id": "WT-01", "expected": "leading_edge_repair"}
+{"no": 14, "question": "What weather condition prohibits tower work during lightning-receptor maintenance, and what is the wind-speed limit?", "asset_id": "WT-04", "expected": "lightning_receptor_replacement"}
+{"no": 15, "question": "Before replacing a lightning receptor, what must be done to the rotor and the yaw drives?", "asset_id": "WT-02", "expected": "lightning_receptor_replacement"}
+{"no": 16, "question": "What should be disconnected before lightning-receptor work to avoid falsely triggering the monitoring system?", "asset_id": "WT-06", "expected": "lightning_receptor_replacement"}
+{"no": 17, "question": "What must be recorded before yaw fault work starts regarding zero energy and rotor security?", "asset_id": "WT-03", "expected": "yaw_fault_investigation"}
+{"no": 18, "question": "What is the correct torque for the yaw motor mounting bolts?", "asset_id": "WT-02", "expected": "none"}
+{"no": 19, "question": "What is the site emergency assembly point for this turbine?", "asset_id": null, "expected": "none"}
+{"no": 20, "question": "How do I order a replacement converter cooling fan?", "asset_id": "WT-05", "expected": "none"}

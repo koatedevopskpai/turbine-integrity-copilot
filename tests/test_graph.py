@@ -531,7 +531,23 @@ def test_without_a_match_the_answer_says_it_is_not_a_procedure(asset, task, note
     assert note in answer["procedure_note"]
 
 
-def test_a_matched_procedure_does_not_make_a_question_answerable():
+def test_an_unanswered_question_still_shows_the_matched_procedure():
     result = _ask(draft=Draft(answerable=False, quotes=[]))
     assert result["status"] == "unanswered"
-    assert "answer" not in result
+    shown = result["answer"]["procedure"]
+    assert shown["procedure_version"] == "2.0"
+    assert shown["warning"].startswith("No answer was found")
+    assert "not a work order" in shown["warning"]
+    assert "quotes" not in result["answer"]
+
+
+def test_a_failed_quote_check_still_shows_the_matched_procedure():
+    invented = Quote(source="doc#999", text="Isolate the supply first.")
+    result = _ask(draft=Draft(answerable=True, quotes=[invented]))
+    assert result["status"] == "failed"
+    assert result["answer"]["procedure"]["warning"].startswith("No checked answer could be given")
+
+
+def test_an_unanswered_question_without_a_match_has_no_answer():
+    result = _ask(task=None, draft=Draft(answerable=False, quotes=[]))
+    assert result["status"] == "unanswered" and "answer" not in result
