@@ -120,11 +120,15 @@ def test_an_unreachable_service_is_reported():
     assert _reason(client) == "unreachable"
 
 
-@pytest.mark.parametrize("case", ["not an image", "png", "truncated", "too many bytes", "empty"])
+@pytest.mark.parametrize(
+    "case", ["not an image", "png", "tiff", "truncated", "too many bytes", "empty"]
+)
 def test_a_bad_image_file_is_rejected_before_the_model(images, case):
     good = (images / "7.jpg").read_bytes()
     if case == "png":
         Image.new("RGB", (32, 32)).save(images / "7.jpg", format="PNG")
+    elif case == "tiff":
+        Image.new("I", (32, 32)).save(images / "7.jpg", format="TIFF")
     else:
         content = {
             "not an image": b"hello",

@@ -81,7 +81,8 @@ def read_jpeg(path: Path) -> bytes:
         raise ValueError("no such image, or too large")
     data = path.read_bytes()
     try:
-        with Image.open(io.BytesIO(data)) as image:
+        # Only the JPEG decoder is tried, whatever the bytes claim to be.
+        with Image.open(io.BytesIO(data), formats=("JPEG",)) as image:
             # The size comes from the header, so check it before decoding any pixels.
             if image.format != "JPEG" or image.width * image.height > MAX_PIXELS:
                 raise ValueError("not a JPEG of acceptable size")
