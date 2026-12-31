@@ -22,7 +22,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from turbine_integrity_copilot import auth, limits, observability, procedures, telemetry
+from turbine_integrity_copilot import auth, limits, observability, procedures, redaction, telemetry
 from turbine_integrity_copilot.agents import safety
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
@@ -146,6 +146,7 @@ def build_server(
     @tool("search_documents", "documents:read")
     def documents(query: Query, top_k: TopK = 5, topic: str | None = None) -> Passages:
         """Search safety guidance and research papers. Returns passages with their source."""
+        query = redaction.redact(query)[0]  # it is sent to the embedding model
         return _passages(search_documents(query, topic=topic, top_k=top_k, retriever=retriever))
 
     @tool("search_work_orders", "records:read")
@@ -157,6 +158,7 @@ def build_server(
         date_to: IsoDate | None = None,
     ) -> Passages:
         """Search past work orders and incidents (synthetic), optionally for one asset."""
+        query = redaction.redact(query)[0]
         return _passages(
             search_work_orders(
                 query,

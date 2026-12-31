@@ -20,13 +20,14 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
-from turbine_integrity_copilot import auth, limits, observability
+from turbine_integrity_copilot import auth, limits, observability, redaction
 
 MAX_BODY_BYTES = 8192
 REQUEST_ID = re.compile(r"[0-9a-f]{32}")
 DECIDERS = {auth.CONFIRM_SCOPE, auth.APPROVE_SCOPE}
 VISIBLE = (
     "status",
+    "redactions",
     "reason",
     "notice",
     "inspection",
@@ -131,7 +132,8 @@ def build_app(
     def start(who: auth.Principal, asked: Ask) -> dict:
         request_id = uuid.uuid4().hex
         with observability.span("request", root=True):
-            graph.invoke(asked.model_dump() | {"owner": who.subject}, _config(request_id))
+            request = redaction.prepare(asked.model_dump() | {"owner": who.subject})
+            graph.invoke(request, _config(request_id))
         return view(request_id, graph.get_state(_config(request_id)))
 
     def read(request: Request, who: auth.Principal) -> dict:

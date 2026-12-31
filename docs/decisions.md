@@ -275,3 +275,13 @@
 **Why:** it is what the person asking experiences. Measuring the reply time would let an asynchronous API pass by returning an ID at once.
 
 **Consequence:** a job API alone cannot meet the limit. Model time has to come down, or the limit has to be changed openly before a run.
+
+## ADR-037: redact structured identifiers from typed text
+
+**Date:** 2026-12-31. **Decided by:** Claude, building it; the project owner may change what counts.
+
+**Decision:** email addresses, phone numbers, UK National Insurance numbers and UK postcodes are replaced with their kind in typed questions, before the workflow saves them or calls a model, and in searches sent to the tool server. The reply says how many of each were removed.
+
+**Why these:** they have a recognisable form, so they can be found with few false matches on engineering text. No evaluation question or work record changes.
+
+**Not done:** names, street addresses, descriptions of people, lower-case postcodes, and anything inside retrieved documents or records, because quotes are checked word for word against them. A part number written like a UK phone number would be removed. Pattern matching is not a data protection assessment.

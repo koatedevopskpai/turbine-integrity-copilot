@@ -33,7 +33,7 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 | Risk | Status | What is in place | What is missing |
 |---|---|---|---|
 | LLM01 Prompt Injection | Partly | Untrusted text escaped and marked as data; fixed workflow; code controls tested against a model that obeys the attacker (`tests/test_injection.py`); 14 simple text attacks and one image wording held live (`eval/experiments/injection-live.json`) | Attacks written by someone other than the builder; varied image attacks. A planted sentence in a record can be quoted, labelled as a record. A command avoiding the checked words can pass in the notes on gaps |
-| LLM02 Sensitive Information Disclosure | Partly | Logs and traces hold no questions or passages; image metadata removed; `.env`, keys and logs ignored by git | No redaction of text sent to Vertex; faces and number plates untouched; no retention rule or data protection assessment; any `records:read` token can read every asset's records |
+| LLM02 Sensitive Information Disclosure | Partly | Email addresses, phone numbers, National Insurance numbers and postcodes are removed from typed questions and tool searches before storage and Vertex; logs and traces hold no questions or passages; image metadata removed; `.env`, keys and logs ignored by git | Names and addresses are not redacted, nor are retrieved records; faces and number plates untouched; no retention rule or data protection assessment; any `records:read` token can read every asset's records |
 | LLM03 Excessive Agency | Partly | No send or submit step; MCP tools are read-only; steps come from the approved procedure in code; approval needs a signed scope (`tests/test_graph.py`, `tests/test_mcp.py`); through the web API the confirmer cannot approve and the record is stored (`tests/test_api.py`) | From the command line one person can still do both; the stored record can be changed by anyone with database access; hold points are shown, not enforced |
 | LLM04 Supply Chain | Partly | Locked dependencies with a weekly audit and bill of materials; application images scanned weekly; images, CI actions, `uv` and telemetry files pinned (`tests/test_pins.py`); corpus documents pinned by SHA-256; blade dataset checked against its publisher's MD5 | High and critical flaws with no fix remain in the base image; the dashboard image is not scanned; the bill of materials omits operating system packages; no branch protection on the current plan for a private repository |
 | LLM05 Data and Model Poisoning | Partly | Fixed, pinned documents; synthetic records in git; no training or fine-tuning; retrieval scores checked in CI | No review or signing of new work records; committed embeddings are not verified against the model; a hosted model can change behind its name |
@@ -58,7 +58,7 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 
 ## Order of work
 
-Ranked by likely harm against effort. Items 1, 3, 4 and 5 were done on 2026-12-31.
+Ranked by likely harm against effort. Items 1, 3, 4, 5 and 6 were done on 2026-12-31.
 
 | # | Action | Risk | Cost |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Ranked by likely harm against effort. Items 1, 3, 4 and 5 were done on 2026-12-3
 | 3 | Done: one client cannot read another's A2A task | Access control | Code only |
 | 4 | Done: scan the container images; pin base images, actions and the telemetry download | LLM04 | Free tools, downloaded |
 | 5 | Done in the web API: separate confirmer and approver; a durable approval record | LLM03 | Code; storage with deployment |
-| 6 | Redaction of personal data in text | LLM02 | Code; needs a decision on what counts |
+| 6 | Done: structured identifiers are removed from typed text; names are not | LLM02 | Code |
 | 7 | Attacks by someone other than the builder | LLM01, LLM08 | A person's time |
 
 A real identity provider, per-user access to records and a data protection assessment need a client, and are recorded here as not done.

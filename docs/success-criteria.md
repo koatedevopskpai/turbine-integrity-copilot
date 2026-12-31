@@ -18,7 +18,7 @@
 | An unavailable Vision Inspector leaves the inspection to a person | Tested |
 | Fail closed when no permitted provider is available (provider fallback, NFR-03) | Not yet built |
 | A2A and MCP contract tests pass; malformed outputs are rejected | Tested (signed tokens; no identity provider) |
-| PII is redacted before model calls and logs | Partly built: image metadata is removed (ADR-031); text is not redacted |
+| PII is redacted before model calls and logs | Partly built: four kinds of identifier in typed text (ADR-037) and image metadata (ADR-031). Names and addresses are not redacted |
 | No secrets in the repository or logs | Checked by hand; no automated scan |
 
 ## Retrieval results (2026-12-29, dev split)
