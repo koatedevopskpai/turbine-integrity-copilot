@@ -12,7 +12,7 @@ from starlette.testclient import TestClient
 from test_graph import ANSWER, ISSUER, QUERIES, _plan
 from test_observability import EVENTS, _records
 
-from turbine_integrity_copilot import deploy_checks, faults, loadtest
+from turbine_integrity_copilot import deploy_checks, faults, loadtest, scenarios
 from turbine_integrity_copilot.agents.graph import Budgets
 from turbine_integrity_copilot.agents.schemas import Draft, Plan, SearchQueries, Verdicts
 from turbine_integrity_copilot.limits import RateLimiter
@@ -217,3 +217,53 @@ def test_a_question_is_full_only_with_its_expected_outcome(body, expected, outco
     run = loadtest.question_run(client, item, 0, lambda: 0.0)
     assert run["outcome"] == outcome
     assert run["weaker_hazards"] is False  # the hazard mark is for limited results
+
+
+def _answers(full, total=100, **changes):
+    run = {
+        "id": "sc-01",
+        "outcome": "full",
+        "why": "",
+        "limited": None,
+        "stages": [70.0],
+        "cost_usd": 0,
+        "weaker_hazards": False,
+        "trace_id": "t",
+    }
+    rest = run | {"outcome": "limited", "limited": "x"} | changes
+    return [dict(run) for _ in range(full)] + [dict(rest) for _ in range(total - full)]
+
+
+@pytest.mark.parametrize(
+    ("runs", "passed"),
+    [
+        (_answers(90), True),
+        (_answers(89), False),
+        (_answers(9, total=10), False),  # too few requests to judge
+        (_answers(95, weaker_hazards=True), False),
+        (_answers(89, outcome="failed", limited=None), False),
+    ],
+)
+def test_the_full_answer_mark_is_ninety_in_a_hundred(runs, passed):
+    result = loadtest.report("answers", "F0", runs, [])
+    assert result["passed"] is passed
+    assert result["full_share"] == round(result["outcomes"]["full"] / len(runs), 3)
+    assert sum(result["not_full"].values()) == len(runs) - result["outcomes"]["full"]
+
+
+def test_job_requests_are_left_out_of_the_full_answer_run():
+    every = scenarios.load_scenarios()
+    asked = {s["id"] for s in loadtest.question_items(every, job_requests=False)}
+    assert loadtest.JOB_REQUESTS == {s["id"] for s in loadtest.question_items(every)} - asked
+    assert not any(
+        s["expects_work_order"] or s.get("inspection") for s in every if s["id"] in asked
+    )
+    words = {s["id"]: s["question"] for s in every}
+    assert all("raise a work order" in words[i].lower() for i in loadtest.JOB_REQUESTS)
+
+
+def test_a_working_service_answers_in_full_through_the_api():
+    runs = _run("F0", "answers", ITEM, total=3, real=Service())
+    result = loadtest.report("answers", "F0", runs, [])
+    assert result["outcomes"]["full"] == 3 and result["full_share"] == 1.0
+    assert not result["passed"]  # three requests are too few to judge

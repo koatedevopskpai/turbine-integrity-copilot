@@ -2,6 +2,10 @@
 
     uv run python scripts/run_load.py questions --fault F7
     uv run python scripts/run_load.py jobs --fault F7
+    uv run python scripts/run_load.py answers --fault F0 --paid --cap-usd 5
+
+"answers" measures the share of questions answered in full on a normal day: nothing is forced to
+fail, job requests are left out, and the day's normal-day check must have passed first.
 
 F7 makes no call to the model service and costs nothing. Any other fault calls it for what the
 fault leaves alone, so it needs --paid. The full run is 100 questions or 30 jobs, 6 a minute,
@@ -34,6 +38,7 @@ from turbine_integrity_copilot import (  # noqa: E402
     deploy_checks,
     faults,
     loadtest,
+    normal_day,
     observability,
     scenarios,
 )
@@ -42,14 +47,20 @@ from turbine_integrity_copilot.api.app import build_app  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM, vertex_client  # noqa: E402
 from turbine_integrity_copilot.retrieval import embeddings, tools  # noqa: E402
 
-FULL_SIZE = {"questions": 100, "jobs": 30}
+FULL_SIZE = {"questions": 100, "jobs": 30, "answers": loadtest.FULL_REQUESTS}
 
 
 def items_for(kind: str) -> list[dict]:
-    every = [s for s in scenarios.load_scenarios() if not s.get("inspection")]
+    every = scenarios.load_scenarios()
     if kind == "jobs":
-        return [s for s in every if s["expects_work_order"]]
-    return [s for s in every if not s["expects_work_order"]]
+        return [s for s in every if s["expects_work_order"] and not s.get("inspection")]
+    return loadtest.question_items(every, job_requests=kind != "answers")
+
+
+def uncommitted() -> str:
+    return subprocess.run(
+        ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
 
 
 def serve(app) -> tuple[uvicorn.Server, str]:
@@ -73,6 +84,21 @@ def main() -> int:
     total = args.total or FULL_SIZE[args.kind]
     full = total >= FULL_SIZE[args.kind]
     name = f"load-{args.fault}-{args.kind}" + (f"-{args.tag}" if args.tag else "")
+    if (args.kind == "answers") != (args.fault == "F0"):
+        parser.error("answers runs with --fault F0, and F0 is only for answers")
+    if args.kind == "answers":
+        # One record a day, and no tag: every full-size attempt stays on record.
+        if args.tag:
+            parser.error("the full-answer run takes no --tag")
+        today = datetime.now(UTC).date().isoformat()
+        name = f"full-answers-{today}"
+        if full:
+            try:
+                normal_day.require_passed(today)
+            except normal_day.NotPassed as exc:
+                parser.error(str(exc))
+            if uncommitted():
+                parser.error("commit everything first, so the result names what was run")
     results = ROOT / ("eval/experiments" if full else "logs") / f"{name}.json"
     if full and results.exists():
         parser.error("that run has results already; it is not overwritten")

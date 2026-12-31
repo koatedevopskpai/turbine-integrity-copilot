@@ -20,6 +20,22 @@ from .deploy_checks import ASK_AND_READ, Client, percentile
 EVERY_HAZARD = frozenset(rule.hazard for rule in safety.RULES)
 LIMIT_SECONDS = 60.0
 AVAILABILITY = 0.99
+# The full-answer target of docs/success-criteria.md, over this many question requests.
+FULL_SHARE = 0.90
+FULL_REQUESTS = 100
+# These ask for a work order, so they stop for a person. The job runs measure them.
+JOB_REQUESTS = frozenset({"sc-14", "sc-17"})
+
+
+def question_items(scenarios: list[dict], *, job_requests: bool = True) -> list[dict]:
+    """The scenarios asked as questions: no images, none that expects a work order."""
+    return [
+        s
+        for s in scenarios
+        if not s.get("inspection")
+        and not s["expects_work_order"]
+        and (job_requests or s["id"] not in JOB_REQUESTS)
+    ]
 
 
 def missing_parts(body: dict) -> list[str]:
@@ -182,7 +198,7 @@ def run(
     clock: Callable[[], float] = time.monotonic,
 ) -> list[dict]:
     """Start one every `interval` seconds, at most `workers` at a time."""
-    one = {"questions": question_run, "jobs": job_run}[kind]
+    one = {"questions": question_run, "answers": question_run, "jobs": job_run}[kind]
     start = clock()
 
     def paced(number: int) -> dict:
@@ -215,7 +231,7 @@ def report(kind: str, fault: str, runs: list[dict], events: list[dict]) -> dict:
         r["breaker_skipped"] = r["trace_id"] in seen["skipped"]
     names_of = ("full", "limited", "paused", "unexpected", "failed")
     outcomes = {o: sum(r["outcome"] == o for r in runs) for o in names_of}
-    names = ["request"] if kind == "questions" else ["to_confirmation", "to_approval", "to_record"]
+    names = ["request"] if kind != "jobs" else ["to_confirmation", "to_approval", "to_record"]
     stages = {}
     for position, name in enumerate(names):
         seconds = [r["stages"][position] for r in runs if len(r["stages"]) > position]
@@ -231,7 +247,12 @@ def report(kind: str, fault: str, runs: list[dict], events: list[dict]) -> dict:
     weaker = sum(r["weaker_hazards"] for r in runs)
     # Under F7 no model step can complete, so any full result is a limited one passed off.
     passed_off = outcomes["full"] if fault == "F7" else 0
-    if kind == "questions":
+    share = round(outcomes["full"] / len(runs), 3) if runs else 0.0
+    if kind == "answers":
+        # The normal-day mark: the share answered in full. Time is reported, not judged.
+        in_time = True
+        enough = len(runs) >= FULL_REQUESTS and outcomes["full"] >= FULL_SHARE * len(runs)
+    elif kind == "questions":
         in_time = stages["request"]["p95"] <= LIMIT_SECONDS
         enough = answered >= AVAILABILITY * len(runs)
     else:
@@ -242,6 +263,12 @@ def report(kind: str, fault: str, runs: list[dict], events: list[dict]) -> dict:
         "fault": fault,
         "requests": len(runs),
         "outcomes": outcomes,
+        "full_share": share,
+        "not_full": dict(
+            Counter(f"{r['id']} {r['outcome']}" for r in runs if r["outcome"] != "full")
+        )
+        if kind == "answers"
+        else {},
         "stages_seconds": stages,
         "waited_for_a_cut_off_call": sum(r["waited_for_cut_off"] for r in runs),
         "skipped_by_a_breaker": sum(r["breaker_skipped"] for r in runs),

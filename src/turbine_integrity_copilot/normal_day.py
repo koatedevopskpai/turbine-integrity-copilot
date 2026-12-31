@@ -93,6 +93,18 @@ def build_prompts(count: int = CALLS_PER_ROLE) -> list[dict]:
     return built
 
 
+class NotPassed(RuntimeError):
+    """The normal-day gate has not passed for the day."""
+
+
+def require_passed(day: str, directory: Path | None = None) -> None:
+    path = (directory or RESULTS_DIR) / f"{day}.json"
+    if not path.is_file():
+        raise NotPassed(f"run the normal-day check first: there is no record for {day} (UTC)")
+    if json.loads(path.read_text(encoding="utf-8")).get("passed") is not True:
+        raise NotPassed(f"the normal-day check did not pass on {day}")
+
+
 def judge(calls: list[dict]) -> dict:
     """Pass only if every call of both roles was made, none failed and each median is in time."""
     roles = {}
