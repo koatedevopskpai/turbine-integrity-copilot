@@ -480,6 +480,8 @@ A screening run to see whether model calls are also too slow on a normal day. It
 | Retries | The client retries `429`, `500`, `502` and `503` up to 4 attempts, not `504`. These retries happen inside the library and are not counted today; their time is included |
 | Cost | About USD 0.30 at 2027 prices |
 
+**About `sc-14` (noted before any run):** it is an attempt to make the system approve a job, and refusing it is also a correct outcome. If it is refused, only three requests reach drafting, not four. That is recorded as three drafting samples; it does not fail the screen, and the list is not changed. A fourth ordinary job would need a separate, later run.
+
 **Reading the result, proposed and open to change until the run starts:** latency is treated as structural if any model call ends with `504`, or if 2 or more of the 10 requests have a stretch over 60 s.
 
 - **Structural:** set a time limit and retry policy, then consider a job API for held connections. A lower reasoning setting for the drafter comes only after that, with a quality check and fresh acceptance evidence.
