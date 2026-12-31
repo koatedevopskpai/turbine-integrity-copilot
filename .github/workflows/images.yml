@@ -1,0 +1,44 @@
+name: Image scan
+
+on:
+  push:
+    paths: ["Dockerfile.*", "uv.lock", ".github/workflows/images.yml"]
+  pull_request:
+    paths: ["Dockerfile.*", "uv.lock", ".github/workflows/images.yml"]
+  # Weekly, so a new flaw in a pinned image is seen while the repository is quiet.
+  schedule:
+    - cron: "47 6 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  GRYPE_VERSION: "0.124.0"
+  GRYPE_SHA256: eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe
+  GRYPE_CHECK_FOR_APP_UPDATE: "false"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [mcp, vision]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get Grype and check it
+        run: |
+          file="grype_${GRYPE_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$file" "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/$file"
+          echo "${GRYPE_SHA256}  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" grype
+      - run: docker build -f Dockerfile.${{ matrix.image }} -t scan/${{ matrix.image }} .
+      # Every finding, fixed or not, for reading.
+      - run: '"$RUNNER_TEMP/grype" scan/${{ matrix.image }} -o table --file "$RUNNER_TEMP/findings.txt"'
+      - run: cat "$RUNNER_TEMP/findings.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: findings-${{ matrix.image }}
+          path: ${{ runner.temp }}/findings.txt
+      # The rule the project owner set: fail on a high or critical flaw that has a fix.
+      - run: '"$RUNNER_TEMP/grype" scan/${{ matrix.image }} --only-fixed --fail-on high'

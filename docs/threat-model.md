@@ -35,7 +35,7 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 | LLM01 Prompt Injection | Partly | Untrusted text escaped and marked as data; fixed workflow; code controls tested against a model that obeys the attacker (`tests/test_injection.py`); 14 simple text attacks and one image wording held live (`eval/experiments/injection-live.json`) | Attacks written by someone other than the builder; varied image attacks. A planted sentence in a record can be quoted, labelled as a record. A command avoiding the checked words can pass in the notes on gaps |
 | LLM02 Sensitive Information Disclosure | Partly | Logs and traces hold no questions or passages; image metadata removed; `.env`, keys and logs ignored by git | No redaction of text sent to Vertex; faces and number plates untouched; no retention rule or data protection assessment; any `records:read` token can read every asset's records |
 | LLM03 Excessive Agency | Partly | No send or submit step; MCP tools are read-only; steps come from the approved procedure in code; approval needs a signed scope (`tests/test_graph.py`, `tests/test_mcp.py`) | One person can both confirm the task and approve it; approvals are not stored durably; hold points are shown, not enforced |
-| LLM04 Supply Chain | Partly | Locked dependencies with a weekly audit and bill of materials; corpus documents pinned by SHA-256; blade dataset checked against its publisher's MD5 | Container images not scanned or pinned by digest; `uv` installed unpinned in the Dockerfiles; CI actions pinned by tag, not commit; the telemetry download is not checksummed; no branch protection on the current plan for a private repository |
+| LLM04 Supply Chain | Partly | Locked dependencies with a weekly audit and bill of materials; application images scanned weekly; images, CI actions, `uv` and telemetry files pinned (`tests/test_pins.py`); corpus documents pinned by SHA-256; blade dataset checked against its publisher's MD5 | High and critical flaws with no fix remain in the base image; the dashboard image is not scanned; the bill of materials omits operating system packages; no branch protection on the current plan for a private repository |
 | LLM05 Data and Model Poisoning | Partly | Fixed, pinned documents; synthetic records in git; no training or fine-tuning; retrieval scores checked in CI | No review or signing of new work records; committed embeddings are not verified against the model; a hosted model can change behind its name |
 | LLM06 Unbounded Consumption | Partly | Per request: model call, token and USD 0.25 cost limits; output limits; image size limits (`tests/test_cost.py`). Per client: inspection and tool call limits, a daily total for inspections, and a bounded task store (`tests/test_limits.py`, `tests/test_a2a.py`, `tests/test_mcp.py`) | Limits are held in memory, per instance, and reset on restart. No limit on request body size or on refused requests. No alert on spend outside the deployment budget |
 | LLM07 Misinformation | Partly | Safety text quoted from its source; summaries checked and labelled unverified; gaps stated; approval needed for work | Claim support not reviewed by a person at scale; procedure matching missed its threshold; blade inspection is not fit for decisions and its confidence is not calibrated |
@@ -56,14 +56,14 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 
 ## Order of work
 
-Ranked by likely harm against effort. Items 1 and 3 were done on 2026-12-31.
+Ranked by likely harm against effort. Items 1, 3 and 4 were done on 2026-12-31.
 
 | # | Action | Risk | Cost |
 |---|---|---|---|
 | 1 | Done: per-client rate limits on the Vision Inspector and MCP server, and a bounded task store | LLM06 | Code only |
 | 2 | A least-privilege service account for the container in place of the developer's credential | Credential exposure | A cloud setting, to be approved |
 | 3 | Done: one client cannot read another's A2A task | Access control | Code only |
-| 4 | Scan the container images; pin base images, actions and the telemetry download | LLM04 | Free tools, downloaded |
+| 4 | Done: scan the container images; pin base images, actions and the telemetry download | LLM04 | Free tools, downloaded |
 | 5 | Separate confirmer and approver; a durable approval record | LLM03 | Code; storage with deployment |
 | 6 | Redaction of personal data in text | LLM02 | Code; needs a decision on what counts |
 | 7 | Attacks by someone other than the builder | LLM01, LLM08 | A person's time |
