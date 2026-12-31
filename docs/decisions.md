@@ -297,13 +297,13 @@
 **Decision:**
 
 1. One 60 s budget for each timed stretch. Each model call gets only the time left, in place of its own 180 s deadline, with time held back to build a limited result.
-2. When the drafter or verifier is slow or fails, return a limited result: source passages, safety rules from code and, where the task is known, approved procedure steps. No generated summary is shown unverified in its place.
+2. When the drafter or verifier is slow or fails, return a limited result: source passages, hazard flags that are never weaker (all safety rules if planning failed and the task is unknown) and, where the task is known, approved procedure steps. No generated summary is shown unverified in its place.
 3. A circuit breaker: after repeated failures, go straight to the limited result for a while.
 4. Cover the earlier calls too. If planning fails, fall back to what code can decide, and ask the person for the task type of a job. If embedding fails, search by words only.
 5. Test by forcing failures, without waiting for a bad day.
 
 **Consequences:** the service can meet a time limit while the model service is failing, but a limited result is less useful than an answer, and it does not raise the share of full answers. A second model or provider might; it needs its own quality testing and a data-processing decision, and is not part of this decision. A job API remains optional: it frees connections and does not make results arrive sooner.
 
-**Sponsor decisions:** a clearly marked limited answer counts toward the 60 s and 99% rules; full answers have a separate 90% normal-day target; the two are reported separately; safety and approval behaviour is identical; fault tests and definitions are written before a rerun and not changed after results are seen.
+**Sponsor decisions:** a clearly marked limited answer counts toward the 60 s and 99% rules; full answers have a separate 90% normal-day target; the two are reported separately; approval behaviour is identical and hazard flags are never weaker; fault tests and definitions are written before a rerun and not changed after results are seen.
 
 **Pass marks:** in `success-criteria.md`, fixed before building. Call deadlines, the time held back and the breaker's thresholds are to be set while building and recorded here.

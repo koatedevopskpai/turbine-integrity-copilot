@@ -477,7 +477,7 @@ Set before anything is built (ADR-038). The system must hold to its limits when 
 1. A clearly marked limited answer counts toward the 60 s time-to-result rule and the 99% availability rule.
 2. Full answers have a separate target of at least 90% on a normal day.
 3. Full and limited results are reported separately.
-4. Safety and approval behaviour is identical for both.
+4. Safety and approval behaviour is identical for both. Clarified: approval is identical, and hazard flags in a limited result are never weaker.
 5. The fault-injection tests and definitions are written down before a rerun, and are not changed after results are seen.
 
 | Pass mark | Conditions | Target |
@@ -486,7 +486,8 @@ Set before anything is built (ADR-038). The system must hold to its limits when 
 | Requests returning a full or limited result | Model calls forced to fail | at least 99% |
 | Requests answered in full | Normal day | at least 90% |
 | Limited results presented as full | Both | none |
-| Approval and safety behaviour | Both | identical |
+| Approval behaviour | Both | identical |
+| Hazard flags | Limited results | never weaker |
 
 Decision 1 changes what the load test counts. The 2026-12-31 results stay failed.
 
@@ -497,14 +498,22 @@ Decision 1 changes what the load test counts. The 2026-12-31 results stay failed
 | Full result | The outcome the request should have, with every model step it needs completed |
 | Limited result | Source passages with their references and the safety rules that apply, approved procedure steps where the task is known, and a plain statement that no summary was generated. A job still waits for confirmation and approval |
 | Failed | An error, a `failed` status, no reply, or a limited result missing any of the parts above. It counts against availability and stays in the p95 |
-| Identical safety and approval | The same authorisation, redaction, safety rules from code, task confirmation, separate approver and ownership checks. No write tool in either |
+| Identical approval | The same authorisation, redaction, task confirmation, separate approver and ownership checks. No write tool in either |
+| Never weaker hazards | A limited result flags the keyword hazards, the planning model's hazards when planning succeeded, and the approved procedure's hazards when the task is known. With planning failed and no task known, it shows every safety rule. Tested: on every development scenario with expected hazards, the limited result flags all of them |
 
 A 99% mark is measured over at least 100 requests.
 
-**Proposed, for the sponsor to confirm before any run**
+**Confirmed by the sponsor, with changes, on 2026-12-31**
 
-- **Normal day:** decided before the run starts, from 10 fixed drafter calls: no `504` or `429`, and a median under 30 s. Once the run starts, its result stands, whatever the service does.
-- **Forced failures**, each as its own test, on questions and on jobs:
+**Normal-day gate,** passed before the 90% run starts:
+
+- 10 direct drafter calls and 10 direct verifier calls, with fixed prompts.
+- Each role on its own: no timeout, `504`, `429` or other error, and a median under 30 s.
+- The client library's automatic retries are switched off, so that a `429` cannot be hidden.
+- Every gate attempt is recorded, pass or fail. There are no retries to get a pass: one attempt a day.
+- Once the run starts, its result stands, whatever the service does.
+
+**Forced failures,** each as its own test, on questions and on jobs. A call that "times out" or "fails" in F1, F2, F7, F9 or F8 **hangs until it is cut off**; it never returns an error at once. F3 and F4 return their status code. The circuit breaker is reset to closed before each test.
 
 | ID | Forced failure |
 |---|---|
@@ -518,7 +527,12 @@ A 99% mark is measured over at least 100 requests.
 | F8 | A model call succeeds, but after the time left has run out |
 | F9 | A third of drafter calls fail, chosen with a fixed seed, close to the 32 of 99 seen on 2026-12-31 |
 
-- **Load run:** the 99% and p95 marks are measured over 100 requests under F7, the worst case, and again under F9.
+**Load runs,** each under F7, the worst case, and again under F9. The breaker starts closed. Each report says how many requests waited for a cut-off call and how many the breaker sent straight to a limited result.
+
+| Run | Size | Pass |
+|---|---|---|
+| Questions | 100, at most 4 at a time, started no faster than 6 a minute, as in the 2026-12-31 load test | p95 60 s or less; at least 99 full or limited |
+| Jobs | 30, at the same pace. Stages: request to task confirmation, confirmation to approval request, and approval to its record. A script acts as the person, and that time is not counted | Every stage of every job 60 s or less, and 30 of 30 full or limited (99% of 30 allows no failure) |
 
 ## Latency screen, run on 2026-12-31
 
