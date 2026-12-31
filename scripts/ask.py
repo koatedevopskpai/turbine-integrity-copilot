@@ -54,6 +54,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
     parser.add_argument("--asset", help="asset ID such as WT-01")
+    parser.add_argument("--job", action="store_true", help="this is a request for a job")
     parser.add_argument("--image", help="blade image ID, inspected by the Vision Inspector")
     parser.add_argument(
         "--mcp", help="run the searches over MCP: 'stdio', or a server URL with MCP_TOKEN set"
@@ -91,7 +92,12 @@ def ask(args: argparse.Namespace, connections: ExitStack) -> int:
     )
     config = {"configurable": {"thread_id": "cli"}}
     request = redaction.prepare(
-        {"question": args.question, "asset_id": args.asset, "image_id": args.image}
+        {
+            "question": args.question,
+            "asset_id": args.asset,
+            "image_id": args.image,
+            "is_job": args.job,
+        }
     )
     if request["redactions"]:
         print(f"Removed from the question before use: {request['redactions']}")

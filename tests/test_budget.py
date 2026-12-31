@@ -15,7 +15,7 @@ from turbine_integrity_copilot.llm import retry
 from turbine_integrity_copilot.llm.fake import ScriptedLLM
 
 # A one second budget stands in for 60 s; a hung call would take far longer.
-QUICK = Budgets(seconds=1.0, reserve=0.2, min_call=0.05)
+QUICK = Budgets(seconds=1.0, reserve=0.2, min_call=0.05, quick=0.2)
 HUNG = 30.0
 RATE_LIMITED = errors.APIError(429, {"error": {}}, httpx.Response(429))
 

@@ -61,14 +61,14 @@ def _resume(graph, decision, token=None, *, anonymous=False):
         return graph.invoke(Command(resume=decision), CONFIG)
 
 
-def _run(llm, *, asset="WT-01", budgets=None, question="Check the converter cabinet"):
+def _run(llm, *, asset="WT-01", budgets=None, question="Check the converter cabinet", search=None):
     graph = build_graph(
         llm,
         checkpointer=InMemorySaver(),
         authorise=AUTHORISE,
         budgets=budgets or Budgets(),
-        search_documents=_search,
-        search_work_orders=_search,
+        search_documents=search or _search,
+        search_work_orders=search or _search,
     )
     return graph, graph.invoke({"question": question, "asset_id": asset}, CONFIG)
 
@@ -218,26 +218,35 @@ def test_out_of_scope_and_unanswerable_stop_early():
     assert "not a turbine manufacturer's procedure" in unanswered["notice"]
 
 
-def test_model_errors_fail_closed_without_leaking_the_message():
-    _, result = _run(ScriptedLLM(_plan(), RuntimeError("secret-project-id")))
-    assert result["status"] == "failed"
-    assert result["reason"] == "retrieval: RuntimeError"
+def test_a_failed_planner_gives_a_limited_result_without_leaking_the_message():
+    _, result = _run(ScriptedLLM(RuntimeError("secret-project-id")))
+    assert result["status"] == "limited" and result["limited"] == "supervisor: RuntimeError"
+    assert "secret-project-id" not in str(result)
     assert "not a turbine manufacturer's procedure" in result["notice"]
 
 
-def test_reply_of_the_wrong_type_fails_closed_even_with_matching_fields():
+def test_a_plan_of_the_wrong_type_is_not_used_even_with_matching_fields():
     class WrongTypeLLM:
         def generate(self, role, system, prompt, schema):
-            lookalike = SimpleNamespace(**_plan().model_dump(), model_dump=_plan().model_dump)
+            fields = _plan(wants_work_order=True, task_type=TASK).model_dump()
+            lookalike = SimpleNamespace(**fields, model_dump=lambda: fields)
             return SimpleNamespace(
                 value=lookalike, model="bad", input_tokens=1, output_tokens=1, reasoning_tokens=0
             )
 
     _, result = _run(WrongTypeLLM())
-    assert result["status"] == "failed"
-    assert result["reason"] == "supervisor: TypeError"
-    assert "answer" not in result and "draft" not in result
-    assert "not a turbine manufacturer's procedure" in result["notice"]
+    assert result["limited"] == "supervisor: TypeError" and "__interrupt__" not in result
+    assert result["answer"]["quotes"] == [] and result["answer"]["work_order"] is None
+    assert result["draft"] is None
+
+
+def test_a_search_that_cannot_run_at_all_fails_closed_without_leaking_the_message():
+    def broken(*_args, **_kwargs):
+        raise RuntimeError("secret-path")
+
+    _, result = _run(ScriptedLLM(_plan(), QUERIES), search=broken)
+    assert result["status"] == "failed" and result["reason"] == "retrieval: RuntimeError"
+    assert "answer" not in result and "secret-path" not in str(result)
 
 
 def test_invalid_model_json_gives_a_limited_result_with_no_model_words():

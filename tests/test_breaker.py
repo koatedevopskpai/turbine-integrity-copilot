@@ -82,12 +82,21 @@ def test_only_failures_of_the_service_count(status, given, opens):
         breaker.check("drafter")
 
 
+def test_a_quick_step_counts_a_timeout_after_ten_seconds():
+    breaker, _ = _breaker()
+    for _ in range(3):
+        breaker.check("supervisor")
+        breaker.record("supervisor", "timeout", 10.0)
+    with pytest.raises(BreakerOpen):
+        breaker.check("supervisor")
+
+
 def test_steps_without_a_fallback_are_never_skipped():
     breaker, _ = _breaker()
     for _ in range(5):
-        breaker.check("supervisor")
-        breaker.record("supervisor", "429")
-    breaker.check("supervisor")
+        breaker.check("embedding")
+        breaker.record("embedding", "429")
+    breaker.check("embedding")
 
 
 def test_an_open_breaker_gives_a_limited_result_without_calling_the_model():

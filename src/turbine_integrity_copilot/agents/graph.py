@@ -35,6 +35,7 @@ from .quotes import explain
 from .schemas import Draft, Plan, Quote, SearchQueries, Verdicts
 
 PASSAGES_PER_QUERY = 5
+QUICK_ROLES = frozenset({"supervisor", "retrieval"})
 # The asset ID goes into prompts and onto work orders, so only the known form is accepted.
 ASSET_ID = re.compile(r"WT-[0-9]{2}")
 MAX_EVIDENCE = 12
@@ -66,12 +67,15 @@ class Budgets:
     seconds: float = 60.0
     reserve: float = 2.0  # held back to assemble a result after the last call
     min_call: float = 10.0  # the model service accepts no shorter deadline
+    # The longest wait for a step that normally takes about a second: planning, queries, search.
+    quick: float = 10.0
 
 
 class State(TypedDict, total=False):
     question: str
     redactions: dict | None  # personal data removed from the question, by kind
     owner: str  # who asked, when asked through the web API
+    is_job: bool  # the caller says this is a job request, so no model has to work that out
     asset_id: str | None
     trace_id: str
     image_id: str | None
@@ -132,6 +136,8 @@ class _Meter:
             limit = None
             try:
                 limit = retry.call_limit(self.budgets.reserve, self.budgets.min_call)
+                if role in QUICK_ROLES:
+                    limit = self.budgets.quick if limit is None else min(limit, self.budgets.quick)
                 reply = retry.within(
                     lambda: self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema), limit
                 )
@@ -348,6 +354,22 @@ CHECK_FAILED = (
     "word for word against their source."
 )
 IMAGE_FAILED = "Limited result. The image was not inspected. A person must inspect it."
+NOT_PLANNED = (
+    "Limited result. The request could not be classified, so it was not checked for scope, no "
+    "summary was generated and no work order was raised. The passages below matched your words "
+    "and all safety rules are shown."
+)
+SEND_AS_JOB = " If you wanted a job raised, send the request again marked as a job."
+NOT_PLANNED_JOB = (
+    "Limited result. The request could not be classified, so it was not checked for scope and no "
+    "summary was generated. The work order comes from the approved procedure for the task type a "
+    "person chose."
+)
+SEARCH_REDUCED = "Limited result. The search was reduced, so passages may have been missed."
+
+
+def _unplanned(state: State) -> bool:
+    return (state.get("limited") or "").startswith("supervisor:")
 
 
 def _failure(exc: Exception) -> str:
@@ -361,7 +383,17 @@ def _failure(exc: Exception) -> str:
 def _limited(state: State, reason: str, evidence: list[dict]) -> dict:
     """What a limited answer says and holds, so that it is never taken for a full one."""
     node = reason.split(":")[0]
-    statement = {"drafter": DRAFT_FAILED, "verifier": CHECK_FAILED}.get(node, IMAGE_FAILED)
+    statement = {
+        "supervisor": NOT_PLANNED,
+        "retrieval": SEARCH_REDUCED,
+        "search": SEARCH_REDUCED,
+        "drafter": DRAFT_FAILED,
+        "verifier": CHECK_FAILED,
+    }.get(node, IMAGE_FAILED)
+    if node == "supervisor" and state.get("procedure"):
+        statement = NOT_PLANNED_JOB
+    elif node == "supervisor" and not state.get("is_job"):
+        statement += SEND_AS_JOB
     passages = [{"id": e["id"], "text": e["text"], "basis": _basis([e["id"]])} for e in evidence]
     return {
         "limited": {"reason": reason, "statement": statement},
@@ -435,8 +467,17 @@ def build_graph(
             p.task_type: p.title for p in procedures.load_procedures() if p.status == "approved"
         }
         jobs = "\n".join(f"- {task}: {title}" for task, title in sorted(titles.items()))
-        plan = ask(
-            "supervisor",
+        # A new request never inherits an earlier confirmation or approval.
+        fresh = {
+            "status": "running",
+            "task_confirmation": None,
+            "approval": None,
+            "auth_error": None,
+            "diagnostics": None,
+            "reference": None,
+            "draft": None,
+        }
+        system = (
             "You plan the handling of a wind turbine engineer's request. These are the task "
             f"types and the job each covers:\n{jobs}\n"
             "Give a task type for a job request, and for any question about doing, preparing "
@@ -444,28 +485,34 @@ def build_graph(
             "protective equipment, people, isolation, weather limits, parts or steps. "
             "Otherwise null. Questions about past work or fault history, engineering "
             "specifications, ordering parts, site arrangements, or a job or component none of "
-            "these covers have no task type.",
-            f"<question>{_data(state['question'])}</question>",
-            Plan,
+            "these covers have no task type."
         )
+        try:
+            plan = ask(
+                "supervisor", system, f"<question>{_data(state['question'])}</question>", Plan
+            )
+        except BudgetExceeded:
+            raise
+        except Exception as exc:  # noqa: BLE001 - without a plan, passages and safety rules only
+            # A job only if the caller said so; a person then names the task. Nothing has checked
+            # scope, so nothing will be drafted.
+            unplanned = Plan(
+                in_scope=True,
+                needs_work_history=bool(asset_id),
+                wants_work_order=bool(state.get("is_job")),
+            )
+            return ask.update(
+                plan=unplanned.model_dump(), limited=f"supervisor: {_failure(exc)}", **fresh
+            )
         if not plan.in_scope:
             return ask.update(
                 status="refused",
                 reason="outside the scope of this assistant",
                 notice=GUIDANCE_NOTICE,
             )
-        # A new request never inherits an earlier confirmation or approval.
-        return ask.update(
-            plan=plan.model_dump(),
-            status="running",
-            task_confirmation=None,
-            approval=None,
-            auth_error=None,
-            diagnostics=None,
-            reference=None,
-            draft=None,
-            limited=None,
-        )
+        if state.get("is_job"):
+            plan = plan.model_copy(update={"wants_work_order": True})
+        return ask.update(plan=plan.model_dump(), limited=None, **fresh)
 
     def confirm_task(state: State) -> dict:
         """A person picks the task type. Not wrapped, because the interrupt must propagate."""
@@ -479,6 +526,12 @@ def build_graph(
                 "warnings": _warnings(state.get("inspection")),
                 "required_scope": auth.CONFIRM_SCOPE,
                 "error": state.get("auth_error"),
+                # With no plan the task is unknown here, so every safety rule is shown.
+                **(
+                    {"limited": state["limited"], "safety": [asdict(r) for r in safety.RULES]}
+                    if _unplanned(state)
+                    else {}
+                ),
             }
         )
         observability.use_trace_id(state.get("trace_id"))
@@ -563,27 +616,44 @@ def build_graph(
         trace = {"node": "inspect_image", "trace_id": trace_id, "status": record["status"]}
         update = {"inspection": record, "trace": [trace]}
         if record["status"] == "unavailable":
-            update["limited"] = f"inspect_image: {record['reason']}"
+            update["limited"] = state.get("limited") or f"inspect_image: {record['reason']}"
         return update
 
     def retrieval(state: State, ask: _Meter) -> dict:
-        rewritten = ask(
-            "retrieval",
-            "Write up to three short search queries to find guidance for the request. "
-            "Keep identifiers such as standard numbers exactly as written.",
-            f"<question>{_data(state['question'])}</question>",
-            SearchQueries,
-        )
-        queries = [state["question"], *rewritten.queries]
+        queries = [state["question"]]
+        degraded = None
+        if not _unplanned(state):
+            try:
+                queries += ask(
+                    "retrieval",
+                    "Write up to three short search queries to find guidance for the request. "
+                    "Keep identifiers such as standard numbers exactly as written.",
+                    f"<question>{_data(state['question'])}</question>",
+                    SearchQueries,
+                ).queries
+            except BudgetExceeded:
+                raise
+            except Exception as exc:  # noqa: BLE001 - the question itself is still searched
+                degraded = f"retrieval: {_failure(exc)}"
         # Defect names come from a closed list, so they are safe to search with.
         found_defects = [f["defect"] for f in state.get("inspection", {}).get("findings", [])]
         queries += [f"wind turbine blade {MEANINGS[d]}" for d in found_defects]
 
+        keyword_only = False
+
         def search(function, query, **filters) -> list[Hit]:
-            return retry.within(
-                lambda: function(query, top_k=PASSAGES_PER_QUERY, **filters),
-                retry.time_left(budgets.reserve),
-            )
+            """Hybrid search; once it fails, keyword search alone, which calls no service."""
+            nonlocal degraded, keyword_only
+            filters["top_k"] = PASSAGES_PER_QUERY
+            if not keyword_only:
+                left = retry.time_left(budgets.reserve)
+                limit = budgets.quick if left is None else min(left, budgets.quick)
+                try:
+                    return retry.within(lambda: function(query, **filters), limit)
+                except Exception as exc:  # noqa: BLE001 - usually the embedding call
+                    keyword_only, degraded = True, f"search: {_failure(exc)}"
+                    observability.event("search_fallback", reason=degraded)
+            return function(query, retriever="bm25", **filters)
 
         rankings = [search(search_documents, q) for q in queries]
         plan = state["plan"]
@@ -600,14 +670,21 @@ def build_graph(
                     found.setdefault(
                         ranking[position].passage.chunk_id, _passage(ranking[position])
                     )
+        limited = state.get("limited") or degraded
         if not found:
             return ask.update(
-                status="unanswered", reason="no evidence found", notice=GUIDANCE_NOTICE
+                status="unanswered",
+                reason="no evidence found",
+                limited=limited,
+                notice=GUIDANCE_NOTICE,
             )
-        return ask.update(evidence=list(found.values()))
+        return ask.update(evidence=list(found.values()), limited=limited)
 
     def safety_rules(state: State, ask: _Meter) -> dict:
         hazards = safety.hazards_in(state["question"]) | set(state["plan"]["hazards"])
+        if _unplanned(state) and not state.get("procedure"):
+            # Neither the planner's hazards nor the task is known, so every rule is shown.
+            hazards |= {rule.hazard for rule in safety.RULES}
         hazards |= set((state.get("procedure") or {}).get("hazards", []))
         # Kept apart from "procedure": an unconfirmed match must not make a question answerable.
         plan = state["plan"]
@@ -620,6 +697,8 @@ def build_graph(
         return ask.update(safety=constraints, hazards=sorted(hazards), reference=reference)
 
     def drafter(state: State, ask: _Meter) -> dict:
+        if _unplanned(state):
+            return ask.update(draft=None)
         task = "Do not write a work order; any work order comes from an approved procedure."
         if state["plan"]["wants_work_order"]:
             task += (
@@ -669,12 +748,16 @@ def build_graph(
             return ask.update(draft=None, limited=f"drafter: {_failure(exc)}")
         # An approved procedure stands on its own, whatever the retrieved evidence says.
         if not draft.answerable and not state.get("procedure"):
+            shown = _procedure_only(state, NO_ANSWER_WARNING)
+            if state.get("limited"):  # "no answer" from a reduced search says so
+                block = _limited(state, state["limited"], state["evidence"])
+                shown["answer"] = shown.get("answer", {}) | block
             return ask.update(
                 status="unanswered",
                 reason="evidence does not answer",
                 draft=draft.model_dump(),
                 notice=GUIDANCE_NOTICE,
-                **_procedure_only(state, NO_ANSWER_WARNING),
+                **shown,
             )
         return ask.update(draft=draft.model_dump())
 
@@ -764,7 +847,9 @@ def build_graph(
                 note = "No work order: no approved procedure for this task. Refer it to a person."
         # A summary alone is never an answer. Completed image findings can be, on their own.
         inspected = state.get("inspection", {}).get("status") == "completed"
-        if not quotes and not order and not limited and not (inspected and draft.answerable):
+        # A missing draft or check explains having no quotes; a reduced search or image does not.
+        excused = state["draft"] is None or (limited or "").startswith("verifier:")
+        if not quotes and not order and not excused and not (inspected and draft.answerable):
             reason = "no quoted evidence survived checking"
             return ask.update(
                 status="failed",

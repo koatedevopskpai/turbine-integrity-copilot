@@ -8,6 +8,7 @@ import logging
 import pytest
 from google.genai import types
 from langgraph.checkpoint.memory import InMemorySaver
+from test_graph import _search
 
 from turbine_integrity_copilot import observability
 from turbine_integrity_copilot.agents.graph import build_graph
@@ -108,12 +109,14 @@ def test_a_truncated_reply_is_named_as_such():
 
 def test_a_failed_model_call_logs_why_and_fails_closed(caplog):
     llm = ScriptedLLM(OutputTruncated("MAX_TOKENS", 8178))
-    graph = build_graph(llm, checkpointer=InMemorySaver())
+    graph = build_graph(
+        llm, checkpointer=InMemorySaver(), search_documents=_search, search_work_orders=_search
+    )
     with caplog.at_level(logging.INFO):
         result = graph.invoke(
             {"question": QUESTION, "asset_id": None}, {"configurable": {"thread_id": "f"}}
         )
-    assert result["reason"] == "supervisor: OutputTruncated"
+    assert result["limited"] == "supervisor: OutputTruncated"
     failed = [e for e in _records(caplog, EVENTS) if e.get("status") == "error"]
     assert failed and failed[0]["finish_reason"] == "MAX_TOKENS"
     assert failed[0]["output_tokens"] == 8178
