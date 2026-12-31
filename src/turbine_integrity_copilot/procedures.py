@@ -48,6 +48,18 @@ def task_types() -> list[str]:
     return sorted({p.task_type for p in load_procedures()})
 
 
+def job_descriptions() -> str:
+    """What each job contains, built from the approved procedures for the model that matches it."""
+    jobs = sorted(
+        (p for p in load_procedures() if p.status == "approved"), key=lambda p: p.task_type
+    )
+    return "\n".join(
+        f"- {p.task_type}: {p.title}\n  "
+        + " ".join(s.text for s in sorted(p.required_steps, key=lambda s: s.order))
+        for p in jobs
+    )
+
+
 def approved(task_type: str, asset_id: str, today: date | None = None) -> Procedure | None:
     """The one approved procedure in force, or None. Two in force is an error, not a choice."""
     today = today or datetime.now(UTC).date()

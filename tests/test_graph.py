@@ -551,3 +551,28 @@ def test_a_failed_quote_check_still_shows_the_matched_procedure():
 def test_an_unanswered_question_without_a_match_has_no_answer():
     result = _ask(task=None, draft=Draft(answerable=False, quotes=[]))
     assert result["status"] == "unanswered" and "answer" not in result
+
+
+def test_the_matcher_is_told_what_each_approved_job_contains():
+    seen = {}
+
+    class Recording(ScriptedLLM):
+        def generate(self, role, system, prompt, schema):
+            seen.setdefault(role, system)
+            return super().generate(role, system, prompt, schema)
+
+    _run(Recording(_plan(), QUERIES, ANSWER, Verdicts()))
+    approved = [p for p in procedures.load_procedures() if p.status == "approved"]
+    assert len(approved) == 6
+    for procedure in approved:
+        assert f"- {procedure.task_type}: {procedure.title}" in seen["supervisor"]
+        assert all(step.text in seen["supervisor"] for step in procedure.required_steps)
+    # A superseded version's own wording must not reach the model.
+    current = {step.text for p in approved for step in p.required_steps}
+    old = {
+        step.text
+        for p in procedures.load_procedures()
+        if p.status == "superseded"
+        for step in p.required_steps
+    } - current
+    assert old and not any(text in seen["supervisor"] for text in old)

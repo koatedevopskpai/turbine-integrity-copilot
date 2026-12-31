@@ -353,15 +353,12 @@ def build_graph(
         return node
 
     def supervisor(state: State, ask: _Meter) -> dict:
-        # The job titles tell the model what each task type covers.
-        titles = {
-            p.task_type: p.title for p in procedures.load_procedures() if p.status == "approved"
-        }
-        jobs = "\n".join(f"- {task}: {title}" for task, title in sorted(titles.items()))
+        # The approved procedures tell the model what each task type covers (plan A).
+        jobs = procedures.job_descriptions()
         plan = ask(
             "supervisor",
             "You plan the handling of a wind turbine engineer's request. These are the task "
-            f"types and the job each covers:\n{jobs}\n"
+            f"types, each with the steps of its approved procedure:\n{jobs}\n"
             "Give a task type for a job request, and for any question about doing, preparing "
             "for or meeting the conditions of one of these jobs: its checks, permits, "
             "protective equipment, people, isolation, weather limits, parts or steps. "
