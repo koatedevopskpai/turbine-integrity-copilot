@@ -33,10 +33,11 @@ def script(job: bool) -> ScriptedLLM:
     return ScriptedLLM(plan, QUERIES, ANSWER, Verdicts())
 
 
-def app_for(llm, checkpointer, **options):
+def app_for(llm, checkpointer, inspector=None, **options):
     graph = build_graph(
         llm,
         checkpointer=checkpointer,
+        inspector=inspector,
         authorise=auth.authoriser(VERIFIER),
         separate_duties=True,
         search_documents=_search,
