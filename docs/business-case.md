@@ -48,7 +48,7 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 
 ## Plan to meet the procedure threshold
 
-Status: proposed on 2026-12-31. Nothing in this section has been built or measured.
+Status: plans proposed on 2026-12-31; none built or measured when the targets below were set.
 
 The threshold is no wrong procedure, at least 90% of expected procedures shown and at least 90% correct declines, on at least 60 fresh cases. The one fresh run showed 40 of 48 (at least 44 needed), none wrong, and 12 of 12 declines ([success criteria](success-criteria.md)).
 
@@ -83,15 +83,43 @@ Lowering the threshold to fit the result is not one of the plans.
 3. If both together still fall short, build C.
 4. If C falls short, adopt D, and record it as a decision with the changed scoring rule.
 
-Each change is checked three times on the development questions (these 60, the earlier 20 and the agent scenarios). It goes forward only with no wrong procedure, at least 90% shown, at least 90% correct declines and no new scenario failures. Development results do not count towards acceptance.
+Each change is checked against the targets below. Development results do not count towards acceptance.
 
 Separately, if users need the missing content (rows 23, 30 and 37), a new procedure version adds it. That changes what the system holds, not how well it matches.
+
+### Targets
+
+Set by the project owner in the sponsor role on 2026-12-31, before any development run, and fixed for this round. A plan that misses them is not adjusted to fit; the feature stays built, not accepted.
+
+**Development**, for every plan: one fixed version, run three times, and every run must pass.
+
+| Measure | Target |
+|---|---|
+| Wrong procedure shown | None |
+| Expected procedure shown, on the 60 | At least 46 of 48 |
+| Correct declines, on the 60 | At least 11 of 12 |
+| 20 spot-check questions | No worse than 16 of 17 shown, none wrong, 3 of 3 declines |
+| Agent scenarios | No scenario that passed all three baseline runs fails an answer or check (baseline: `eval/experiments/procedure-matching.json`, 79 of 81) |
+| Average cost per request | At most USD 0.015, at 2026-12-30 prices |
+| Response time | Typical at most 10 s; slowest 5% at most 45 s |
+
+A service error fails its row in any run of the 20 or the 60. In the scenarios it is recorded separately and is not counted as a new failure.
+
+**Plan by plan**
+
+| Plan | Also required |
+|---|---|
+| A. Job contents | Job descriptions generated from the approved procedures, not written by hand |
+| B. Stronger model | All scenarios rerun; the model recorded in the results |
+| C. Matching step | Records why it chose a job, or none |
+| D. Ask the person | A separate decision record first. "Shown" includes being offered as a choice. At most three jobs plus "none of these", and no steps before the person picks. Asks on at most 9 of the 48 job questions. Asking where no procedure applies counts as a failed decline. Response time excludes the person's reply. A pause is accepted only when the expected job is offered, and only in future runs |
 
 ### Acceptance after the change
 
 - A new set of at least 60 questions, written by someone other than the builder. The 60 already run cannot be used again.
 - Before it is frozen, someone checks that each question names its job or has a clear signal for it, and that its procedure holds what is asked.
-- Thresholds and scoring rules are fixed before one run, with no reruns.
-- A person also judges whether each shown procedure holds what was asked. Only 13 of the 48 were both shown and answered, and the threshold does not measure usefulness. A threshold for this needs agreeing before the run.
+- One run, with no reruns. A service error fails its row.
+- No wrong procedure, at least 44 of 48 expected procedures shown and at least 11 of 12 correct declines.
+- At least 85% of the correctly shown procedures hold what was asked (41 of 48 if all are shown), judged by a person and not by Claude, which built the feature. "Partly" counts as no, and the judge is recorded.
 
 A full run of 60 cost USD 0.52 on 2026-12-30. Plan B, and any price change, would alter that.
