@@ -24,7 +24,7 @@ Mapped to the [OWASP Top 10 for LLM Applications 2026](https://github.com/GenAI-
 | Person to approval | Signed token | The issuer. Today that is a development signer, not a real identity |
 | Build to run | Dependencies, base images, datasets, documents | Partly pinned (LLM04) |
 
-Today the workflow runs from a command line on one machine. The Vision Inspector and MCP server have run on Cloud Run for one short, destroyed deployment. There is no web API or user interface.
+Today the workflow runs from a command line on one machine. The Vision Inspector and MCP server have run on Cloud Run for one short, destroyed deployment. A web API runs locally, with its state in Postgres; it has not been deployed. There is no user interface.
 
 ## OWASP mapping
 
@@ -34,7 +34,7 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 |---|---|---|---|
 | LLM01 Prompt Injection | Partly | Untrusted text escaped and marked as data; fixed workflow; code controls tested against a model that obeys the attacker (`tests/test_injection.py`); 14 simple text attacks and one image wording held live (`eval/experiments/injection-live.json`) | Attacks written by someone other than the builder; varied image attacks. A planted sentence in a record can be quoted, labelled as a record. A command avoiding the checked words can pass in the notes on gaps |
 | LLM02 Sensitive Information Disclosure | Partly | Logs and traces hold no questions or passages; image metadata removed; `.env`, keys and logs ignored by git | No redaction of text sent to Vertex; faces and number plates untouched; no retention rule or data protection assessment; any `records:read` token can read every asset's records |
-| LLM03 Excessive Agency | Partly | No send or submit step; MCP tools are read-only; steps come from the approved procedure in code; approval needs a signed scope (`tests/test_graph.py`, `tests/test_mcp.py`) | One person can both confirm the task and approve it; approvals are not stored durably; hold points are shown, not enforced |
+| LLM03 Excessive Agency | Partly | No send or submit step; MCP tools are read-only; steps come from the approved procedure in code; approval needs a signed scope (`tests/test_graph.py`, `tests/test_mcp.py`); through the web API the confirmer cannot approve and the record is stored (`tests/test_api.py`) | From the command line one person can still do both; the stored record can be changed by anyone with database access; hold points are shown, not enforced |
 | LLM04 Supply Chain | Partly | Locked dependencies with a weekly audit and bill of materials; application images scanned weekly; images, CI actions, `uv` and telemetry files pinned (`tests/test_pins.py`); corpus documents pinned by SHA-256; blade dataset checked against its publisher's MD5 | High and critical flaws with no fix remain in the base image; the dashboard image is not scanned; the bill of materials omits operating system packages; no branch protection on the current plan for a private repository |
 | LLM05 Data and Model Poisoning | Partly | Fixed, pinned documents; synthetic records in git; no training or fine-tuning; retrieval scores checked in CI | No review or signing of new work records; committed embeddings are not verified against the model; a hosted model can change behind its name |
 | LLM06 Unbounded Consumption | Partly | Per request: model call, token and USD 0.25 cost limits; output limits; image size limits (`tests/test_cost.py`). Per client: inspection and tool call limits, a daily total for inspections, and a bounded task store (`tests/test_limits.py`, `tests/test_a2a.py`, `tests/test_mcp.py`) | Limits are held in memory, per instance, and reset on restart. No limit on request body size or on refused requests. No alert on spend outside the deployment budget |
@@ -49,6 +49,8 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 |---|---|---|
 | A developer's Google credential is exposed | The local Vision Inspector container mounts the developer's application default credentials, read-only | A service account limited to calling Vertex. A compromised container could otherwise act as the developer |
 | A stolen or misused token | RS256, issuer, audience, expiry and scope checked (`tests/test_mcp.py`, `tests/test_a2a.py`) | No revocation or replay protection; a development signer whose key holder can be anyone |
+| One client reads another's web API request | Each request has an owner; others get "not found". A person with a confirm or approve scope can read any request (`tests/test_api.py`) | No per-asset or per-team limit on who may decide |
+| Question text and names kept in the database | Tokens are not stored (`tests/test_api_postgres.py`) | No retention period or deletion call |
 | One client reads another's A2A task | Found on 2026-12-31 and fixed: any authenticated client could list every task. Tasks are now held per token subject (`tests/test_a2a.py`) | Nothing known |
 | Traffic read or changed in transit | Local services use plain HTTP on the loopback address; Cloud Run provided TLS | TLS for any other deployment |
 | Public service URLs | The application checks tokens; instances were capped at 1 | Platform access control in front of the application |
@@ -56,7 +58,7 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 
 ## Order of work
 
-Ranked by likely harm against effort. Items 1, 3 and 4 were done on 2026-12-31.
+Ranked by likely harm against effort. Items 1, 3, 4 and 5 were done on 2026-12-31.
 
 | # | Action | Risk | Cost |
 |---|---|---|---|
@@ -64,7 +66,7 @@ Ranked by likely harm against effort. Items 1, 3 and 4 were done on 2026-12-31.
 | 2 | A least-privilege service account for the container in place of the developer's credential | Credential exposure | A cloud setting, to be approved |
 | 3 | Done: one client cannot read another's A2A task | Access control | Code only |
 | 4 | Done: scan the container images; pin base images, actions and the telemetry download | LLM04 | Free tools, downloaded |
-| 5 | Separate confirmer and approver; a durable approval record | LLM03 | Code; storage with deployment |
+| 5 | Done in the web API: separate confirmer and approver; a durable approval record | LLM03 | Code; storage with deployment |
 | 6 | Redaction of personal data in text | LLM02 | Code; needs a decision on what counts |
 | 7 | Attacks by someone other than the builder | LLM01, LLM08 | A person's time |
 

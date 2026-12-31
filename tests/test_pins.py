@@ -21,8 +21,10 @@ def test_every_container_image_is_pinned_by_digest():
         for line in _text(name).splitlines()
         if line.startswith("FROM ")
     ]
-    images += re.findall(r"^\s*image:\s*(\S+)", _text("compose.observability.yaml"), re.M)
-    assert len(images) == 3
+    for name in ("compose.observability.yaml", "compose.postgres.yaml"):
+        images += re.findall(r"^\s*image:\s*(\S+)", _text(name), re.M)
+    images += re.findall(r"^\s*image:\s*(\S+)", _text(".github/workflows/ci.yml"), re.M)
+    assert len(images) == 5
     assert all(re.search(r"@sha256:[0-9a-f]{64}$", image) for image in images)
 
 

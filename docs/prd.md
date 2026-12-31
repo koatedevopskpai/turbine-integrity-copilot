@@ -28,7 +28,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | FR-10 | Say so when the evidence does not answer the question | Built | `tests/test_graph.py` (behaviour only; refusal rate not yet measured) |
 | AG-01 | A fixed LangGraph workflow enforces model-call and token budgets | Built | `tests/test_graph.py` |
 | AG-03 | Cost budget per request, checked before each model call | Built | `tests/test_cost.py` |
-| AG-02 | Graph state survives a restart (Postgres checkpointer) | Planned | Resume test |
+| AG-02 | Graph state survives a restart (Postgres checkpointer) | Built. Used by the web API, not the command line | `tests/test_api_postgres.py` |
 | AG-04 | Case memory scoped by site and asset, with a write policy, retention and deletion | Planned | Isolation, poisoning and utility tests |
 | AG-05 | Tool-call budget | Planned | Budget tests |
 | A2A-01 | Vision Inspector runs as a separate A2A 1.0 service with an Agent Card | Built | `tests/test_a2a.py` |
@@ -45,8 +45,9 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | SEC-01 | Provider errors in evidence files are redacted | Built | `tests/test_smoke.py` |
 | SEC-02 | Resist direct and indirect injection through text, documents, metadata and images | Built, not accepted. Code controls are tested against a model that obeys the attacker, and 14 text attacks and one image wording held in live runs. The attacks were written by the builder; a command that avoids the checked words can still pass in the notes on gaps | `tests/test_injection.py`, `tests/test_a2a.py`; `eval/experiments/injection-live.json` |
 | SEC-03 | Redact personal data before model calls and logs | Planned. One part is built: metadata is removed from images before the vision model. Text redaction and people or number plates in pictures are not handled | Redaction tests; `tests/test_image_privacy.py` for image metadata |
-| SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Built for approval, MCP HTTP and A2A with signed tokens; no identity provider connected. No web API exists | `tests/test_graph.py`, `tests/test_mcp.py`, `tests/test_a2a.py` |
+| SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Built for the web API, MCP HTTP and A2A with signed tokens; no identity provider connected | `tests/test_api.py`, `tests/test_graph.py`, `tests/test_mcp.py`, `tests/test_a2a.py` |
 | SEC-05 | Dependency audit, image scan and software bill of materials | Built. All three run in CI, with one recorded exception. The bill of materials lists Python dependencies only (`docs/dependency-audit.md`) | `tests/test_pins.py`, `tests/test_dependency_exceptions.py`, CI scan results |
+| API-01 | Ask, read, confirm and approve over HTTP; each request has an owner, and the person who confirms the task cannot approve it | Built. Runs locally with a scripted model in tests; not yet run with live models or deployed | `tests/test_api.py`, `tests/test_api_postgres.py` |
 | SEC-06 | Limit requests per client on the services that spend money or memory, and keep each client's tasks separate | Built. Held in memory: reset on restart and not shared between instances | `tests/test_limits.py`, `tests/test_a2a.py`, `tests/test_mcp.py` |
 | FR-11 | Every terminal result (answered, refused, unanswered, failed) and approval request states that the guidance is not a manufacturer's procedure | Built | `tests/test_graph.py` |
 | FR-13 | Show obligations, values and steps only as whole-sentence quotes checked against the cited passage, or as verbatim approved procedure steps | Built | `tests/test_quotes.py` |

@@ -259,3 +259,10 @@
 - **Decision:** Pin each to exact content. Scan both application images with Grype, itself checked against a pinned SHA-256. Grype was chosen over Trivy because Trivy's releases and actions were compromised in March 2026. The project owner, in the sponsor role, set the rule: fail on a high or critical finding that has a fix.
 - **Consequences:** The build stays green while unfixed flaws exist, including two rated critical, so the findings need reading and not only the result. Pinned images must be moved by hand.
 
+## ADR-035: A web API with state in Postgres, and separate people to confirm and approve
+
+- **Status:** Accepted
+- **Context:** The workflow was a command-line program that lost a pending approval when it stopped, and one person could confirm a task and then approve the work order.
+- **Decision:** A small Starlette service over the same graph, with the LangGraph Postgres checkpointer. The request's owner is kept in the graph state; others get "not found" unless they may confirm or approve. Through the API, the person who confirmed cannot approve, which the project owner accepted on 2026-12-31. Tokens travel beside the graph and are not stored. Calls wait for the result.
+- **Limits:** One decision at a time per request is enforced in one process only, so two instances could race. The request limits for asking (20 a minute, 200 a day each, 500 a day in all) and other calls (60 a minute) are proposed values. No list, delete or retention call. Question text and names are stored.
+

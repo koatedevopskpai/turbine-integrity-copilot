@@ -50,7 +50,7 @@ A blind review of answer pairs found answers **often incomplete**, and some misl
 
 ## What is not built
 
-- A web API, a deployed workflow, an identity provider, and state that survives a restart.
+- A deployed workflow, a user interface and an identity provider. The [web API](#web-api) runs locally only.
 - Use of sensor data in the workflow. The sensor tool exists, but on two datasets ending in a fault its flags missed the failing part.
 - A person's check of the procedure shown beside an answer: a model matches it, and it can match the wrong one.
 - Injection resistance testing, personal-data redaction, dependency and image scanning.
@@ -95,6 +95,26 @@ It prints `AUTH_ISSUER` and `AUTH_JWKS` to set, then the token. **This is not a 
 | `turbine-workflow` | `task:confirm`, `work_order:approve` |
 | `turbine-mcp` | `documents:read`, `records:read`, `safety:read`, `procedures:read`, `telemetry:read` |
 | `turbine-vision` | `vision:inspect` |
+
+## Web API
+
+The workflow as a service, with its state in Postgres, so a pending approval survives a restart. Every call except `/health` needs a token for `turbine-workflow`, and the person who confirms a task cannot approve it.
+
+| Call | Scope |
+|---|---|
+| `POST /requests` | `requests:ask` |
+| `GET /requests/{id}` | `requests:read` (your own), or a confirm or approve scope |
+| `POST /requests/{id}/confirm` | `task:confirm` |
+| `POST /requests/{id}/approve` | `work_order:approve` |
+
+```bash
+uv sync --extra api
+export POSTGRES_PASSWORD=<choose one>
+docker compose -f compose.postgres.yaml up -d
+export DATABASE_URL=postgresql://turbine:$POSTGRES_PASSWORD@127.0.0.1:5433/turbine
+export AUTH_ISSUER=urn:turbine:dev-issuer AUTH_JWKS=.auth/jwks.json   # written by dev_token.py
+uv run python scripts/run_api.py
+```
 
 ## Blade inspection over A2A
 
