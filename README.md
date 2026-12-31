@@ -53,7 +53,7 @@ A blind review of answer pairs found answers **often incomplete**, and some misl
 - A deployed workflow, a user interface and an identity provider. The [web API](#web-api) runs locally only.
 - Use of sensor data in the workflow. The sensor tool exists, but on two datasets ending in a fault its flags missed the failing part.
 - A person's check of the procedure shown beside an answer: a model matches it, and it can match the wrong one.
-- Injection resistance testing, personal-data redaction, dependency and image scanning.
+- Redaction of personal data in text, and security testing by anyone independent. Injection tests, a dependency audit and an image scan run ([threat model](docs/threat-model.md)).
 - Multi-terabyte operation, pgvector or Qdrant. There is a [design](docs/large-scale-retrieval.md), not a system.
 - Anything on AWS or Kubernetes.
 
@@ -92,7 +92,7 @@ It prints `AUTH_ISSUER` and `AUTH_JWKS` to set, then the token. **This is not a 
 
 | Audience | Scopes |
 |---|---|
-| `turbine-workflow` | `task:confirm`, `work_order:approve` |
+| `turbine-workflow` | `requests:ask`, `requests:read`, `task:confirm`, `work_order:approve` |
 | `turbine-mcp` | `documents:read`, `records:read`, `safety:read`, `procedures:read`, `telemetry:read` |
 | `turbine-vision` | `vision:inspect` |
 
