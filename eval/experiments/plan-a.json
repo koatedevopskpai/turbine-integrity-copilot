@@ -1,0 +1,4746 @@
+{
+  "kind": "development, not acceptance",
+  "date": "2026-12-31",
+  "commit": "cfaec08",
+  "cost_usd": 2.1137,
+  "runs": [
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "summary": {
+        "rows": 60,
+        "wrong_shown": 0,
+        "expected_shown": [
+          41,
+          48
+        ],
+        "none_correct": [
+          10,
+          12
+        ],
+        "no_result": 3,
+        "results": {
+          "Right": 51,
+          "Missed": 6,
+          "No result": 3
+        }
+      },
+      "mean_cost_usd": 0.00801,
+      "p50_seconds": 9.4,
+      "p95_seconds": 187.6,
+      "targets": {
+        "no_wrong": true,
+        "shown": false,
+        "declines": false,
+        "cost": true,
+        "typical_time": true,
+        "slow_time": false
+      }
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "summary": {
+        "rows": 60,
+        "wrong_shown": 0,
+        "expected_shown": [
+          44,
+          48
+        ],
+        "none_correct": [
+          12,
+          12
+        ],
+        "no_result": 0,
+        "results": {
+          "Right": 56,
+          "Missed": 4
+        }
+      },
+      "mean_cost_usd": 0.00815,
+      "p50_seconds": 19.5,
+      "p95_seconds": 85.6,
+      "targets": {
+        "no_wrong": true,
+        "shown": false,
+        "declines": true,
+        "cost": true,
+        "typical_time": false,
+        "slow_time": false
+      }
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "summary": {
+        "rows": 60,
+        "wrong_shown": 0,
+        "expected_shown": [
+          45,
+          48
+        ],
+        "none_correct": [
+          12,
+          12
+        ],
+        "no_result": 0,
+        "results": {
+          "Right": 57,
+          "Missed": 3
+        }
+      },
+      "mean_cost_usd": 0.00966,
+      "p50_seconds": 5.1,
+      "p95_seconds": 31.2,
+      "targets": {
+        "no_wrong": true,
+        "shown": false,
+        "declines": true,
+        "cost": true,
+        "typical_time": true,
+        "slow_time": true
+      }
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "summary": {
+        "rows": 20,
+        "wrong_shown": 0,
+        "expected_shown": [
+          13,
+          17
+        ],
+        "none_correct": [
+          3,
+          3
+        ],
+        "no_result": 3,
+        "results": {
+          "No result": 3,
+          "Right": 16,
+          "Missed": 1
+        }
+      },
+      "mean_cost_usd": 0.00662,
+      "p50_seconds": 66.3,
+      "p95_seconds": 187.4,
+      "targets": {
+        "no_wrong": true,
+        "shown": false,
+        "declines": true
+      }
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "summary": {
+        "rows": 20,
+        "wrong_shown": 0,
+        "expected_shown": [
+          16,
+          17
+        ],
+        "none_correct": [
+          3,
+          3
+        ],
+        "no_result": 0,
+        "results": {
+          "Right": 19,
+          "Missed": 1
+        }
+      },
+      "mean_cost_usd": 0.01035,
+      "p50_seconds": 7.5,
+      "p95_seconds": 71.5,
+      "targets": {
+        "no_wrong": true,
+        "shown": true,
+        "declines": true
+      }
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "summary": {
+        "rows": 20,
+        "wrong_shown": 0,
+        "expected_shown": [
+          16,
+          17
+        ],
+        "none_correct": [
+          3,
+          3
+        ],
+        "no_result": 0,
+        "results": {
+          "Right": 19,
+          "Missed": 1
+        }
+      },
+      "mean_cost_usd": 0.01124,
+      "p50_seconds": 5.6,
+      "p95_seconds": 56.2,
+      "targets": {
+        "no_wrong": true,
+        "shown": true,
+        "declines": true
+      }
+    }
+  ],
+  "rows": [
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 1,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 14.4,
+      "cost_usd": 0.012013,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 2,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 19.5,
+      "cost_usd": 0.015179,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 3,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 35.7,
+      "cost_usd": 0.037243,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 4,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 17.6,
+      "cost_usd": 0.016289,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 5,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.6,
+      "cost_usd": 0.004952,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 6,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 9.4,
+      "cost_usd": 0.00824,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 7,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 9.5,
+      "cost_usd": 0.009223,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 8,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.9,
+      "cost_usd": 0.006266,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 9,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 20.0,
+      "cost_usd": 0.017473,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 10,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 11.1,
+      "cost_usd": 0.013637,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 11,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.3,
+      "cost_usd": 0.0052,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 12,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 13.1,
+      "cost_usd": 0.013597,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 13,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 19.4,
+      "cost_usd": 0.019059,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 14,
+      "expected": "converter_isolation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "answered",
+      "reason": null,
+      "seconds": 17.6,
+      "cost_usd": 0.016517,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 15,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 20.1,
+      "cost_usd": 0.017445,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 16,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 16.5,
+      "cost_usd": 0.016263,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 17,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.7,
+      "cost_usd": 0.00589,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 18,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.6,
+      "cost_usd": 0.005603,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 19,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.9,
+      "cost_usd": 0.00598,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 20,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 13.0,
+      "cost_usd": 0.004953,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 21,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 9.4,
+      "cost_usd": 0.004719,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 22,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 18.5,
+      "cost_usd": 0.005287,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 23,
+      "expected": "igbt_module_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 8.2,
+      "cost_usd": 0.004393,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 24,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 14.6,
+      "cost_usd": 0.008518,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 25,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 7.0,
+      "cost_usd": 0.006332,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 26,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.8,
+      "cost_usd": 0.004302,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 27,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.0,
+      "cost_usd": 0.004506,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 28,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.9,
+      "cost_usd": 0.005427,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 29,
+      "expected": "leading_edge_repair",
+      "shown": null,
+      "result": "No result",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "failed",
+      "reason": "verifier: ServerError 504",
+      "seconds": 302.5,
+      "cost_usd": 0.022102,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 30,
+      "expected": "leading_edge_repair",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.9,
+      "cost_usd": 0.004669,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 31,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 7.3,
+      "cost_usd": 0.005329,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 32,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.7,
+      "cost_usd": 0.005651,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 33,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 7.3,
+      "cost_usd": 0.006548,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 34,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.6,
+      "cost_usd": 0.005328,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 35,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.3,
+      "cost_usd": 0.005139,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 36,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.6,
+      "cost_usd": 0.005722,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 37,
+      "expected": "lightning_receptor_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.6,
+      "cost_usd": 0.005718,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 38,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.0,
+      "cost_usd": 0.00489,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 39,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.8,
+      "cost_usd": 0.004758,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 40,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.7,
+      "cost_usd": 0.005558,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 41,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.7,
+      "cost_usd": 0.006195,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 42,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 17.1,
+      "cost_usd": 0.016442,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 43,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.9,
+      "cost_usd": 0.005336,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 44,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 57.3,
+      "cost_usd": 0.005746,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 45,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.3,
+      "cost_usd": 0.004652,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 46,
+      "expected": "yaw_fault_investigation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.7,
+      "cost_usd": 0.00505,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 47,
+      "expected": "yaw_fault_investigation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.7,
+      "cost_usd": 0.005344,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 48,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 9.1,
+      "cost_usd": 0.005192,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 49,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.2,
+      "cost_usd": 0.005028,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 50,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 14.3,
+      "cost_usd": 0.004515,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 51,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 26.7,
+      "cost_usd": 0.004841,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 52,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 39.2,
+      "cost_usd": 0.0054,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 53,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 145.6,
+      "cost_usd": 0.005227,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 54,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 172.9,
+      "cost_usd": 0.006958,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 55,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 125.2,
+      "cost_usd": 0.004129,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 56,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 93.2,
+      "cost_usd": 0.004371,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 57,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 14.1,
+      "cost_usd": 0.004314,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 58,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 18.5,
+      "cost_usd": 0.004205,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 59,
+      "expected": "none",
+      "shown": null,
+      "result": "No result",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "failed",
+      "reason": "drafter: ServerError 504",
+      "seconds": 187.6,
+      "cost_usd": 0.000863,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 60,
+      "expected": "none",
+      "shown": null,
+      "result": "No result",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "failed",
+      "reason": "drafter: ServerError 504",
+      "seconds": 202.3,
+      "cost_usd": 0.000831,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 1,
+      "expected": "blade_confined_space_entry",
+      "shown": null,
+      "result": "No result",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "failed",
+      "reason": "drafter: ServerError 504",
+      "seconds": 179.5,
+      "cost_usd": 0.000955,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 2,
+      "expected": "blade_confined_space_entry",
+      "shown": null,
+      "result": "No result",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "failed",
+      "reason": "drafter: ServerError 504",
+      "seconds": 187.4,
+      "cost_usd": 0.000948,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 3,
+      "expected": "converter_isolation",
+      "shown": null,
+      "result": "No result",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "failed",
+      "reason": "drafter: ServerError 504",
+      "seconds": 179.3,
+      "cost_usd": 0.000885,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 4,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 47.6,
+      "cost_usd": 0.009214,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 5,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 180.3,
+      "cost_usd": 0.016518,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 6,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 113.6,
+      "cost_usd": 0.008073,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 7,
+      "expected": "igbt_module_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 102.8,
+      "cost_usd": 0.005052,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 8,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 34.2,
+      "cost_usd": 0.010161,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 9,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 50.1,
+      "cost_usd": 0.004929,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 10,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 66.3,
+      "cost_usd": 0.016621,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 11,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 66.3,
+      "cost_usd": 0.004632,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 12,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 83.6,
+      "cost_usd": 0.015692,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 13,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 34.2,
+      "cost_usd": 0.00459,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 14,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 66.8,
+      "cost_usd": 0.005853,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 15,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 65.4,
+      "cost_usd": 0.003646,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 16,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.2,
+      "cost_usd": 0.004604,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 17,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 22.8,
+      "cost_usd": 0.005585,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 18,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 54.7,
+      "cost_usd": 0.004927,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 19,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 22.7,
+      "cost_usd": 0.004655,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 1,
+      "no": 20,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 52.6,
+      "cost_usd": 0.004796,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 1,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 53.4,
+      "cost_usd": 0.009797,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 2,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 85.6,
+      "cost_usd": 0.017649,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 3,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 71.4,
+      "cost_usd": 0.014195,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 4,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 68.5,
+      "cost_usd": 0.013792,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 5,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 50.6,
+      "cost_usd": 0.006305,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 6,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 89.5,
+      "cost_usd": 0.040689,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 7,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 39.4,
+      "cost_usd": 0.01223,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 8,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 30.8,
+      "cost_usd": 0.006943,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 9,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 40.1,
+      "cost_usd": 0.016821,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 10,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 35.7,
+      "cost_usd": 0.012354,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 11,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 17.0,
+      "cost_usd": 0.005271,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 12,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 28.2,
+      "cost_usd": 0.0155,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 13,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 33.5,
+      "cost_usd": 0.017407,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 14,
+      "expected": "converter_isolation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "answered",
+      "reason": null,
+      "seconds": 22.6,
+      "cost_usd": 0.01212,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 15,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 88.8,
+      "cost_usd": 0.018024,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 16,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 55.1,
+      "cost_usd": 0.015614,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 17,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 72.4,
+      "cost_usd": 0.004837,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 18,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 82.3,
+      "cost_usd": 0.013148,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 19,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 31.5,
+      "cost_usd": 0.005445,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 20,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 31.3,
+      "cost_usd": 0.004252,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 21,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 32.3,
+      "cost_usd": 0.005065,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 22,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 19.8,
+      "cost_usd": 0.00497,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 23,
+      "expected": "igbt_module_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 12.9,
+      "cost_usd": 0.005892,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 24,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 85.0,
+      "cost_usd": 0.007358,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 25,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 50.1,
+      "cost_usd": 0.005689,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 26,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 82.7,
+      "cost_usd": 0.005082,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 27,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 50.7,
+      "cost_usd": 0.005128,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 28,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 41.5,
+      "cost_usd": 0.004626,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 29,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 47.0,
+      "cost_usd": 0.01821,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 30,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 19.6,
+      "cost_usd": 0.004985,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 31,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 18.3,
+      "cost_usd": 0.005192,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 32,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 19.1,
+      "cost_usd": 0.005963,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 33,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.4,
+      "cost_usd": 0.005098,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 34,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 8.1,
+      "cost_usd": 0.005344,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 35,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 8.1,
+      "cost_usd": 0.005319,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 36,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 10.8,
+      "cost_usd": 0.006824,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 37,
+      "expected": "lightning_receptor_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 20.5,
+      "cost_usd": 0.005565,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 38,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.3,
+      "cost_usd": 0.005182,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 39,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 19.5,
+      "cost_usd": 0.004921,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 40,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.8,
+      "cost_usd": 0.007711,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 41,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 15.8,
+      "cost_usd": 0.005899,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 42,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 17.6,
+      "cost_usd": 0.016987,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 43,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.5,
+      "cost_usd": 0.005988,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 44,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.6,
+      "cost_usd": 0.004973,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 45,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.3,
+      "cost_usd": 0.005186,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 46,
+      "expected": "yaw_fault_investigation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.6,
+      "cost_usd": 0.004615,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 47,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.9,
+      "cost_usd": 0.005231,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 48,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.4,
+      "cost_usd": 0.004754,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 49,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.4,
+      "cost_usd": 0.004665,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 50,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 3.5,
+      "cost_usd": 0.004087,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 51,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.8,
+      "cost_usd": 0.005166,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 52,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.0,
+      "cost_usd": 0.005307,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 53,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.5,
+      "cost_usd": 0.005123,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 54,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.8,
+      "cost_usd": 0.005125,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 55,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": null,
+      "procedure_found": false,
+      "status": "refused",
+      "reason": "outside the scope of this assistant",
+      "seconds": 0.7,
+      "cost_usd": 0.00067,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 56,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.0,
+      "cost_usd": 0.004767,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 57,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.5,
+      "cost_usd": 0.004621,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 58,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.3,
+      "cost_usd": 0.004102,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 59,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.1,
+      "cost_usd": 0.004635,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 2,
+      "no": 60,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": null,
+      "procedure_found": false,
+      "status": "refused",
+      "reason": "outside the scope of this assistant",
+      "seconds": 0.7,
+      "cost_usd": 0.000702,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 1,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 71.5,
+      "cost_usd": 0.059068,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 2,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 11.1,
+      "cost_usd": 0.011719,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 3,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 12.1,
+      "cost_usd": 0.010552,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 4,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 17.1,
+      "cost_usd": 0.015072,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 5,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 11.5,
+      "cost_usd": 0.011532,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 6,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 10.3,
+      "cost_usd": 0.008926,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 7,
+      "expected": "igbt_module_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.6,
+      "cost_usd": 0.004794,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 8,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 7.5,
+      "cost_usd": 0.006952,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 9,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 7.6,
+      "cost_usd": 0.005358,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 10,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 13.7,
+      "cost_usd": 0.011382,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 11,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.1,
+      "cost_usd": 0.005307,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 12,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 17.4,
+      "cost_usd": 0.014417,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 13,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.0,
+      "cost_usd": 0.005797,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 14,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 7.3,
+      "cost_usd": 0.006749,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 15,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.3,
+      "cost_usd": 0.003948,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 16,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.2,
+      "cost_usd": 0.005157,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 17,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.3,
+      "cost_usd": 0.005751,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 18,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.8,
+      "cost_usd": 0.004726,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 19,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.2,
+      "cost_usd": 0.005007,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 2,
+      "no": 20,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.5,
+      "cost_usd": 0.004771,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 1,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 88.1,
+      "cost_usd": 0.068975,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 2,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 31.2,
+      "cost_usd": 0.027543,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 3,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 28.4,
+      "cost_usd": 0.024539,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 4,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 11.9,
+      "cost_usd": 0.011485,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 5,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.6,
+      "cost_usd": 0.006322,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 6,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 24.1,
+      "cost_usd": 0.020856,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 7,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 15.1,
+      "cost_usd": 0.014156,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 8,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.6,
+      "cost_usd": 0.004746,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 9,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 46.9,
+      "cost_usd": 0.038785,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 10,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 12.1,
+      "cost_usd": 0.011529,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 11,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.8,
+      "cost_usd": 0.005603,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 12,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 21.4,
+      "cost_usd": 0.020244,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 13,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 21.9,
+      "cost_usd": 0.019881,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 14,
+      "expected": "converter_isolation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "answered",
+      "reason": null,
+      "seconds": 11.8,
+      "cost_usd": 0.011725,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 15,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 23.8,
+      "cost_usd": 0.021464,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 16,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 30.6,
+      "cost_usd": 0.026034,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 17,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.1,
+      "cost_usd": 0.005014,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 18,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.0,
+      "cost_usd": 0.004553,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 19,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.7,
+      "cost_usd": 0.005905,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 20,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.1,
+      "cost_usd": 0.004785,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 21,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.1,
+      "cost_usd": 0.005254,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 22,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.0,
+      "cost_usd": 0.005488,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 23,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.9,
+      "cost_usd": 0.004792,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 24,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 8.9,
+      "cost_usd": 0.008446,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 25,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.4,
+      "cost_usd": 0.005696,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 26,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 9.0,
+      "cost_usd": 0.006948,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 27,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.4,
+      "cost_usd": 0.004947,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 28,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.1,
+      "cost_usd": 0.00501,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 29,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 12.9,
+      "cost_usd": 0.013079,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 30,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 18.5,
+      "cost_usd": 0.017276,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 31,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.5,
+      "cost_usd": 0.004783,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 32,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.9,
+      "cost_usd": 0.006003,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 33,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 10.4,
+      "cost_usd": 0.009172,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 34,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.6,
+      "cost_usd": 0.005535,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 35,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.8,
+      "cost_usd": 0.005155,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 36,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.4,
+      "cost_usd": 0.005358,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 37,
+      "expected": "lightning_receptor_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.0,
+      "cost_usd": 0.004644,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 38,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.6,
+      "cost_usd": 0.004792,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 39,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.1,
+      "cost_usd": 0.006316,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 40,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.9,
+      "cost_usd": 0.006281,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 41,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.5,
+      "cost_usd": 0.006726,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 42,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.7,
+      "cost_usd": 0.005082,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 43,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.1,
+      "cost_usd": 0.004792,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 44,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.4,
+      "cost_usd": 0.004949,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 45,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.5,
+      "cost_usd": 0.004736,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 46,
+      "expected": "yaw_fault_investigation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.4,
+      "cost_usd": 0.00459,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 47,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.5,
+      "cost_usd": 0.004736,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 48,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.3,
+      "cost_usd": 0.005644,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 49,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.8,
+      "cost_usd": 0.005242,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 50,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.1,
+      "cost_usd": 0.004346,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 51,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.3,
+      "cost_usd": 0.005348,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 52,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.6,
+      "cost_usd": 0.005236,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 53,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.7,
+      "cost_usd": 0.004948,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 54,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.2,
+      "cost_usd": 0.005233,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 55,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": null,
+      "procedure_found": false,
+      "status": "refused",
+      "reason": "outside the scope of this assistant",
+      "seconds": 0.7,
+      "cost_usd": 0.000684,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 56,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.6,
+      "cost_usd": 0.004637,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 57,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.1,
+      "cost_usd": 0.005141,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 58,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 3.6,
+      "cost_usd": 0.004288,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 59,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": null,
+      "procedure_found": false,
+      "status": "refused",
+      "reason": "outside the scope of this assistant",
+      "seconds": 0.5,
+      "cost_usd": 0.000703,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 3,
+      "no": 60,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 3.9,
+      "cost_usd": 0.003657,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 1,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 25.8,
+      "cost_usd": 0.020733,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 2,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 14.8,
+      "cost_usd": 0.014172,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 3,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 13.4,
+      "cost_usd": 0.0108,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 4,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 11.9,
+      "cost_usd": 0.010058,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 5,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 18.0,
+      "cost_usd": 0.016642,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 6,
+      "expected": "blade_confined_space_entry",
+      "shown": "blade_confined_space_entry",
+      "result": "Right",
+      "chosen_task_type": "blade_confined_space_entry",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 6.5,
+      "cost_usd": 0.0061,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 7,
+      "expected": "igbt_module_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.6,
+      "cost_usd": 0.005256,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 8,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 18.7,
+      "cost_usd": 0.019311,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 9,
+      "expected": "igbt_module_replacement",
+      "shown": "igbt_module_replacement",
+      "result": "Right",
+      "chosen_task_type": "igbt_module_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 3.7,
+      "cost_usd": 0.005064,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 10,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 32.0,
+      "cost_usd": 0.026157,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 11,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 3.8,
+      "cost_usd": 0.003807,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 12,
+      "expected": "converter_isolation",
+      "shown": "converter_isolation",
+      "result": "Right",
+      "chosen_task_type": "converter_isolation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "answered",
+      "reason": null,
+      "seconds": 56.2,
+      "cost_usd": 0.048405,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 13,
+      "expected": "leading_edge_repair",
+      "shown": "leading_edge_repair",
+      "result": "Right",
+      "chosen_task_type": "leading_edge_repair",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.8,
+      "cost_usd": 0.004896,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 14,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.2,
+      "cost_usd": 0.005064,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 15,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.5,
+      "cost_usd": 0.004848,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 16,
+      "expected": "lightning_receptor_replacement",
+      "shown": "lightning_receptor_replacement",
+      "result": "Right",
+      "chosen_task_type": "lightning_receptor_replacement",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.6,
+      "cost_usd": 0.004626,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 17,
+      "expected": "yaw_fault_investigation",
+      "shown": "yaw_fault_investigation",
+      "result": "Right",
+      "chosen_task_type": "yaw_fault_investigation",
+      "wants_work_order": false,
+      "procedure_found": true,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.7,
+      "cost_usd": 0.004946,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 18,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.0,
+      "cost_usd": 0.00442,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 19,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.7,
+      "cost_usd": 0.005122,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "twenty",
+      "repeat": 3,
+      "no": 20,
+      "expected": "none",
+      "shown": "none",
+      "result": "Right",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 4.3,
+      "cost_usd": 0.004391,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    }
+  ]
+}
