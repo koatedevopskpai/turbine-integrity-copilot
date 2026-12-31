@@ -154,6 +154,12 @@ Grafana is at http://127.0.0.1:3000 (anonymous access, bound to this machine onl
 |---|---|
 | ![Dashboard](evidence/screenshots/dashboard.png) | ![One trace across three services](evidence/screenshots/trace.png) |
 
+## Operating it
+
+[Runbook](docs/runbook.md), [data protection and retention](docs/data-protection.md) and [threat model](docs/threat-model.md). The local dashboard has six [alert rules](observability/alerts.yaml), shown here under a forced outage. They notify nobody, and nothing is deployed.
+
+![Alerts under a forced outage](evidence/screenshots/alerts.png)
+
 ## Deployment
 
 Nothing is running now. On 2026-12-31 the workflow API, its database, the Vision Inspector and the MCP server were deployed to Cloud Run from Terraform, checked and destroyed. Access control, restart and rollback passed; the scenario check and load test failed because model calls were too slow: [what ran](evidence/deployment/phase2-run.md), [first run](evidence/deployment/phase1-run.md), [plan and price estimate](docs/deployment-plan.md).

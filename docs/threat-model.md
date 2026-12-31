@@ -55,6 +55,9 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 | Traffic read or changed in transit | Local services use plain HTTP on the loopback address; Cloud Run provided TLS | TLS for any other deployment |
 | Public service URLs | The application checks tokens; instances were capped at 1 | Platform access control in front of the application |
 | Local dashboard | Grafana allows anonymous access, bound to the loopback address | Not for a shared host |
+| The model service is slow or down | 60 s budget, own retries, circuit breakers and limited results, with no model text where drafting failed (`tests/test_budget.py`, `tests/test_fallbacks.py`) | No deployed load run; alerts notify nobody |
+| Planning fails on an out-of-scope request | Passages and safety rules only; nothing drafted or written (`tests/test_fallbacks.py`) | No scope check in that state; accepted for now |
+| A caller marks a question as a job | A person still chooses the task and another approves (`tests/test_job_flag.py`) | Marking is not limited to a role |
 
 ## Order of work
 
