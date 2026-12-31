@@ -387,3 +387,17 @@
 **Consequences:** a local run does not include Postgres, the tool server's rate limit, Cloud Run or the network to them, so it does not replace a deployed load test. No image is sent, so the vision call is not exercised. The recorded cost leaves out calls that were cut off.
 
 **Added to ADR-043 before the first F9 run (2026-12-31):** a paid run has a hard spending cap (`--cap-usd`), and a run that reaches it does not pass. The report counts the service's own calls, errors and durations apart from the forced failures. Embedding calls and calls that never return are not in the spend figure.
+
+## ADR-044: how the normal-day gate is run
+
+**Date:** 2026-12-31. **Decided by:** Claude, before any run; the gate itself is the sponsor's, in `success-criteria.md`.
+
+**Decision:**
+
+- The prompts are the workflow's own, built once with keyword search for the first 10 development questions and committed (`eval/normal_day_prompts.json`).
+- One attempt per call: neither the client library nor our retry policy tries again.
+- A call is cut off at 60 s, the whole budget of a request, and counted as a timeout.
+- Drafter and verifier calls alternate, one at a time. The day is the UTC date.
+- The result file is created before the first call, so an interrupted run still uses the day's attempt.
+
+**Consequences:** the verifier prompts carry two short claims, so they may be quicker than checking a real draft. The gate covers the large model only: planning, query writing and embedding are not tested.
