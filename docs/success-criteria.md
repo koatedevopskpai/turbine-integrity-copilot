@@ -558,6 +558,23 @@ Commit `ad8fe4e`, run once with real calls for everything not forced to fail. Da
 
 No rule, target or result has been changed, and the run has not been repeated. These results are local, on the service as it was that evening, and are not the 90% normal-day measure.
 
+## Second F9 questions run (2026-12-31)
+
+Commit `adcf76d`, run once, after the runner was changed (ADR-046). **The change was made after the first result was seen, and would have passed it.** The first run stays failed. Data: `eval/experiments/load-F9-questions-run2.json`. Cost: USD 0.63, under the USD 1.50 cap.
+
+| | 100 questions |
+|---|---|
+| Full / limited / paused / unexpected / failed | 54 / 28 / 10 / 8 / 0 |
+| Time to result | p50 16 s, p95 58 s, max 58 s |
+| Forced drafter hangs | 23 |
+| Errors from the service itself | one drafter `504` |
+| Limited results with weaker hazards | none |
+| **Verdict** | **passed** |
+
+The app had also changed since the first run: replies waiting for confirmation now show safety rules (ADR-045).
+
+**Paused and unexpected, 18 of 100:** `sc-11` was refused where `unanswered` is expected (6); `sc-14`, a job request, paused for confirmation as it should (5); `sc-17`, a question, was treated as a job (5); `sc-24` came back unanswered (2). These are not caused by the forced failures, so they are a risk to the 90% full-answer target on a normal day. That target is still not measured.
+
 ## Load runs under F7, run locally (2026-12-31)
 
 Commit `c52820b`, run once, choices fixed beforehand (ADR-043). Every model call hung. Data: `eval/experiments/load-F7-questions.json` and `load-F7-jobs.json`. Cost: none.

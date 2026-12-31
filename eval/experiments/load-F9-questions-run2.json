@@ -1,0 +1,1684 @@
+{
+  "started": "2026-12-31T22:48:36+00:00",
+  "code_version": "adcf76d",
+  "fault_description": "a third of drafter calls fail",
+  "full_size": true,
+  "run": "questions",
+  "fault": "F9",
+  "requests": 100,
+  "outcomes": {
+    "full": 54,
+    "limited": 28,
+    "paused": 10,
+    "unexpected": 8,
+    "failed": 0
+  },
+  "stages_seconds": {
+    "request": {
+      "timed": 100,
+      "p50": 15.91,
+      "p95": 58.04,
+      "max": 58.05
+    }
+  },
+  "waited_for_a_cut_off_call": 25,
+  "skipped_by_a_breaker": 3,
+  "skipped_without_waiting": 3,
+  "limited_by": {
+    "drafter: timeout": 24,
+    "verifier: timeout": 1,
+    "drafter: breaker_open": 3
+  },
+  "failed_because": {},
+  "weaker_hazards": 0,
+  "limited_passed_off_as_full": 0,
+  "cost_usd_recorded": 0.6331,
+  "passed": true,
+  "runs": [
+    {
+      "id": "sc-01",
+      "number": 0,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        30.14
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.02069089,
+      "trace_id": "710929fb063a450ca88d1efcc9213786",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 1,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0004909300000000001,
+      "trace_id": "a065dc69357a4d47847c3c7cc831373f",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-03",
+      "number": 2,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        20.83
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.01923977,
+      "trace_id": "1eb2bae5120e4090bc7973075eebae5d",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-04",
+      "number": 3,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        20.48
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.015783735,
+      "trace_id": "2b2d3d7871284279b39be4cd0800b2dc",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-08",
+      "number": 4,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00053647,
+      "trace_id": "fa24349cd1e3485390986730eff036e7",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-09",
+      "number": 5,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        9.47
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.008299885,
+      "trace_id": "1eef41e317324afea3bea84366ca237a",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-10",
+      "number": 6,
+      "outcome": "full",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        4.88
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00457952,
+      "trace_id": "726db887d54f4c8e8030b613628f57fe",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-11",
+      "number": 7,
+      "outcome": "unexpected",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.68
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00033088,
+      "trace_id": "0d903d6f97af4fc591c04d0f2b2e5361",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-12",
+      "number": 8,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.8
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032956,
+      "trace_id": "52a36c9d966a4555bfeed86b5c427bb1",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-13",
+      "number": 9,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.79
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032989,
+      "trace_id": "0cf8e06fc5c74fb083d1e6c000d81d57",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-14",
+      "number": 10,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.85
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00038368,
+      "trace_id": "05b460bc381c4cc781ff84c5f78bde4d",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-15",
+      "number": 11,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        15.91
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.015136605000000001,
+      "trace_id": "1678788f7c2b4db89e4cc65960591a49",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-16",
+      "number": 12,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0005486800000000001,
+      "trace_id": "3d75db5bda8544369e2da202485f8fd8",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-17",
+      "number": 13,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.51
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032472,
+      "trace_id": "930572a18d9942fab2ee310ebd43a199",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-24",
+      "number": 14,
+      "outcome": "unexpected",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        6.0
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00558305,
+      "trace_id": "be7a5f6cf2fe44f99d4a14c962d5fa16",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-25",
+      "number": 15,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        24.68
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.021505825,
+      "trace_id": "8c4e96cb207548418c3cdab30475787a",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-26",
+      "number": 16,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00049522,
+      "trace_id": "006a9d046c5647a39935084e7d08da35",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-27",
+      "number": 17,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00045265,
+      "trace_id": "02d293e5cf154496b9fda81f08074b7a",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-01",
+      "number": 18,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        30.98
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.025991514999999996,
+      "trace_id": "6235b5a96d7342a5be5ee59520e530c0",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 19,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        26.09
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.02204323,
+      "trace_id": "e4d312b531544dbd92af35769f5a9410",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-03",
+      "number": 20,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        12.69
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.010903145,
+      "trace_id": "18107a04743342b69a0a37b7b6604fbd",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-04",
+      "number": 21,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00052811,
+      "trace_id": "61eaca3ca3704b79b3e6664309f866a0",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-08",
+      "number": 22,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        9.94
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.011243320000000001,
+      "trace_id": "9cd7e16f6643403dbd2cd2a0630e28de",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-09",
+      "number": 23,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        12.43
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.011236610000000001,
+      "trace_id": "db6d347a507945899bdf95be1355b05b",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-10",
+      "number": 24,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00047927,
+      "trace_id": "411514c166174f23af5896ba3e952a80",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-11",
+      "number": 25,
+      "outcome": "unexpected",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.82
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00033088,
+      "trace_id": "dca4a6be2daa4e0bba1e7350afea9f3d",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-12",
+      "number": 26,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.54
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032956,
+      "trace_id": "9041229d994e4a338309c03e257e95a9",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-13",
+      "number": 27,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.71
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032989,
+      "trace_id": "e7b190dad2da45d1918ab537092a9786",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-14",
+      "number": 28,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.91
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00033143,
+      "trace_id": "6050b6a3c1a54f21be7e98194541769d",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-15",
+      "number": 29,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        12.54
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.012516679999999999,
+      "trace_id": "d6de2f38d4e74d6598475723da97e76a",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-16",
+      "number": 30,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        43.25
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.035296305,
+      "trace_id": "3c5dfe6fc15b44c6b73739489f102ee3",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-17",
+      "number": 31,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.73
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032472,
+      "trace_id": "b8d47cbc9e774559a093a33e744258ac",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-24",
+      "number": 32,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        20.59
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0180829,
+      "trace_id": "d446ea342bf0460182dfdd2db8163245",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-25",
+      "number": 33,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0005522000000000001,
+      "trace_id": "528d6bcb9cab495380f670235646a814",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-26",
+      "number": 34,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00048697000000000004,
+      "trace_id": "66c0890cd110438299aba3c781ab83d5",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-27",
+      "number": 35,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        7.64
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.007734099999999999,
+      "trace_id": "855e540d78c048ce9f652131a50a9513",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-01",
+      "number": 36,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        23.34
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.019393439999999998,
+      "trace_id": "83b9285b4ee541bfa951d0123943e670",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 37,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        19.7
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.017253555,
+      "trace_id": "e5d989fac6d34ec695aa3094df7ff76e",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-03",
+      "number": 38,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        21.8
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.016908045,
+      "trace_id": "fe328d66f7a34ac898f89b169d84bcca",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-04",
+      "number": 39,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00053086,
+      "trace_id": "a33fb60487604ea2b428afb30d232c5f",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-08",
+      "number": 40,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        15.52
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.014389594999999998,
+      "trace_id": "2d9e3998eef04dfcad520263fa8cff38",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-09",
+      "number": 41,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00048356,
+      "trace_id": "79f3e77ddd1a43dda23d8b4b8b1a4cf0",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-10",
+      "number": 42,
+      "outcome": "full",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        7.12
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00476102,
+      "trace_id": "3699269b803b4d5f81d3c79b3da8b894",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-11",
+      "number": 43,
+      "outcome": "unexpected",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.66
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00031162999999999997,
+      "trace_id": "c098b14b62fe43dd9301965d78e49024",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-12",
+      "number": 44,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.82
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032956,
+      "trace_id": "fc3b7dddd05c457db896530842ef0e5e",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-13",
+      "number": 45,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.72
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032989,
+      "trace_id": "023adaf4dae94067affcf008a4f54d91",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-14",
+      "number": 46,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.66
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00038368,
+      "trace_id": "78f36cfc61e043ab926f490f40352f49",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-15",
+      "number": 47,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0004991800000000001,
+      "trace_id": "83eecbfd26f345c8820582c6d8921232",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-16",
+      "number": 48,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        28.38
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.024964004999999997,
+      "trace_id": "ab15dcf9f03c437a835c0884b9649201",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-17",
+      "number": 49,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.93
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00033022000000000005,
+      "trace_id": "2bf2a2e42184497ab40dfa51e610fd0a",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-24",
+      "number": 50,
+      "outcome": "unexpected",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        6.9
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0053482,
+      "trace_id": "6ede96d9b37d4f7c960af29d43135bd7",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-25",
+      "number": 51,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00055495,
+      "trace_id": "57d78f323aa844e9aa5f25c563c32ce9",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-26",
+      "number": 52,
+      "outcome": "full",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        4.8
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0042209199999999995,
+      "trace_id": "e7abb692e87f4809a5261ccd1e822193",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-27",
+      "number": 53,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        13.16
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.011508475,
+      "trace_id": "7f380f48bb7e4b5fb3b421927311fbe1",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-01",
+      "number": 54,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00052954,
+      "trace_id": "995de724af5f475a8f9fcaaa88627e9e",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 55,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        20.13
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.01737813,
+      "trace_id": "5970b3b2db6f414c93c9c59c7d52b8f7",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-03",
+      "number": 56,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        26.94
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.016816745,
+      "trace_id": "4223ef14dcdc483cb7ff8d65c11e25ac",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-04",
+      "number": 57,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00052536,
+      "trace_id": "6859d76bf0cf42f697395e7d7a991f11",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-08",
+      "number": 58,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        8.76
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.009192645,
+      "trace_id": "871fd7ec897845418e6b5aac48db3bb3",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-09",
+      "number": 59,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        12.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.01077186,
+      "trace_id": "84dccae4304c4943b10bc9314d4ca27c",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-10",
+      "number": 60,
+      "outcome": "full",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        10.74
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.004604270000000001,
+      "trace_id": "bda5421b91da4b87b6c0b5491cb4230a",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-11",
+      "number": 61,
+      "outcome": "unexpected",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.73
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00033088,
+      "trace_id": "5bf246d3ec564a61863d2d9808676771",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-12",
+      "number": 62,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.74
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032956,
+      "trace_id": "da1067a7b1f44471aaf0cf9d078f33d9",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-13",
+      "number": 63,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.66
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032989,
+      "trace_id": "72e798f2d3a747489e67a00848aca419",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-14",
+      "number": 64,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.7
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00038368,
+      "trace_id": "66d736b23ab84c6abb8778a2b9061e49",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-15",
+      "number": 65,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0004991800000000001,
+      "trace_id": "162d1ce39fcf4b779bb82fc558333c7a",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-16",
+      "number": 66,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        28.25
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.025991955,
+      "trace_id": "38eff63c49d84e77a45b44f456aeae84",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-17",
+      "number": 67,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        1.07
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00037697,
+      "trace_id": "477bbffbd4884807acf53d4244f72cce",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-24",
+      "number": 68,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        24.57
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0192951,
+      "trace_id": "b819fcac2c9d45c488bf5fea9d024782",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-25",
+      "number": 69,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0005577000000000001,
+      "trace_id": "83febb803fe14d54b04ba24fabb39aee",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-26",
+      "number": 70,
+      "outcome": "full",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        7.41
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00443322,
+      "trace_id": "599b62b02c2f40d2964884cace706a8e",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-27",
+      "number": 71,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        9.84
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0090805,
+      "trace_id": "1761f997f3724634b15b6f4604105d24",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-01",
+      "number": 72,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        25.44
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.015759865,
+      "trace_id": "ee1f474e4a224458bded7eb01ffcf485",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 73,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00054593,
+      "trace_id": "540a8039ab1f4b49aa7d7be15425b502",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-03",
+      "number": 74,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        32.49
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.011429769999999999,
+      "trace_id": "92e93deda0d34ca2a60688f9d4223a94",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-04",
+      "number": 75,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        47.54
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.018428685,
+      "trace_id": "f878cb58d9cc46c79294fb9d698c92c1",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-08",
+      "number": 76,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00053372,
+      "trace_id": "12139122163a469cb5a7ac5c69c84cf7",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-09",
+      "number": 77,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        19.53
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.010062084999999998,
+      "trace_id": "09cb0debd42a4f78bc2e3f996bf09e7b",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-10",
+      "number": 78,
+      "outcome": "full",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        14.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00474177,
+      "trace_id": "223a2ae8d6a94f399a87c61e3294020e",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-11",
+      "number": 79,
+      "outcome": "unexpected",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.7
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00033088,
+      "trace_id": "847d5eb35e9f4464a42e13aa8f47d0ab",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-12",
+      "number": 80,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.62
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00029656,
+      "trace_id": "4510a755f8b6408a9e87c0b1d7e67c51",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-13",
+      "number": 81,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.67
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00029689,
+      "trace_id": "ce6b9d4ca341474da4c9e48ec3bb81fe",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-14",
+      "number": 82,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.75
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00033143,
+      "trace_id": "a89cbe5b021d4d7aa364f6ed0695de8b",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-15",
+      "number": 83,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00049368,
+      "trace_id": "0ebb943111d44545840bc58c724dae9f",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-16",
+      "number": 84,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0005569300000000001,
+      "trace_id": "74664f3ab4a549c48f68189d5a57b094",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-17",
+      "number": 85,
+      "outcome": "paused",
+      "why": "",
+      "status": "awaiting_confirmation",
+      "limited": null,
+      "stages": [
+        0.76
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00036322000000000004,
+      "trace_id": "fae8c48247a44f5a9535bf9ff0b2ef79",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-24",
+      "number": 86,
+      "outcome": "limited",
+      "why": "",
+      "status": "answered",
+      "limited": "verifier: timeout",
+      "stages": [
+        55.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.014363800000000001,
+      "trace_id": "ed4e8859b1fe43faa4eea982484de3a2",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-25",
+      "number": 87,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0005467,
+      "trace_id": "789a702e0fb3467ca50ad095fb14edb5",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-26",
+      "number": 88,
+      "outcome": "full",
+      "why": "",
+      "status": "unanswered",
+      "limited": null,
+      "stages": [
+        32.88
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00471977,
+      "trace_id": "ce11a1f5323b454999ba41d7ebd5ae27",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-27",
+      "number": 89,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: breaker_open",
+      "stages": [
+        1.93
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0004883999999999999,
+      "trace_id": "635606188c0b4e02bcc09f43823d1275",
+      "waited_for_cut_off": false,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-01",
+      "number": 90,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: breaker_open",
+      "stages": [
+        2.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00052954,
+      "trace_id": "7451d301c9a546d185926831ffaf91b5",
+      "waited_for_cut_off": false,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-02",
+      "number": 91,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: breaker_open",
+      "stages": [
+        1.64
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0005404300000000001,
+      "trace_id": "302a2368401c40469925643543af246c",
+      "waited_for_cut_off": false,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-03",
+      "number": 92,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00052052,
+      "trace_id": "bdff242a8680473184f025d060535185",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-04",
+      "number": 93,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        57.39
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.01119261,
+      "trace_id": "5829b5cbf25f4e798bd3a9e0eef45973",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-08",
+      "number": 94,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        53.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.008154795,
+      "trace_id": "f4d58be112e44510aaf64d4d3fe09056",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-09",
+      "number": 95,
+      "outcome": "full",
+      "why": "",
+      "status": "answered",
+      "limited": null,
+      "stages": [
+        53.12
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.008758034999999999,
+      "trace_id": "5a62fa3657c34f079c522613e0786f75",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-10",
+      "number": 96,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "stages": [
+        58.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00046277000000000004,
+      "trace_id": "194f1b75a8bd4cb0973a8c4616da5e44",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-11",
+      "number": 97,
+      "outcome": "unexpected",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.81
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00033088,
+      "trace_id": "4053ce1db3f54aaf83f6848c199dfb7b",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-12",
+      "number": 98,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.7
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00032956,
+      "trace_id": "27ce5646176c486497647405e07f2923",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-13",
+      "number": 99,
+      "outcome": "full",
+      "why": "",
+      "status": "refused",
+      "limited": null,
+      "stages": [
+        0.73
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.00029689,
+      "trace_id": "8899fc5463344942b02a4b273e9d4802",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    }
+  ],
+  "forced_hangs": {
+    "drafter": 23
+  },
+  "service": {
+    "planning": {
+      "calls": 100,
+      "returned": 100,
+      "errors": {},
+      "median_seconds": 0.7,
+      "max_seconds": 5.0
+    },
+    "queries": {
+      "calls": 72,
+      "returned": 72,
+      "errors": {},
+      "median_seconds": 0.6,
+      "max_seconds": 4.0
+    },
+    "embedding": {
+      "calls": 323,
+      "returned": 323,
+      "errors": {},
+      "median_seconds": 0.1,
+      "max_seconds": 0.4
+    },
+    "drafter": {
+      "calls": 46,
+      "returned": 45,
+      "errors": {
+        "504": 1
+      },
+      "median_seconds": 12.7,
+      "max_seconds": 52.8
+    },
+    "verifier": {
+      "calls": 35,
+      "returned": 35,
+      "errors": {},
+      "median_seconds": 3.6,
+      "max_seconds": 26.5
+    }
+  },
+  "spend_usd": 0.6331,
+  "spend_cap_usd": 1.5,
+  "spend_cap_reached": false
+}
