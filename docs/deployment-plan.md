@@ -1,6 +1,6 @@
 # Deployment plan and price estimate
 
-**Status: Phase 1 was run and destroyed on 2026-12-30 ([evidence](../evidence/deployment/phase1-run.md)). Phase 2 is proposed only.**
+**Status: Phase 1 was run and destroyed on 2026-12-30 ([evidence](../evidence/deployment/phase1-run.md)). Phase 2 was run and destroyed on 2026-12-31 ([evidence](../evidence/deployment/phase2-run.md)); two pass checks failed.**
 
 ## Aim
 
@@ -27,7 +27,7 @@ Region: `europe-west1`, a Cloud Run tier 1 region. Each service: minimum 0 insta
 
 ## Phase 2: the workflow itself
 
-**Status: built, not deployed.** The API and checkpointer run locally. The container (`Dockerfile.workflow`) was built and checked on a laptop on 2026-12-31: it started against a temporary Postgres, refused missing, expired and wrong-scope tokens, and ran as a non-root user. The Terraform (`deploy/terraform/workflow.tf`) passes `terraform validate`; no `plan` or `apply` has been run.
+**Status: deployed once and destroyed.** Access control, restart, rollback and the image connection passed. The scenario check and the load test failed because model calls were too slow ([results](../evidence/deployment/phase2-run.md)). The pass rules below are unchanged.
 
 Nothing in `workflow.tf` is created unless `workflow = true`. It needs `db_password`, `vision_token` and `mcp_token`, passed as `TF_VAR_` environment variables, and the first apply without a `tag` creates the image repository.
 
@@ -108,7 +108,7 @@ Not planned. It would show operation over several days: daily checks, incident p
 
 ### Run order on the day
 
-The commands have not been run against Google Cloud. `scripts/check_deployment.py` was rehearsed in tests with scripted models, and it writes to `evidence/deployment/phase2-checks.json`.
+Run once against Google Cloud on 2026-12-31. `scripts/check_deployment.py` writes to `evidence/deployment/phase2-checks.json`.
 
 ```bash
 export TF_VAR_project=<project> TF_VAR_workflow=true
@@ -118,6 +118,7 @@ export TF_VAR_vision_token=$(t --audience turbine-vision --scope vision:inspect)
 export TF_VAR_mcp_token=$(t --audience turbine-mcp --scope documents:read --scope records:read)
 
 cd deploy/terraform && terraform apply                      # repository and database; billing starts
+gcloud auth configure-docker europe-west1-docker.pkg.dev    # once; changes your Docker settings
 ../build_and_push.sh <repository output> <tag>
 terraform apply -var tag=<tag>                              # services
 cd ../..

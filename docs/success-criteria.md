@@ -447,3 +447,12 @@ One job request with live Vertex models and a local Postgres. The API was stoppe
 | Time: ask; confirm | 3 s; **127 s** |
 
 The confirmation call was slow because two model calls were: drafting took 74 s and checking 50 s. Earlier runs had a 95th percentile of about 47 s. This is one request, so it does not show how often this happens. The deployment plan's pass check of 95th percentile under 60 s could fail for this reason, and a caller waits the whole time.
+
+## Deployed run (2026-12-31, commit `567054e`)
+
+| Pass rule | Result |
+|---|---|
+| No scenario that passes on the command line fails through the API | **Failed**: 20 of 21 passed; 1 drafter `504` |
+| 100 requests, 4 at a time: no errors except model service errors; p95 under 60 s | **Failed**: 41 model service errors, 1 dropped connection, p95 238 s |
+
+Access control, ownership, restart, rollback and the image connection passed (the image on a second attempt). Model calls were slow enough to hit the client's 180 s deadline. Details: [evidence](../evidence/deployment/phase2-run.md).

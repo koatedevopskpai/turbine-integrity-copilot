@@ -13,7 +13,7 @@ An assistant for wind-turbine maintenance. It searches safety guidance and work 
 | Grounding | Obligations, values and steps appear only as quotes that code finds in the cited source; work orders are built by code from an approved procedure, and how-to questions show the matching one |
 | Tools | Five read-only MCP tools over stdio and HTTP, with a scope per tool and an audit line per call |
 | Security | Signed, expiring tokens for confirmation, approval, MCP and the vision service (development issuer, no identity provider) |
-| Operations | OpenTelemetry traces, a local Grafana dashboard and estimated cost per request; two services deployed to Cloud Run from Terraform, then destroyed |
+| Operations | OpenTelemetry traces, a local Grafana dashboard and estimated cost per request; the workflow and two services deployed to Cloud Run from Terraform, then destroyed; the load test failed |
 
 ## How a request flows
 
@@ -50,7 +50,8 @@ A blind review of answer pairs found answers **often incomplete**, and some misl
 
 ## What is not built
 
-- A deployed workflow, a user interface and an identity provider. The [web API](#web-api) runs locally only.
+- A running deployment, a user interface and an identity provider. The [web API](#web-api) has been deployed once, briefly.
+- A latency target that is met: the deployed load test reached a p95 of 238 s against 60 s ([run](evidence/deployment/phase2-run.md)).
 - Use of sensor data in the workflow. The sensor tool exists, but on two datasets ending in a fault its flags missed the failing part.
 - A person's check of the procedure shown beside an answer: a model matches it, and it can match the wrong one.
 - Redaction of personal data in text, and security testing by anyone independent. Injection tests, a dependency audit and an image scan run ([threat model](docs/threat-model.md)).
@@ -154,7 +155,7 @@ Grafana is at http://127.0.0.1:3000 (anonymous access, bound to this machine onl
 
 ## Deployment
 
-Nothing is running now. On 2026-12-30 the Vision Inspector and the MCP server were deployed to Cloud Run from Terraform, checked and destroyed: [what ran](evidence/deployment/phase1-run.md), [plan and price estimate](docs/deployment-plan.md).
+Nothing is running now. On 2026-12-31 the workflow API, its database, the Vision Inspector and the MCP server were deployed to Cloud Run from Terraform, checked and destroyed. Access control, restart and rollback passed; the scenario check and load test failed because model calls were too slow: [what ran](evidence/deployment/phase2-run.md), [first run](evidence/deployment/phase1-run.md), [plan and price estimate](docs/deployment-plan.md).
 
 <details>
 <summary>To repeat it (creates paid resources in your own project)</summary>

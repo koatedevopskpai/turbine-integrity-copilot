@@ -47,7 +47,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | SEC-03 | Redact personal data before model calls and logs | Planned. One part is built: metadata is removed from images before the vision model. Text redaction and people or number plates in pictures are not handled | Redaction tests; `tests/test_image_privacy.py` for image metadata |
 | SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Built for the web API, MCP HTTP and A2A with signed tokens; no identity provider connected | `tests/test_api.py`, `tests/test_graph.py`, `tests/test_mcp.py`, `tests/test_a2a.py` |
 | SEC-05 | Dependency audit, image scan and software bill of materials | Built. All three run in CI, with one recorded exception. The bill of materials lists Python dependencies only (`docs/dependency-audit.md`) | `tests/test_pins.py`, `tests/test_dependency_exceptions.py`, CI scan results |
-| API-01 | Ask, read, confirm and approve over HTTP; each request has an owner, and the person who confirms the task cannot approve it | Built. One live local run across a restart (`docs/success-criteria.md`); not deployed | `tests/test_api.py`, `tests/test_api_postgres.py` |
+| API-01 | Ask, read, confirm and approve over HTTP; each request has an owner, and the person who confirms the task cannot approve it | Built. A live local run across a restart, and one short deployment (`evidence/deployment/phase2-run.md`), where the load test failed | `tests/test_api.py`, `tests/test_api_postgres.py` |
 | SEC-06 | Limit requests per client on the services that spend money or memory, and keep each client's tasks separate | Built. Held in memory: reset on restart and not shared between instances | `tests/test_limits.py`, `tests/test_a2a.py`, `tests/test_mcp.py` |
 | FR-11 | Every terminal result (answered, refused, unanswered, failed) and approval request states that the guidance is not a manufacturer's procedure | Built | `tests/test_graph.py` |
 | FR-13 | Show obligations, values and steps only as whole-sentence quotes checked against the cited passage, or as verbatim approved procedure steps | Built | `tests/test_quotes.py` |
@@ -67,7 +67,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | SCALE-02 | Sharded scatter-gather retrieval, merged by score | Built | `tests/test_sharded.py`; single process only, results in `docs/scale-benchmark.md` |
 | SCALE-03 | Design multi-terabyte retrieval, labelled designed, not built | Planned | Design written: `docs/large-scale-retrieval.md` (not built) |
 | OPS-01 | Load test and drift measure with a dashboard | Planned | Load and drift reports |
-| DEP-01 | Short-lived GCP deployment from Terraform, then destroyed | Built for the Vision Inspector and MCP server; the workflow is not deployed | tests/test_mcp_public.py, evidence/deployment/phase1-run.md |
+| DEP-01 | Short-lived GCP deployment from Terraform, then destroyed | Built for the workflow, Vision Inspector and MCP server; the scenario and load checks failed on model latency | tests/test_mcp_public.py, evidence/deployment/phase2-run.md |
 | DEP-02 | Short-lived AWS deployment (EKS, or ECS or EC2 as fallback) | Planned | Deployment evidence |
 | DEP-03 | Kubernetes manifests tested on kind, with OpenShift compatibility notes | Planned | Manifest tests |
 | DEP-04 | Offline profile with a local model and no outbound traffic | Planned | No-egress test |

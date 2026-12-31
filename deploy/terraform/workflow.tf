@@ -74,6 +74,8 @@ resource "google_sql_database" "workflow" {
   count    = local.database
   name     = "turbine"
   instance = google_sql_database_instance.workflow[0].name
+  # Open connections block deleting it; deleting the instance removes it.
+  deletion_policy = "ABANDON"
 }
 
 resource "google_sql_user" "workflow" {
@@ -81,6 +83,8 @@ resource "google_sql_user" "workflow" {
   name     = "turbine"
   instance = google_sql_database_instance.workflow[0].name
   password = var.db_password
+  # It owns the tables, so it cannot be dropped; deleting the instance removes it.
+  deletion_policy = "ABANDON"
 }
 
 resource "google_secret_manager_secret" "workflow" {
@@ -220,6 +224,8 @@ resource "google_cloud_run_v2_service" "workflow" {
     google_sql_database.workflow,
     google_sql_user.workflow,
     google_cloud_run_v2_service.service,
+    # The workflow calls both services as it starts, so they must be public by then.
+    google_cloud_run_v2_service_iam_member.public,
   ]
 }
 
