@@ -9,6 +9,8 @@ import pytest
 
 from turbine_integrity_copilot.config import REPO_ROOT
 
+DOCKERFILES = ("Dockerfile.mcp", "Dockerfile.vision", "Dockerfile.workflow")
+
 
 def _text(name: str) -> str:
     return (REPO_ROOT / name).read_text(encoding="utf-8")
@@ -17,19 +19,19 @@ def _text(name: str) -> str:
 def test_every_container_image_is_pinned_by_digest():
     images = [
         line.split()[1]
-        for name in ("Dockerfile.mcp", "Dockerfile.vision")
+        for name in DOCKERFILES
         for line in _text(name).splitlines()
         if line.startswith("FROM ")
     ]
     for name in ("compose.observability.yaml", "compose.postgres.yaml"):
         images += re.findall(r"^\s*image:\s*(\S+)", _text(name), re.M)
     images += re.findall(r"^\s*image:\s*(\S+)", _text(".github/workflows/ci.yml"), re.M)
-    assert len(images) == 5
+    assert len(images) == 6
     assert all(re.search(r"@sha256:[0-9a-f]{64}$", image) for image in images)
 
 
 def test_uv_is_pinned_in_the_images():
-    for name in ("Dockerfile.mcp", "Dockerfile.vision"):
+    for name in DOCKERFILES:
         assert "pip install --no-cache-dir uv==" in _text(name)
 
 

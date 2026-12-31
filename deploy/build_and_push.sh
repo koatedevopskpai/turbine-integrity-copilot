@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build both images and push them. Usage: deploy/build_and_push.sh <repository-url> <tag>
+# Build the three images and push them. Usage: deploy/build_and_push.sh <repository-url> <tag>
 set -euo pipefail
 repo="$1" tag="$2"
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,5 +15,7 @@ docker build --platform linux/amd64 -f "$root/Dockerfile.vision" -t turbine-visi
 docker build --platform linux/amd64 -f "$root/deploy/Dockerfile.samples" \
   --build-arg BASE=turbine-vision:base -t "$repo/vision:$tag" "$samples"
 docker build --platform linux/amd64 -f "$root/Dockerfile.mcp" -t "$repo/mcp:$tag" "$root"
+docker build --platform linux/amd64 -f "$root/Dockerfile.workflow" -t "$repo/workflow:$tag" "$root"
 docker push "$repo/vision:$tag"
+docker push "$repo/workflow:$tag"
 docker push "$repo/mcp:$tag"

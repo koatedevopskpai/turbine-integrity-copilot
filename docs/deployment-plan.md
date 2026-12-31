@@ -27,7 +27,9 @@ Region: `europe-west1`, a Cloud Run tier 1 region. Each service: minimum 0 insta
 
 ## Phase 2: the workflow itself
 
-**Status: the API and checkpointer are built and run locally. Not deployed. The workflow container and Terraform changes are not written.**
+**Status: built, not deployed.** The API and checkpointer run locally. The container (`Dockerfile.workflow`) was built and checked on a laptop on 2026-12-31: it started against a temporary Postgres, refused missing, expired and wrong-scope tokens, and ran as a non-root user. The Terraform (`deploy/terraform/workflow.tf`) passes `terraform validate`; no `plan` or `apply` has been run.
+
+Nothing in `workflow.tf` is created unless `workflow = true`. It needs `db_password`, `vision_token` and `mcp_token`, passed as `TF_VAR_` environment variables, and the first apply without a `tag` creates the image repository.
 
 The workflow is a command-line program that keeps its state in memory. Phase 2 makes it a service that several people can use, where a pending approval survives a restart.
 

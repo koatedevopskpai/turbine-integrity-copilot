@@ -6,6 +6,7 @@
 !config/**
 !scripts/run_vision_service.py
 !scripts/run_mcp_server.py
+!scripts/run_api.py
 !data/corpus/**
 !data/embeddings/**
 !data/procedures/**
