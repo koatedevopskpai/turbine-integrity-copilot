@@ -240,15 +240,15 @@ def test_reply_of_the_wrong_type_fails_closed_even_with_matching_fields():
     assert "not a turbine manufacturer's procedure" in result["notice"]
 
 
-def test_invalid_model_json_fails_closed_without_a_draft():
+def test_invalid_model_json_gives_a_limited_result_with_no_model_words():
     try:
         Plan.model_validate_json("not valid json")
     except ValidationError as exc:
         invalid = exc
     _, result = _run(ScriptedLLM(_plan(), QUERIES, invalid))
-    assert result["status"] == "failed"
-    assert result["reason"] == "drafter: ValidationError"
-    assert "answer" not in result and "draft" not in result
+    assert result["limited"] == "drafter: ValidationError"
+    assert result["answer"]["quotes"] == [] and result["answer"]["summary_unverified"] == []
+    assert result["answer"]["passages"] and result["draft"] is None
     assert "not a turbine manufacturer's procedure" in result["notice"]
 
 

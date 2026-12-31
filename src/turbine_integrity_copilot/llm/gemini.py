@@ -80,6 +80,7 @@ class GeminiLLM:
             temperature=0.0,
             max_output_tokens=MAX_OUTPUT_TOKENS,
             thinking_config=self._thinking_config(role),
+            http_options=self._call_options(),
         )
         response = retry.call(
             lambda: self._client.models.generate_content(
@@ -101,6 +102,13 @@ class GeminiLLM:
             else 0,
             reasoning_tokens=(usage.thoughts_token_count or 0) if usage else 0,
         )
+
+    def _call_options(self):
+        """Give the service the time this request has left. It refuses less than 10 s."""
+        left = retry.time_left()
+        if left is None:
+            return None
+        return self._types.HttpOptions(timeout=int(max(10.0, left) * 1000))
 
     def _thinking_config(self, role: str):
         level = self._thinking.get(role)

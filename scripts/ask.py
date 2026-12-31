@@ -118,6 +118,7 @@ def ask(args: argparse.Namespace, connections: ExitStack) -> int:
     keys = (
         "trace_id",
         "status",
+        "limited",
         "reason",
         "notice",
         "inspection",
