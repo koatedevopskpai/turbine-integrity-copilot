@@ -4,6 +4,8 @@ The workflow API, its Cloud SQL database, the Vision Inspector and the MCP serve
 
 **Result: the deployment worked, but two of the pass checks failed.** The model service was too slow that day for the load test, and one scenario failed for the same reason.
 
+The pass checks ran while model calls were much slower than in most earlier local runs. Successful drafter calls had a median of 40 s. 32 of 99 drafter calls and 11 of 50 verifier calls ended with `504`; 28 of those drafter calls and all 11 verifier calls ended at about the client's 180 s deadline. The cause of the slowdown was not established. This run does not show the system's capacity under normal provider conditions, and its failed checks remain failed.
+
 Scripted results: [phase2-checks.json](phase2-checks.json). It holds no service address and no model text.
 
 ## Pass checks
@@ -34,7 +36,7 @@ From the services' logs, all three services, whole run.
 | Drafter | 99 | 32 | 40 s | 167 s |
 | Verifier | 50 | 11 | 26 s | 144 s |
 
-- The failed drafter and verifier calls ended at about 178 s (median), just under the client's 180 s deadline. The deadline cut off calls that had not finished, so these are not simply errors at the provider's end.
+- Most failed drafter and verifier calls ended at about 178 s, just under the client's 180 s deadline, so the deadline cut off calls that had not finished. These are not simply errors at the provider's end. Four drafter calls ran longer, 207 to 275 s, before failing.
 - Why the calls were so slow is not established. The single-request scenario run was slow too, so the load test's 4 parallel requests do not explain all of it. No rate-limit (`429`) response was seen.
 - A failed call did not crash anything: the request came back marked `failed` with the reason.
 - The dropped connection left no server-side error in the logs. Its cause is unknown.
