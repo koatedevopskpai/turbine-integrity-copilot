@@ -73,3 +73,13 @@ def test_one_attempt_a_day_even_if_the_first_was_interrupted(tmp_path):
     with pytest.raises(normal_day.AlreadyRun):
         normal_day.run(model, _prompts(), path)
     assert model.calls == []
+
+
+def test_a_full_answer_run_needs_a_passed_check_for_the_day(tmp_path):
+    with pytest.raises(normal_day.NotPassed, match="no record"):
+        normal_day.require_passed("2027-01-02", tmp_path)
+    (tmp_path / "2027-01-02.json").write_text('{"passed": false}', encoding="utf-8")
+    with pytest.raises(normal_day.NotPassed, match="did not pass"):
+        normal_day.require_passed("2027-01-02", tmp_path)
+    (tmp_path / "2027-01-02.json").write_text('{"passed": true}', encoding="utf-8")
+    normal_day.require_passed("2027-01-02", tmp_path)

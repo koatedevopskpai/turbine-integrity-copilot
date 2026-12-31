@@ -433,3 +433,18 @@
 **Decision:** a keyword search of the question's own words is added as the second ranked list, so its first two passages are always kept. It calls no service. It is skipped where the search offers no keyword mode, which includes the MCP tools.
 
 **Consequences:** two of the 12 places now go to keyword matches, so some other passages drop out, for every question. The embedded-question search is unchanged. Over MCP the fault remains. Retrieval scores in `eval/` measure single searches and do not measure this step.
+
+## ADR-048: how the full-answer target is measured
+
+**Date:** 2026-12-31. **Decided by:** the sponsor, on Claude's proposal, before the runner existed and before any result.
+
+**Decision:**
+
+- 100 question requests, at most 4 at a time and 6 a minute, with nothing forced to fail.
+- Job requests are left out (`sc-14`, `sc-17` and every scenario that expects a work order): they pause for a person by design and have their own load run. Image scenarios are left out, as in the load runs.
+- A request counts as full only if its outcome is one the scenario expects and it is not limited. Limited, paused, unexpected and failed all count against.
+- **Pass:** at least 90 of 100 full, and no limited result with weaker hazards. Time is reported, not judged.
+- The normal-day check must have passed on the same UTC day, and everything must be committed.
+- One record a day, never overwritten. A later day's run is a new record beside the earlier ones.
+
+**Consequences:** the set is the development questions, repeated to reach 100, so it measures reliability on known questions and not accuracy on new ones. State and searches are local, as in the other load runs.

@@ -18,6 +18,7 @@ from turbine_integrity_copilot.llm import retry
 from turbine_integrity_copilot.retrieval.embeddings import EmbeddingCache
 
 FAULTS = {
+    "F0": "nothing is forced to fail",
     "F1": "every drafter call times out",
     "F2": "every verifier call times out",
     "F3": "every large-model call returns 429",
