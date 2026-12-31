@@ -513,6 +513,8 @@ A 99% mark is measured over at least 100 requests.
 - Every gate attempt is recorded, pass or fail. There are no retries to get a pass: one attempt a day.
 - Once the run starts, its result stands, whatever the service does.
 
+**Result, 2026-12-31: passed** (commit `75185f2`, 22:36 UTC, `eval/normal_day/2026-12-31.json`). Drafter: 10 calls, no errors, median 13.0 s. Verifier: 10 calls, no errors, median 7.2 s. Cost USD 0.19. Three drafter calls took 39 to 46 s. This says the service was fit to measure against at that time; it is not the 90% full-answer result, which has not been run.
+
 **Forced failures,** each as its own test, on questions and on jobs. A call that "times out" or "fails" in F1, F2, F7, F9 or F8 **hangs until it is cut off**; it never returns an error at once. F3 and F4 return their status code. The circuit breaker is reset to closed before each test.
 
 | ID | Forced failure |

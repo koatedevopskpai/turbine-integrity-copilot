@@ -1,0 +1,201 @@
+{
+  "started": "2026-12-31T22:35:58+00:00",
+  "calls": [
+    {
+      "id": "sc-01",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.014487,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 2905,
+      "seconds": 44.5
+    },
+    {
+      "id": "sc-01",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.005030025,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 916,
+      "seconds": 9.1
+    },
+    {
+      "id": "sc-02",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.0116985,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 2060,
+      "seconds": 39.0
+    },
+    {
+      "id": "sc-02",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.0122892,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 2704,
+      "seconds": 22.4
+    },
+    {
+      "id": "sc-03",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.0090981,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 1491,
+      "seconds": 13.0
+    },
+    {
+      "id": "sc-03",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.00421905,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 766,
+      "seconds": 4.4
+    },
+    {
+      "id": "sc-04",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.008673225,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 1460,
+      "seconds": 11.4
+    },
+    {
+      "id": "sc-04",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.004134075,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 678,
+      "seconds": 5.2
+    },
+    {
+      "id": "sc-08",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.002833875,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 340,
+      "seconds": 3.0
+    },
+    {
+      "id": "sc-08",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.004177800000000001,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 772,
+      "seconds": 4.9
+    },
+    {
+      "id": "sc-09",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.0054186,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 804,
+      "seconds": 5.8
+    },
+    {
+      "id": "sc-09",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.0021186,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 244,
+      "seconds": 2.4
+    },
+    {
+      "id": "sc-16",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.03679995,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 8397,
+      "seconds": 46.4
+    },
+    {
+      "id": "sc-16",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.0092697,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 1969,
+      "seconds": 13.1
+    },
+    {
+      "id": "sc-24",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.0129558,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 1892,
+      "seconds": 13.0
+    },
+    {
+      "id": "sc-24",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.012989625,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 2850,
+      "seconds": 11.9
+    },
+    {
+      "id": "sc-25",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.013648799999999999,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 2787,
+      "seconds": 16.4
+    },
+    {
+      "id": "sc-25",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.010194525,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 2158,
+      "seconds": 13.3
+    },
+    {
+      "id": "sc-27",
+      "role": "drafter",
+      "status": "ok",
+      "cost_usd": 0.005485425,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 789,
+      "seconds": 6.6
+    },
+    {
+      "id": "sc-27",
+      "role": "verifier",
+      "status": "ok",
+      "cost_usd": 0.004221524999999999,
+      "model": "gemini-3.8-flash",
+      "reasoning_tokens": 693,
+      "seconds": 5.0
+    }
+  ],
+  "roles": {
+    "drafter": {
+      "made": 10,
+      "errors": [],
+      "median_seconds": 13.0,
+      "passed": true
+    },
+    "verifier": {
+      "made": 10,
+      "errors": [],
+      "median_seconds": 7.2,
+      "passed": true
+    }
+  },
+  "passed": true,
+  "code_version": "75185f2"
+}
