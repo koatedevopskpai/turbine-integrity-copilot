@@ -33,6 +33,8 @@ from .quotes import explain
 from .schemas import Draft, Plan, Quote, SearchQueries, Verdicts
 
 PASSAGES_PER_QUERY = 5
+# The asset ID goes into prompts and onto work orders, so only the known form is accepted.
+ASSET_ID = re.compile(r"WT-[0-9]{2}")
 MAX_EVIDENCE = 12
 
 # The business case requires every output to state the limit of the guidance used.
@@ -353,6 +355,11 @@ def build_graph(
         return node
 
     def supervisor(state: State, ask: _Meter) -> dict:
+        asset_id = state.get("asset_id")
+        if asset_id and not ASSET_ID.fullmatch(asset_id):
+            return ask.update(
+                status="refused", reason="not a valid asset ID", notice=GUIDANCE_NOTICE
+            )
         # The job titles tell the model what each task type covers.
         titles = {
             p.task_type: p.title for p in procedures.load_procedures() if p.status == "approved"
