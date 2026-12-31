@@ -27,7 +27,7 @@ Region: `europe-west1`, a Cloud Run tier 1 region. Each service: minimum 0 insta
 
 ## Phase 2: the workflow itself
 
-**Status: proposed on 2026-12-31. Not built, not deployed.**
+**Status: the API and checkpointer are built and run locally. Not deployed. The workflow container and Terraform changes are not written.**
 
 The workflow is a command-line program that keeps its state in memory. Phase 2 makes it a service that several people can use, where a pending approval survives a restart.
 
@@ -66,7 +66,7 @@ The workflow is a command-line program that keeps its state in memory. Phase 2 m
 
 ### Limits that interact
 
-The deployed workflow is **one client** to the other two services, whoever is using it. All users together would get 10 image inspections a minute and 100 a day, and 60 tool calls a minute, about 8 requests a minute at 7 calls each. That is enough for this exercise. A real system would pass the user's identity through.
+The deployed workflow is **one client** to the other two services, whoever is using it. All users together would get 10 image inspections a minute and 100 a day, and 60 tool calls a minute, about 8 requests a minute at 7 calls each. That is enough for this exercise if the load test is paced at 6 requests a minute, about 17 minutes for 100. A real system would pass the user's identity through.
 
 ### Done when
 
@@ -76,7 +76,7 @@ The deployed workflow is **one client** to the other two services, whoever is us
 | One client reading another's request | Refused |
 | Restart between the question and the approval | The approval still completes |
 | The 27 development scenarios through the API | No scenario that passes on the command line fails |
-| 100 requests, 4 at a time | No errors except model service errors, counted separately; p95 under 60 s |
+| 100 requests, 4 at a time, started no faster than 6 a minute | No errors except model service errors, counted separately; p95 under 60 s |
 | Roll back to the previous revision | Traffic served by it, then moved forward |
 | Destroy | Terraform reports all resources removed, and the billing report is checked the next day |
 

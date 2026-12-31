@@ -264,5 +264,5 @@
 - **Status:** Accepted
 - **Context:** The workflow was a command-line program that lost a pending approval when it stopped, and one person could confirm a task and then approve the work order.
 - **Decision:** A small Starlette service over the same graph, with the LangGraph Postgres checkpointer. The request's owner is kept in the graph state; others get "not found" unless they may confirm or approve. Through the API, the person who confirmed cannot approve, which the project owner accepted on 2026-12-31. Tokens travel beside the graph and are not stored. Calls wait for the result.
-- **Limits:** One decision at a time per request is enforced in one process only, so two instances could race. The request limits for asking (20 a minute, 200 a day each, 500 a day in all) and other calls (60 a minute) are proposed values. No list, delete or retention call. Question text and names are stored.
+- **Limits:** One decision at a time per request is enforced in one process only, so two instances could race. The request limits for asking (20 a minute, 200 a day each, 500 a day in all) and other calls (60 a minute) were proposed by Claude and accepted by the project owner on 2026-12-31; they are judgement, not from measured use. No list, delete or retention call. Question text and names are stored.
 

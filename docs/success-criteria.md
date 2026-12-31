@@ -432,3 +432,18 @@ Five CARE wind farm A datasets, thresholds fixed before scoring. **The rule flag
 | Security | Injection, PII and authorisation tests; OWASP LLM Top 10 mapping ([threat model](threat-model.md)) |
 
 Thresholds for these are set after their first baseline.
+
+## Web API, live run (2026-12-31, commit `6944258`)
+
+One job request with live Vertex models and a local Postgres. The API was stopped after the confirmation and started again before the approval.
+
+| Check | Result |
+|---|---|
+| Job paused for confirmation, then for approval | Yes |
+| Work order held the approved procedure's steps | 6 of 6, `MOCK-NW3000-LE-REPAIR-1.0` |
+| Person who confirmed tried to approve | Refused, HTTP 403 |
+| Read and approved after the restart, by another person | Yes |
+| Model calls, estimated cost | 4, USD 0.016 |
+| Time: ask; confirm | 3 s; **127 s** |
+
+The confirmation call was slow because two model calls were: drafting took 74 s and checking 50 s. Earlier runs had a 95th percentile of about 47 s. This is one request, so it does not show how often this happens. The deployment plan's pass check of 95th percentile under 60 s could fail for this reason, and a caller waits the whole time.

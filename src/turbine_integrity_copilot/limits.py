@@ -2,7 +2,7 @@
 
 The counts are lost on restart and are not shared between instances: a deployment with more
 than one instance needs a shared store. The vision and tool values were set by the project owner
-(ADR-033). The web API values are proposed and not yet confirmed.
+(ADR-033, and ADR-035 for the web API).
 """
 
 from __future__ import annotations
