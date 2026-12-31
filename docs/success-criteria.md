@@ -534,6 +534,28 @@ A 99% mark is measured over at least 100 requests.
 | Questions | 100, at most 4 at a time, started no faster than 6 a minute, as in the 2026-12-31 load test | p95 60 s or less; at least 99 full or limited |
 | Jobs | 30, at the same pace. Stages: request to task confirmation, confirmation to approval request, and approval to its record. A script acts as the person, and that time is not counted | Every stage of every job 60 s or less, and 30 of 30 full or limited (99% of 30 allows no failure) |
 
+## Load runs under F9, run locally (2026-12-31)
+
+Commit `ad8fe4e`, run once with real calls for everything not forced to fail. Data: `eval/experiments/load-F9-questions.json` and `load-F9-jobs.json`. Cost: USD 1.09, under both caps.
+
+| | 100 questions | 30 jobs |
+|---|---|---|
+| Full / limited / failed, as the runner counts | 74 / 26 / 0 | 20 / 10 / 0 |
+| Time to result | p50 16 s, p95 58 s, max 58 s | every stage 58 s or less |
+| Limited because a forced drafter hang / because of the service itself | 26 / 0 | 10 / 0 |
+| Breaker skips | 0 | 0 |
+| Errors from the service itself | none | none |
+| Approval checks | not applicable | passed on all 30 |
+| **Runner's verdict** | **failed: 11 results flagged for weaker hazards** | passed |
+
+**The questions run stays recorded as failed.** What the 11 are:
+
+- None is a limited result. The pass mark "hazard flags never weaker" is written for limited results; the runner applied it to every result, which is a fault in the runner.
+- 10 are questions the planning model treated as jobs (`sc-14`, `sc-17`), which paused for a task confirmation. A paused reply carries no safety block yet. The runner also counted these as full, which they are not: nothing was answered. `sc-17` expects an answer, so 5 of them are a wrong turn by the planner.
+- 1 is a refusal (`sc-11`, which expects `unanswered`). Refusals carry no safety block.
+
+No rule, target or result has been changed, and the run has not been repeated. These results are local, on the service as it was that evening, and are not the 90% normal-day measure.
+
 ## Load runs under F7, run locally (2026-12-31)
 
 Commit `c52820b`, run once, choices fixed beforehand (ADR-043). Every model call hung. Data: `eval/experiments/load-F7-questions.json` and `load-F7-jobs.json`. Cost: none.
