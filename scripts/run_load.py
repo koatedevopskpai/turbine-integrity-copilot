@@ -67,6 +67,7 @@ def main() -> int:
     parser.add_argument("--fault", required=True, choices=list(faults.FAULTS))
     parser.add_argument("--total", type=int)
     parser.add_argument("--paid", action="store_true", help="allow calls to the model service")
+    parser.add_argument("--cap-usd", type=float, help="with --paid: stop calling at this spend")
     args = parser.parse_args()
     total = args.total or FULL_SIZE[args.kind]
     full = total >= FULL_SIZE[args.kind]
@@ -77,16 +78,18 @@ def main() -> int:
     if args.fault in faults.FREE:
         real = None
         os.environ["GOOGLE_CLOUD_PROJECT"] = ""  # nothing can build a real client
-    elif args.paid:
+    elif args.paid and args.cap_usd:
         load_dotenv(ROOT / ".env")
         real = vertex_client(180.0)
     else:
-        parser.error(f"{args.fault} calls the paid model service; agree a price, then use --paid")
+        parser.error(
+            f"{args.fault} calls the paid model service; agree a price, then use --paid --cap-usd"
+        )
 
     log = ROOT / "logs" / f"{name}.jsonl"
     log.unlink(missing_ok=True)
     observability.configure(log, service="turbine-load")
-    client = faults.FaultyClient(args.fault, real)
+    client = faults.FaultyClient(args.fault, real, cap_usd=args.cap_usd)
     # The committed passages are cached; queries are sent, so that they can fail.
     cache = faults.QueriesAlwaysAsked(embed=embeddings.vertex_embedder(client))
     tools._embeddings = lambda: cache
@@ -122,6 +125,13 @@ def main() -> int:
         "full_size": full,
         **loadtest.report(args.kind, args.fault, runs, events),
     }
+    # Forced failures and the service's own errors are kept apart.
+    result["forced_hangs"] = dict(client.forced)
+    result["service"] = client.service_report()
+    result["spend_usd"] = round(client.spent_usd, 4)
+    result["spend_cap_usd"] = args.cap_usd
+    result["spend_cap_reached"] = client.cap_reached
+    result["passed"] = result["passed"] and not client.cap_reached
     results.parent.mkdir(parents=True, exist_ok=True)
     results.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in result.items() if k != "runs"}, indent=2))

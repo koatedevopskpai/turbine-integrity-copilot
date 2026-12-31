@@ -160,3 +160,27 @@ def test_the_report_fails_a_run_with_too_few_results_or_a_full_one_under_f7():
     assert loadtest.report("questions", "F7", full, [])["limited_passed_off_as_full"] == 1
     slow = [run | {"stages": [61.0]} for _ in range(100)]
     assert not loadtest.report("questions", "F9", slow, [])["passed"]
+
+
+def test_the_service_s_own_errors_are_counted_apart_and_spending_stops_at_the_cap():
+    class Priced(Service):
+        def generate_content(self, *, model, contents, config):
+            if config.response_schema is Verdicts:
+                raise faults.Injected(504)  # as if the service itself had failed
+            reply = super().generate_content(model=model, contents=contents, config=config)
+            reply.usage_metadata = SimpleNamespace(
+                prompt_token_count=1_000_000, candidates_token_count=0, thoughts_token_count=0
+            )
+            reply.model_version = "gemini-3.8-flash"
+            return reply
+
+    client = faults.FaultyClient("F9", Priced(), hang=0, cap_usd=0.01)
+    with pytest.raises(faults.Injected):
+        client.generate_content(**_ask_config(Verdicts))
+    client.generate_content(**_ask_config(Plan))
+    assert client.spent_usd >= 0.01
+    with pytest.raises(faults.SpendCapReached):
+        client.generate_content(**_ask_config(Plan))
+    assert client.cap_reached
+    seen = client.service_report()
+    assert seen["verifier"]["errors"] == {"504": 1} and seen["planning"]["returned"] == 1
