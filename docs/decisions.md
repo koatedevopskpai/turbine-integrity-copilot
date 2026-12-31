@@ -287,3 +287,21 @@
 **Not done:** names, street addresses, descriptions of people, lower-case postcodes, and anything inside retrieved documents or records, because quotes are checked word for word against them. A part number written like a UK phone number would be removed. Pattern matching is not a data protection assessment.
 
 **For a real client (project owner's rule):** first ask what personal data engineers actually type, then test local recognition against examples of it before adopting it. A model is not used to redact, because the text would have to be sent to it first. Until this is done, name handling is an open item for production.
+
+## ADR-038: design for a bad day by default
+
+**Date:** 2026-12-31. **Decided by:** the project owner, as sponsor: ideal conditions cannot be assumed, and the limits are treated like production service levels. Design proposed by Claude. **Status:** designed, not built.
+
+**Context:** on 2026-12-31 the deployed load test failed, and a local screen the same day failed 9 of 10 requests. One slow model call could use a whole request and return nothing.
+
+**Decision:**
+
+1. One 60 s budget for each timed stretch. Each model call gets only the time left, in place of its own 180 s deadline, with time held back to build a limited result.
+2. When the drafter or verifier is slow or fails, return a limited result: source passages, safety rules from code and, where the task is known, approved procedure steps. No generated summary is shown unverified in its place.
+3. A circuit breaker: after repeated failures, go straight to the limited result for a while.
+4. Cover the earlier calls too. If planning fails, fall back to what code can decide, and ask the person for the task type of a job. If embedding fails, search by words only.
+5. Test by forcing failures, without waiting for a bad day.
+
+**Consequences:** the service can meet a time limit while the model service is failing, but a limited result is less useful than an answer, and it does not raise the share of full answers. A second model or provider might; it needs its own quality testing and a data-processing decision, and is not part of this decision. A job API remains optional: it frees connections and does not make results arrive sooner.
+
+**Pass marks:** in `success-criteria.md`, fixed before building. Call deadlines, the time held back and the breaker's thresholds are to be set while building and recorded here.

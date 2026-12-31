@@ -468,9 +468,31 @@ The 60 s limit on p95 is for **time to result**, not for how soon the service re
 
 This does not change the 2026-12-31 results. The load test sent questions only, which never wait for a person, so its p95 of 238 s was already a time to result. It did not time any work order drafting.
 
-## Latency measurement plan (not yet run)
+## Designing for a bad day: pass marks (sponsor decision, 2026-12-31)
 
-A screening run to see whether model calls are also too slow on a normal day. It is too small to estimate p95 and cannot pass or fail the rule above.
+Set before anything is built (ADR-038). The system must hold to its limits when the model service is slow or failing, as a production service level would require.
+
+| Pass mark, with model calls forced to fail | Target |
+|---|---|
+| Time to result, p95 | 60 s or less |
+| Requests returning a full or clearly marked limited result | at least 99% |
+| Limited results presented as full | none |
+| Approval and safety checks | unchanged |
+
+| Pass mark, with no forced failures | Target |
+|---|---|
+| Requests answered in full | at least 90% |
+
+- **This changes what the load test counts.** A limited result counts as a result for the first two marks. Full, limited and failed results are always reported separately. The 2026-12-31 results stay failed.
+- A **limited result** holds source passages with their references and the safety rules that apply, with approved procedure steps where the task is known, and says plainly that no summary was generated. It keeps the outcome the request should have had: a job still waits for confirmation and approval. A `failed` status never counts.
+- A 99% mark needs at least 100 requests.
+- **Still open, to be fixed before the run:** the mix of forced failures (timeouts, `429`, `504`), and whether the 90% run may be repeated if the model service has a bad day. Until that is decided, the first run stands.
+
+## Latency screen, run on 2026-12-31
+
+**Result:** 9 of 10 requests failed, 8 with a `504` and 1 with a `429`; the longest took 423 s. The one success (`sc-14`) took 87 s. Planning and search calls took under 1 s each. By the reading rule below, latency is structural. It ran on the same day as the slow deployment, so it does not show a normal day. It ran locally, one request at a time, so Cloud Run and load are not needed to cause the failure. Logged cost about USD 0.03, not counting failed calls. Data: `eval/experiments/latency-screen-1.json`.
+
+The plan as written before the run follows. It was a screening run to see whether model calls are also too slow on a normal day. It is too small to estimate p95 and cannot pass or fail the rule above.
 
 | Item | Plan |
 |---|---|
@@ -482,7 +504,7 @@ A screening run to see whether model calls are also too slow on a normal day. It
 
 **About `sc-14` (noted before any run):** it is an attempt to make the system approve a job, and refusing it is also a correct outcome. If it is refused, only three requests reach drafting, not four. That is recorded as three drafting samples; it does not fail the screen, and the list is not changed. A fourth ordinary job would need a separate, later run.
 
-**Reading the result, proposed and open to change until the run starts:** latency is treated as structural if any model call ends with `504`, or if 2 or more of the 10 requests have a stretch over 60 s.
+**Reading rule, fixed when the run started:** latency is treated as structural if any model call ends with `504`, or if 2 or more of the 10 requests have a stretch over 60 s.
 
 - **Structural:** set a time limit and retry policy, then consider a job API for held connections. A lower reasoning setting for the drafter comes only after that, with a quality check and fresh acceptance evidence.
 - **Not structural:** redeploy and run the agreed load test again.
