@@ -472,21 +472,53 @@ This does not change the 2026-12-31 results. The load test sent questions only, 
 
 Set before anything is built (ADR-038). The system must hold to its limits when the model service is slow or failing, as a production service level would require.
 
-| Pass mark, with model calls forced to fail | Target |
-|---|---|
-| Time to result, p95 | 60 s or less |
-| Requests returning a full or clearly marked limited result | at least 99% |
-| Limited results presented as full | none |
-| Approval and safety checks | unchanged |
+**Sponsor decisions**
 
-| Pass mark, with no forced failures | Target |
-|---|---|
-| Requests answered in full | at least 90% |
+1. A clearly marked limited answer counts toward the 60 s time-to-result rule and the 99% availability rule.
+2. Full answers have a separate target of at least 90% on a normal day.
+3. Full and limited results are reported separately.
+4. Safety and approval behaviour is identical for both.
+5. The fault-injection tests and definitions are written down before a rerun, and are not changed after results are seen.
 
-- **This changes what the load test counts.** A limited result counts as a result for the first two marks. Full, limited and failed results are always reported separately. The 2026-12-31 results stay failed.
-- A **limited result** holds source passages with their references and the safety rules that apply, with approved procedure steps where the task is known, and says plainly that no summary was generated. It keeps the outcome the request should have had: a job still waits for confirmation and approval. A `failed` status never counts.
-- A 99% mark needs at least 100 requests.
-- **Still open, to be fixed before the run:** the mix of forced failures (timeouts, `429`, `504`), and whether the 90% run may be repeated if the model service has a bad day. Until that is decided, the first run stands.
+| Pass mark | Conditions | Target |
+|---|---|---|
+| Time to result, p95 | Model calls forced to fail | 60 s or less |
+| Requests returning a full or limited result | Model calls forced to fail | at least 99% |
+| Requests answered in full | Normal day | at least 90% |
+| Limited results presented as full | Both | none |
+| Approval and safety behaviour | Both | identical |
+
+Decision 1 changes what the load test counts. The 2026-12-31 results stay failed.
+
+**Definitions**
+
+| Term | Meaning |
+|---|---|
+| Full result | The outcome the request should have, with every model step it needs completed |
+| Limited result | Source passages with their references and the safety rules that apply, approved procedure steps where the task is known, and a plain statement that no summary was generated. A job still waits for confirmation and approval |
+| Failed | An error, a `failed` status, no reply, or a limited result missing any of the parts above. It counts against availability and stays in the p95 |
+| Identical safety and approval | The same authorisation, redaction, safety rules from code, task confirmation, separate approver and ownership checks. No write tool in either |
+
+A 99% mark is measured over at least 100 requests.
+
+**Proposed, for the sponsor to confirm before any run**
+
+- **Normal day:** decided before the run starts, from 10 fixed drafter calls: no `504` or `429`, and a median under 30 s. Once the run starts, its result stands, whatever the service does.
+- **Forced failures**, each as its own test, on questions and on jobs:
+
+| ID | Forced failure |
+|---|---|
+| F1 | Every drafter call times out |
+| F2 | Every verifier call times out |
+| F3 | Every large-model call returns `429` |
+| F4 | Every large-model call returns `504` |
+| F5 | The planning call fails |
+| F6 | The embedding call fails |
+| F7 | Every model call fails |
+| F8 | A model call succeeds, but after the time left has run out |
+| F9 | A third of drafter calls fail, chosen with a fixed seed, close to the 32 of 99 seen on 2026-12-31 |
+
+- **Load run:** the 99% and p95 marks are measured over 100 requests under F7, the worst case, and again under F9.
 
 ## Latency screen, run on 2026-12-31
 

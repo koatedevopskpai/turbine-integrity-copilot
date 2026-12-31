@@ -304,4 +304,6 @@
 
 **Consequences:** the service can meet a time limit while the model service is failing, but a limited result is less useful than an answer, and it does not raise the share of full answers. A second model or provider might; it needs its own quality testing and a data-processing decision, and is not part of this decision. A job API remains optional: it frees connections and does not make results arrive sooner.
 
+**Sponsor decisions:** a clearly marked limited answer counts toward the 60 s and 99% rules; full answers have a separate 90% normal-day target; the two are reported separately; safety and approval behaviour is identical; fault tests and definitions are written before a rerun and not changed after results are seen.
+
 **Pass marks:** in `success-criteria.md`, fixed before building. Call deadlines, the time held back and the breaker's thresholds are to be set while building and recorded here.
