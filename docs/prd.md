@@ -44,7 +44,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | NFR-03 | Cross-provider fallback is off by default and limited to synthetic or public data | Planned | Fallback tests |
 | SEC-01 | Provider errors in evidence files are redacted | Built | `tests/test_smoke.py` |
 | SEC-02 | Resist direct and indirect injection through text, documents, metadata and images | Planned | Injection tests |
-| SEC-03 | Redact personal data before model calls and logs | Partly built: metadata is removed from images before the vision model. Text redaction and people or number plates in pictures are not handled | `tests/test_image_privacy.py` |
+| SEC-03 | Redact personal data before model calls and logs | Planned. One part is built: metadata is removed from images before the vision model. Text redaction and people or number plates in pictures are not handled | Redaction tests; `tests/test_image_privacy.py` for image metadata |
 | SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Built for approval, MCP HTTP and A2A with signed tokens; no identity provider connected. No web API exists | `tests/test_graph.py`, `tests/test_mcp.py`, `tests/test_a2a.py` |
 | SEC-05 | Dependency audit, image scan and software bill of materials | Planned | CI scan results |
 | FR-11 | Every terminal result (answered, refused, unanswered, failed) and approval request states that the guidance is not a manufacturer's procedure | Built | `tests/test_graph.py` |
