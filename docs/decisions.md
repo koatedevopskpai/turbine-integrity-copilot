@@ -307,3 +307,19 @@
 **Sponsor decisions:** a clearly marked limited answer counts toward the 60 s and 99% rules; full answers have a separate 90% normal-day target; the two are reported separately; approval behaviour is identical and hazard flags are never weaker; fault tests and definitions are written before a rerun and not changed after results are seen.
 
 **Pass marks:** in `success-criteria.md`, fixed before building. Call deadlines, the time held back and the breaker's thresholds are to be set while building and recorded here.
+
+## ADR-039: retries are ours, visible and counted
+
+**Date:** 2026-12-31. **Decided by:** the project owner: errors such as `429` must be seen, not hidden by the Google library. Policy proposed by Claude. Replaces the retry part of ADR-011.
+
+**Context:** the library retried up to four times on `429`, `500`, `502`, `503`, timeouts and connection errors, inside one call and unlogged. In the 2026-12-31 local screen a drafter call succeeded after 194 s, past its 180 s deadline, and failed calls ran up to 265 s.
+
+**Decision:**
+
+- The library makes one attempt. All retries are in `llm/retry.py`, for the drafter, verifier, planner, search rewriting, embeddings and the vision model. The call from the workflow to the Vision Inspector logs its attempts the same way.
+- Every attempt is a `model_attempt` event and a `tic.llm.attempts` count, with role, status, duration, the wait before it and what was decided. No message text.
+- Retried: `429`, `500`, `502`, `503` and connection failures, up to 4 attempts (embeddings 5), waiting 2 s, doubling, with jitter, and at least as long as `Retry-After` asks.
+- Not retried: `504` and timeouts, which have used their time, and other client errors.
+- No wait is started that would pass the request's deadline. The deadline itself is set by the 60 s budget, not yet built.
+
+**Consequence:** a call that the library used to rescue by retrying a timeout now fails after one attempt. There is no alert or dashboard panel for these counts yet.

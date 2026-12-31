@@ -9,6 +9,7 @@ from typing import Protocol
 from turbine_integrity_copilot import observability
 from turbine_integrity_copilot.config import load_model_config
 from turbine_integrity_copilot.cost import cost_usd
+from turbine_integrity_copilot.llm import retry
 from turbine_integrity_copilot.llm.gemini import check_complete, vertex_client
 
 from .schemas import VisionOutput
@@ -94,19 +95,23 @@ class GeminiVision:
             )
 
         try:
-            response = self._client.models.generate_content(
-                model=self.name,
-                contents=[
-                    self._types.Part.from_bytes(data=image, mime_type="image/jpeg"),
-                    f"Defect types:\n{listing}",
-                ],
-                config=self._types.GenerateContentConfig(
-                    system_instruction=PROMPT,
-                    response_mime_type="application/json",
-                    response_schema=VisionOutput,
-                    temperature=0.0,
-                    max_output_tokens=4096,
+            config = self._types.GenerateContentConfig(
+                system_instruction=PROMPT,
+                response_mime_type="application/json",
+                response_schema=VisionOutput,
+                temperature=0.0,
+                max_output_tokens=4096,
+            )
+            contents = [
+                self._types.Part.from_bytes(data=image, mime_type="image/jpeg"),
+                f"Defect types:\n{listing}",
+            ]
+            response = retry.call(
+                lambda: self._client.models.generate_content(
+                    model=self.name, contents=contents, config=config
                 ),
+                role="vision-inspector",
+                model=self.name,
             )
             usage = response.usage_metadata
             if usage:

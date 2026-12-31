@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 import uuid
 from typing import Protocol
 from urllib.parse import urlsplit
@@ -13,6 +14,7 @@ from a2a.helpers import get_data_parts, new_data_message
 from a2a.types import Role, SendMessageRequest, TaskState
 
 from turbine_integrity_copilot import observability
+from turbine_integrity_copilot.llm import retry
 
 from .schemas import InspectRequest, InspectResult
 
@@ -58,13 +60,24 @@ class A2AInspector:
         # The same message ID on every attempt lets the server avoid a second model call.
         message_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{request.trace_id}:{request.image_id}"))
         reason = "unreachable"
-        for _ in range(self._attempts):
+        for attempt in range(1, self._attempts + 1):
+            started = time.monotonic()
             try:
                 return await asyncio.wait_for(self._once(request, message_id), self._timeout)
-            except (TimeoutError, httpx.TimeoutException):
-                reason = "timed out"
-            except httpx.TransportError:
-                reason = "unreachable"
+            except (TimeoutError, httpx.TimeoutException) as exc:
+                reason, failure = "timed out", exc
+            except httpx.TransportError as exc:
+                reason, failure = "unreachable", exc
+            observability.event(
+                "model_attempt",
+                role="vision-service",
+                model=None,
+                attempt=attempt,
+                max_attempts=self._attempts,
+                status=retry.status_of(failure),
+                ms=round((time.monotonic() - started) * 1000),
+                decision="retry" if attempt < self._attempts else "attempts_used",
+            )
         raise InspectionUnavailable(reason)
 
     async def _once(self, request: InspectRequest, message_id: str) -> InspectResult:
