@@ -25,6 +25,8 @@ from jwt.algorithms import RSAAlgorithm
 WORKFLOW_AUDIENCE = "turbine-workflow"
 MCP_AUDIENCE = "turbine-mcp"
 VISION_AUDIENCE = "turbine-vision"
+ASK_SCOPE = "requests:ask"
+READ_SCOPE = "requests:read"
 CONFIRM_SCOPE = "task:confirm"
 APPROVE_SCOPE = "work_order:approve"
 VISION_SCOPE = "vision:inspect"

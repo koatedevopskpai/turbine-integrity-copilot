@@ -1,0 +1,17 @@
+# Postgres for the workflow API, for local use only. Set POSTGRES_PASSWORD first.
+#   docker compose -f compose.postgres.yaml up -d
+#   DATABASE_URL=postgresql://turbine:$POSTGRES_PASSWORD@127.0.0.1:5433/turbine
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: turbine
+      POSTGRES_DB: turbine
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    mem_limit: 256m
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

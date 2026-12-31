@@ -1,7 +1,8 @@
 """Per-client rate limits, held in memory.
 
 The counts are lost on restart and are not shared between instances: a deployment with more
-than one instance needs a shared store. The values were set by the project owner (ADR-033).
+than one instance needs a shared store. The vision and tool values were set by the project owner
+(ADR-033, and ADR-035 for the web API).
 """
 
 from __future__ import annotations
@@ -16,6 +17,10 @@ INSPECTIONS_PER_MINUTE = 10
 INSPECTIONS_PER_DAY = 100
 INSPECTIONS_PER_DAY_ALL_CLIENTS = 500
 TOOL_CALLS_PER_MINUTE = 60
+API_ASKS_PER_MINUTE = 20
+API_ASKS_PER_DAY = 200
+API_ASKS_PER_DAY_ALL_CLIENTS = 500
+API_CALLS_PER_MINUTE = 60
 
 
 class RateLimiter:
@@ -59,3 +64,7 @@ class RateLimiter:
 
 def inspection_limiter() -> RateLimiter:
     return RateLimiter(INSPECTIONS_PER_MINUTE, INSPECTIONS_PER_DAY, INSPECTIONS_PER_DAY_ALL_CLIENTS)
+
+
+def api_ask_limiter() -> RateLimiter:
+    return RateLimiter(API_ASKS_PER_MINUTE, API_ASKS_PER_DAY, API_ASKS_PER_DAY_ALL_CLIENTS)

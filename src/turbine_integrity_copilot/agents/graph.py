@@ -64,6 +64,7 @@ class Budgets:
 
 class State(TypedDict, total=False):
     question: str
+    owner: str  # who asked, when asked through the web API
     asset_id: str | None
     trace_id: str
     image_id: str | None
@@ -327,6 +328,7 @@ def build_graph(
     search_work_orders: Callable[..., list[Hit]] = tools.search_work_orders,
     inspector: Inspector | None = None,
     authorise: auth.Authorise | None = None,
+    separate_duties: bool = False,
 ):
     """Compile the workflow. A checkpointer is required for the approval interrupt."""
     authorise = authorise or auth.authoriser(None)  # nothing can be confirmed or approved
@@ -716,6 +718,10 @@ def build_graph(
         except auth.AuthError as exc:
             observability.event("authorisation_denied", action="approval")
             return {"auth_error": str(exc)}
+        confirmed_by = (state.get("task_confirmation") or {}).get("confirmed_by")
+        if separate_duties and who.subject == confirmed_by:
+            observability.event("authorisation_denied", action="approval")
+            return {"auth_error": "the person who confirmed the task cannot approve it"}
         # Only an explicit True approves, and the name comes from the verified token.
         approved = isinstance(decision, dict) and decision.get("approved") is True
         record = {"approved": approved, "approver": who.subject}
