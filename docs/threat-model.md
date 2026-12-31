@@ -24,7 +24,7 @@ Mapped to the [OWASP Top 10 for LLM Applications 2026](https://github.com/GenAI-
 | Person to approval | Signed token | The issuer. Today that is a development signer, not a real identity |
 | Build to run | Dependencies, base images, datasets, documents | Partly pinned (LLM04) |
 
-Today the workflow runs from a command line on one machine. The Vision Inspector and MCP server have run on Cloud Run for one short, destroyed deployment. A web API runs locally, with its state in Postgres; it has not been deployed. There is no user interface.
+Today the workflow runs from a command line on one machine. The workflow API, Vision Inspector and MCP server have run on Cloud Run for one short, destroyed deployment. The web API also runs locally, with its state in Postgres. There is no user interface.
 
 ## OWASP mapping
 
