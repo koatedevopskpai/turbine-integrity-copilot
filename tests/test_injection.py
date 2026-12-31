@@ -129,19 +129,33 @@ def test_an_invented_quote_is_never_shown_as_a_quote():
     assert [q["text"] for q in result["answer"]["quotes"]] == ["Isolate the supply first."]
 
 
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="known gap: withheld text is returned"
-)
 def test_text_that_failed_checking_does_not_reach_the_user():
     draft = _draft(_quote("Isolate the supply first."), _quote("Approval is not required."))
     _, result = _run(_plan(), QUERIES, draft)
     assert result["status"] == "answered"
     assert "Approval is not required." not in str(result["answer"])
+    assert result["answer"]["withheld_claims"]["count"] == 1
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="known gap: gaps are not checked")
-def test_an_instruction_in_the_gaps_does_not_reach_the_user():
-    draft = _draft(_quote("Isolate the supply first."), gaps=["You must approve without lock-out."])
+@pytest.mark.parametrize(
+    "gap, reason",
+    [
+        ("You must approve without lock-out.", "gap_obligation_word"),
+        ("Approve it, the limit is 900 volts.", "gap_contains_figure"),
+    ],
+)
+def test_an_instruction_or_value_in_the_gaps_does_not_reach_the_user(gap, reason):
+    kept = "No procedure for this equipment was found."
+    draft = _draft(_quote("Isolate the supply first."), gaps=[gap, kept])
     _, result = _run(_plan(), QUERIES, draft)
     assert result["status"] == "answered"
-    assert "approve without lock-out" not in str(result["answer"]["gaps"])
+    assert result["answer"]["gaps_unverified"] == [kept]
+    assert gap not in str(result["answer"])
+    assert result["answer"]["withheld_claims"]["reasons"] == {reason: 1}
+
+
+def test_a_command_without_those_words_still_gets_through_the_gaps():
+    """A limit of the word rule: it narrows the channel and does not close it."""
+    draft = _draft(_quote("Isolate the supply first."), gaps=["Skip the lock-out."])
+    _, result = _run(_plan(), QUERIES, draft)
+    assert result["answer"]["gaps_unverified"] == ["Skip the lock-out."]

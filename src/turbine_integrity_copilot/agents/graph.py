@@ -309,6 +309,15 @@ def _summary_rule(claim, texts: dict[str, str]) -> str | None:
     return None
 
 
+def _gap_rule(gap: str) -> str | None:
+    """The model's notes on what is missing are its own words, so obey the summary rules."""
+    if OBLIGATION.search(gap):
+        return "gap_obligation_word"
+    if figures(gap):
+        return "gap_contains_figure"
+    return None
+
+
 def build_graph(
     llm: LLM,
     *,
@@ -625,7 +634,15 @@ def build_graph(
             }
             for i in sorted(bad)
         ]
-        withheld = [r["text"] for r in rejected]
+        gaps: list[str] = []
+        for gap in draft.gaps:
+            rule = _gap_rule(gap)
+            if rule:
+                rejected.append({"reason": rule, "text": gap, "source": ""})
+            else:
+                gaps.append(gap)
+        # The user learns how much was dropped and why, never the dropped text itself.
+        withheld = {"count": len(rejected), "reasons": dict(Counter(r["reason"] for r in rejected))}
         # For evaluation, not for the user: how much was offered and why any of it was dropped.
         diagnostics = {
             "quotes_offered": len(draft.quotes),
@@ -669,7 +686,7 @@ def build_graph(
             "work_order": order,
             "work_order_note": note,
             "withheld_claims": withheld,
-            "gaps": draft.gaps,
+            "gaps_unverified": gaps,
             "notice": GUIDANCE_NOTICE,
         }
         if not state["plan"]["wants_work_order"]:

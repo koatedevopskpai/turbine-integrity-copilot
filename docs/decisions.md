@@ -238,3 +238,10 @@
 - **Result:** All 1,065 images pass, with identical decoded pixels, so the recorded vision results are unaffected.
 - **Limits:** A colour profile can hold text. Faces, number plates, names painted on equipment and personal data typed into a question are not touched. Retention and a data protection assessment are not done.
 
+## ADR-032: Unchecked model text does not reach the user
+
+- **Status:** Accepted
+- **Context:** Injection tests with a model that obeys the attacker showed three problems. The asset ID went into a prompt and onto work orders unchecked. Text that failed checking was returned as `withheld_claims`. The drafter's notes on gaps were returned without any check.
+- **Decision:** An asset ID that is not of the `WT-01` form is refused before any model call. `withheld_claims` is now a count and the reasons; the rejected text stays in the run's diagnostics. The notes on gaps follow the code rules for summaries (no obligation words, no figures) and are returned as `gaps_unverified`.
+- **Limits:** A command that avoids those words, such as "skip the lock-out", still passes in the notes. An honest note that uses a word such as "required" or gives a figure is withheld. The change in how many notes are withheld has not been measured on live runs.
+

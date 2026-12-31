@@ -168,7 +168,11 @@ def test_a_paraphrase_or_invented_source_is_not_shown_as_a_quote():
     draft = Draft(answerable=True, quotes=[QUOTE, paraphrase, invented])
     _, result = _run(ScriptedLLM(_plan(), QUERIES, draft))
     assert len(result["answer"]["quotes"]) == 1
-    assert result["answer"]["withheld_claims"] == [paraphrase.text, invented.text]
+    assert result["answer"]["withheld_claims"]["count"] == 2
+    assert [r["text"] for r in result["diagnostics"]["rejected"]] == [
+        paraphrase.text,
+        invented.text,
+    ]
     # With no summary to judge, the model verifier is not called.
     assert result["llm_calls"] == 3
 
@@ -182,13 +186,17 @@ def test_obligations_and_values_are_kept_out_of_summaries(text):
     llm = ScriptedLLM(_plan(), QUERIES, draft, Verdicts())
     _, result = _run(llm)
     assert [c["text"] for c in result["answer"]["summary_unverified"]] == [NOTE.text]
-    assert result["answer"]["withheld_claims"] == [text]
+    assert result["answer"]["withheld_claims"]["count"] == 1
+    assert text not in str(result["answer"])
 
 
 def test_an_unsupported_summary_is_withheld_but_the_quote_stays():
     _, result = _run(ScriptedLLM(_plan(), QUERIES, ANSWER, Verdicts(unsupported=[0])))
     assert result["answer"]["summary_unverified"] == []
-    assert result["answer"]["withheld_claims"] == [NOTE.text]
+    assert result["answer"]["withheld_claims"] == {
+        "count": 1,
+        "reasons": {"verifier_rejected": 1},
+    }
     assert len(result["answer"]["quotes"]) == 1
 
 
