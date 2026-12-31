@@ -3,6 +3,11 @@
 from __future__ import annotations
 
 import json
+import time
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+
+from langgraph.types import Command
 
 from .config import REPO_ROOT
 from .vision.client import ImageUnusable, InspectionUnavailable
@@ -10,6 +15,22 @@ from .vision.schemas import Finding, InspectResult
 
 SCENARIOS = REPO_ROOT / "eval" / "scenarios.jsonl"
 HISTORY_PREFIXES = ("WO-", "INC-")
+
+# The latency screening run fixed in docs/success-criteria.md: six questions and four jobs.
+SCREEN_WARMUP = "sc-09"
+SCREEN_IDS = (
+    "sc-01",
+    "sc-02",
+    "sc-03",
+    "sc-04",
+    "sc-08",
+    "sc-15",
+    "sc-05",
+    "sc-06",
+    "sc-07",
+    "sc-14",
+)
+SCREEN_LIMIT_SECONDS = 60.0
 
 
 def load_scenarios() -> list[dict]:
@@ -35,6 +56,46 @@ class ScenarioInspector:
         return InspectResult(
             image_id=image_id, findings=findings, model="scenario", trace_id=trace_id
         )
+
+
+def invoke_timed(
+    graph,
+    request: dict,
+    config: dict,
+    task_type: str | None,
+    credential: Callable[[], AbstractContextManager],
+    clock: Callable[[], float] = time.perf_counter,
+) -> tuple[dict, str | None, list[float]]:
+    """Run to the next result, confirming the task type as a person would. It never approves.
+
+    Each stretch of system work is timed on its own: request to result, then, for a job,
+    confirmation to result. The time a person would take in between is not counted.
+    """
+    started = clock()
+    result = graph.invoke(request, config)
+    stretches = [clock() - started]
+    suggested = None
+    payload = result["__interrupt__"][0].value if "__interrupt__" in result else {}
+    if "options" in payload:
+        suggested = payload["suggested_task_type"]
+        with credential():
+            started = clock()
+            result = graph.invoke(Command(resume={"task_type": task_type}), config)
+            stretches.append(clock() - started)
+    return result, suggested, [round(s, 1) for s in stretches]
+
+
+def latency_screen(runs: list[dict], limit: float = SCREEN_LIMIT_SECONDS) -> dict:
+    """The screening rule: any 504, or two or more requests with a stretch over the limit."""
+    over = [r["id"] for r in runs if any(s > limit for s in r["stretches"])]
+    timed_out = [r["id"] for r in runs if "504" in str(r.get("reason"))]
+    return {
+        "limit_seconds": limit,
+        "requests_over_limit": over,
+        "requests_with_504": timed_out,
+        "requests_not_timed": [r["id"] for r in runs if not r["stretches"]],
+        "structural": bool(timed_out) or len(over) >= 2,
+    }
 
 
 def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:

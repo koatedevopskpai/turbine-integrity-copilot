@@ -2,6 +2,7 @@
 
     uv run python scripts/run_scenarios.py --repeats 3
     uv run python scripts/run_scenarios.py --heldout
+    uv run python scripts/run_scenarios.py --latency-screen --tag latency-screen-1
 
 Each run costs a few model calls. Approval is never given. --heldout runs the held-out set once,
 needs everything committed, refuses a second run and prints scores only.
@@ -13,7 +14,6 @@ import argparse
 import json
 import subprocess
 import sys
-import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -23,7 +23,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from langgraph.checkpoint.memory import InMemorySaver  # noqa: E402
-from langgraph.types import Command  # noqa: E402
 
 from turbine_integrity_copilot import (  # noqa: E402
     auth,  # noqa: E402
@@ -87,7 +86,20 @@ def main() -> int:
         help="experiment arm: cap the drafter's reasoning",
     )
     parser.add_argument("--tag", help="write eval/experiments/<tag>.json, not the main results")
+    parser.add_argument(
+        "--latency-screen",
+        action="store_true",
+        help="the fixed 10-request timing run: one warm-up, one at a time, once",
+    )
     args = parser.parse_args()
+    if args.latency_screen:
+        if args.heldout or args.images_only or args.drafter_thinking:
+            parser.error("--latency-screen runs the plan as written")
+        if not args.tag:
+            parser.error("--latency-screen needs --tag")
+        if (ROOT / "eval" / "experiments" / f"{args.tag}.json").exists():
+            parser.error("that tag has results already; a timing run is not overwritten")
+        args.repeats, args.workers = 1, 1
     if args.heldout and (args.drafter_thinking or args.tag):
         parser.error("the held-out set is not for experiments")
     if args.drafter_thinking and not args.tag:
@@ -110,6 +122,11 @@ def main() -> int:
     items = items or scenarios.load_scenarios()
     if args.images_only:
         items = [s for s in items if s.get("inspection")]
+    warmup = None
+    if args.latency_screen:
+        by_id = {s["id"]: s for s in items}
+        warmup = by_id[scenarios.SCREEN_WARMUP]
+        items = [by_id[i] for i in scenarios.SCREEN_IDS]
     # Load indexes once before the threads start.
     build_graph(llm, checkpointer=InMemorySaver())
 
@@ -121,20 +138,18 @@ def main() -> int:
             llm, checkpointer=InMemorySaver(), inspector=inspector, authorise=AUTHORISE
         )
         config = {"configurable": {"thread_id": f"{scenario['id']}-{repeat}"}}
-        started = time.perf_counter()
+        started_at = datetime.now(UTC).isoformat(timespec="seconds")
         request = {"question": scenario["question"], "asset_id": scenario["asset_id"]}
         if inspection:
             request["image_id"] = "0"
         with observability.span("request", root=True):
-            result = graph.invoke(request, config)
-        # The harness confirms the task type as a person would. It never approves.
-        suggested = None
-        payload = result["__interrupt__"][0].value if "__interrupt__" in result else {}
-        if "options" in payload:
-            suggested = payload["suggested_task_type"]
-            decision = {"task_type": scenario["task_type"]}
-            with auth.credential(confirm_token()):
-                result = graph.invoke(Command(resume=decision), config)
+            result, suggested, stretches = scenarios.invoke_timed(
+                graph,
+                request,
+                config,
+                scenario.get("task_type"),
+                lambda: auth.credential(confirm_token()),
+            )
         diagnostics = dict(result.get("diagnostics") or {})
         rejected = diagnostics.pop("rejected", [])
         return {
@@ -154,7 +169,9 @@ def main() -> int:
             "withheld": ((result.get("answer") or {}).get("withheld_claims") or {}).get("count", 0),
             "checks": scenarios.check(scenario, result, suggested),
             "suggested_task_type": suggested,
-            "seconds": round(time.perf_counter() - started, 1),
+            "started_at": started_at,
+            "stretches": stretches,
+            "seconds": round(sum(stretches), 1),
             "tokens": result.get("tokens", 0),
             "cost_usd": round(result.get("cost_usd", 0.0), 6),
             "unpriced_calls": result.get("unpriced_calls", 0),
@@ -172,12 +189,16 @@ def main() -> int:
                 "status": "crashed",
                 "reason": f"runner: {type(exc).__name__}",
                 "checks": {"status": False},
+                "stretches": [],
                 "seconds": 0.0,
                 "tokens": 0,
                 "cost_usd": 0.0,
                 "unpriced_calls": 0,
                 "models": [],
             }
+
+    if warmup:
+        run_safely((warmup, 0))  # not recorded
 
     jobs = [(s, r) for r in range(1, args.repeats + 1) for s in items]
     with ThreadPoolExecutor(args.workers) as pool:
@@ -220,6 +241,8 @@ def main() -> int:
         "unpriced_calls": sum(r["unpriced_calls"] for r in runs),
         "runs": sorted(runs, key=lambda r: (r["id"], r["repeat"])),
     }
+    if args.latency_screen:
+        report["latency_screen"] = scenarios.latency_screen(runs)
     if not args.images_only:
         results.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in report.items() if k != "runs"}, indent=2))

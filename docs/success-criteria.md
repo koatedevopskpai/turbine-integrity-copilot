@@ -485,4 +485,4 @@ A screening run to see whether model calls are also too slow on a normal day. It
 - **Structural:** set a time limit and retry policy, then consider a job API for held connections. A lower reasoning setting for the drafter comes only after that, with a quality check and fresh acceptance evidence.
 - **Not structural:** redeploy and run the agreed load test again.
 
-**Before the run:** the scenario runner needs an option to pick these scenarios and to time each stretch separately. Neither is built.
+**To run it** (built and tested with the models replaced; not yet run live): `uv run python scripts/run_scenarios.py --latency-screen --tag latency-screen-1`. It writes `eval/experiments/latency-screen-1.json` with each request's start time, stretches and model calls, and the verdict. It refuses to overwrite a result. A call that fails is not in that file's call list; its reason is, and its duration is in `logs/experiment-latency-screen-1.jsonl`.
