@@ -7,6 +7,7 @@ The graph has no send or submit step. Every failure ends without a draft.
 from __future__ import annotations
 
 import html
+import inspect
 import operator
 import re
 import time
@@ -422,6 +423,12 @@ def _rules_before_confirmation(state: State) -> list[dict]:
     return [asdict(rule) for rule in safety.rules_for(hazards)]
 
 
+def _takes_retriever(search: Callable) -> bool:
+    """Whether a search can be asked for keywords only. The MCP tools cannot."""
+    parameters = inspect.signature(search).parameters.values()
+    return any(p.name == "retriever" or p.kind is p.VAR_KEYWORD for p in parameters)
+
+
 def build_graph(
     llm: LLM,
     *,
@@ -674,6 +681,11 @@ def build_graph(
             return function(query, retriever="bm25", **filters)
 
         rankings = [search(search_documents, q) for q in queries]
+        # The question's own words, by keyword. Rewrites vary from run to run and a passage
+        # this ranks first could otherwise miss the cut.
+        if _takes_retriever(search_documents):
+            words = search_documents(state["question"], retriever="bm25", top_k=PASSAGES_PER_QUERY)
+            rankings.insert(1, words)
         plan = state["plan"]
         # A job request needs past repairs even when no asset is named.
         if plan["needs_work_history"] or plan["wants_work_order"] or state.get("asset_id"):
