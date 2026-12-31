@@ -401,3 +401,13 @@
 - The result file is created before the first call, so an interrupted run still uses the day's attempt.
 
 **Consequences:** the verifier prompts carry two short claims, so they may be quicker than checking a real draft. The gate covers the large model only: planning, query writing and embedding are not tested.
+
+## ADR-045: safety rules on a reply waiting for task confirmation
+
+**Date:** 2026-12-31. **Decided by:** Claude; asked for by the sponsor.
+
+**Found:** the F9 load run showed that a job paused for task confirmation carried no safety rules unless planning had failed.
+
+**Decision:** the paused reply shows the rules for hazard words in the question, the planner's hazards and the hazards of the suggested task's approved procedure, with a note that more may apply. If planning failed, or the procedures cannot be read, it shows every rule. The work order's rules are still worked out after the task is chosen.
+
+**Consequences:** a wrong suggestion can add rules that do not apply; it cannot remove one the question itself raises. Replies that are refused still carry no safety rules. The recorded F9 result is unchanged.

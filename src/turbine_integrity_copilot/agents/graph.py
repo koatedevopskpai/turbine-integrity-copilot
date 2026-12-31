@@ -359,6 +359,10 @@ NOT_PLANNED = (
     "summary was generated and no work order was raised. The passages below matched your words "
     "and all safety rules are shown."
 )
+SAFETY_BEFORE_CONFIRMATION = (
+    "These are the safety rules for what is known before the task is confirmed. "
+    "More may apply once it is chosen."
+)
 SEND_AS_JOB = " If you wanted a job raised, send the request again marked as a job."
 NOT_PLANNED_JOB = (
     "Limited result. The request could not be classified, so it was not checked for scope and no "
@@ -400,6 +404,22 @@ def _limited(state: State, reason: str, evidence: list[dict]) -> dict:
         "passages": passages,
         "safety": state.get("safety", []),
     }
+
+
+def _rules_before_confirmation(state: State) -> list[dict]:
+    """The safety rules for what is known while a person has yet to choose the task."""
+    everything = [asdict(rule) for rule in safety.RULES]
+    if _unplanned(state):
+        return everything
+    hazards = safety.hazards_in(state["question"]) | set(state["plan"]["hazards"])
+    suggested = state["plan"]["task_type"]
+    if suggested:
+        try:
+            found = procedures.approved(suggested, state["asset_id"])
+        except Exception:  # noqa: BLE001 - if it cannot be read, show too much, not too little
+            return everything
+        hazards |= set(found.hazards if found else [])
+    return [asdict(rule) for rule in safety.rules_for(hazards)]
 
 
 def build_graph(
@@ -526,12 +546,10 @@ def build_graph(
                 "warnings": _warnings(state.get("inspection")),
                 "required_scope": auth.CONFIRM_SCOPE,
                 "error": state.get("auth_error"),
-                # With no plan the task is unknown here, so every safety rule is shown.
-                **(
-                    {"limited": state["limited"], "safety": [asdict(r) for r in safety.RULES]}
-                    if _unplanned(state)
-                    else {}
-                ),
+                "safety": _rules_before_confirmation(state),
+                "safety_note": SAFETY_BEFORE_CONFIRMATION,
+                "notice": GUIDANCE_NOTICE,
+                **({"limited": state["limited"]} if _unplanned(state) else {}),
             }
         )
         observability.use_trace_id(state.get("trace_id"))
