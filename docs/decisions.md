@@ -285,3 +285,5 @@
 **Why these:** they have a recognisable form, so they can be found with few false matches on engineering text. No evaluation question or work record changes.
 
 **Not done:** names, street addresses, descriptions of people, lower-case postcodes, and anything inside retrieved documents or records, because quotes are checked word for word against them. A part number written like a UK phone number would be removed. Pattern matching is not a data protection assessment.
+
+**For a real client (project owner's rule):** first ask what personal data engineers actually type, then test local recognition against examples of it before adopting it. A model is not used to redact, because the text would have to be sent to it first. Until this is done, name handling is an open item for production.
