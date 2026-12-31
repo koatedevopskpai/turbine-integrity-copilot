@@ -22,3 +22,21 @@ jobs:
       - run: uv run --no-sync python scripts/evaluate.py --retriever bm25 --check
       - run: uv run --no-sync python scripts/evaluate.py --retriever dense --check
       - run: uv run --no-sync python scripts/evaluate.py --retriever hybrid --check
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.7"
+      - run: uv export --frozen --all-extras --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/requirements.txt" -q
+      # Exceptions are recorded, with their reason, in docs/dependency-audit.md.
+      - run: >-
+          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --require-hashes --disable-pip
+          --ignore-vuln GHSA-rr9w-vmjp-9cg9
+      - run: uv export --frozen --all-extras --format cyclonedx1.5 -o "$RUNNER_TEMP/sbom.cdx.json" -q
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: sbom
+          path: ${{ runner.temp }}/sbom.cdx.json
