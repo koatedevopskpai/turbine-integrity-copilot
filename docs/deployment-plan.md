@@ -79,7 +79,7 @@ The deployed workflow is **one client** to the other two services, whoever is us
 | Restart between the question and the approval | The approval still completes |
 | The 21 development scenarios without an injected image, through the API | No scenario that passes on the command line fails |
 | A request with an image | The Vision Inspector's result comes back |
-| 100 requests, 4 at a time, started no faster than 6 a minute | No errors except model service errors, counted separately; p95 under 60 s |
+| 100 requests, 4 at a time, started no faster than 6 a minute | No errors except model service errors, counted separately; p95 time to result under 60 s ([definition](success-criteria.md#latency-rule-time-to-result-sponsor-decision-2026-12-31)) |
 | Roll back to the previous revision | Traffic served by it, then moved forward |
 | Destroy | Terraform reports all resources removed, and the billing report is checked the next day |
 
