@@ -97,6 +97,12 @@ The deployment is destroyed on the day it is created, and is never left running 
 
 Nothing destroys it automatically. If the sitting is interrupted, running `terraform destroy` is the first task on return.
 
+### Option: a five-day run for stage 9
+
+Not planned. It would show operation over several days: daily checks, incident practice and a restore from backup. Cloud services would cost about USD 4 in place of 1, plus model calls, with public addresses open for longer.
+
+**Condition set by the project owner:** it may run only if an automatic teardown is built first, which deletes the environment when the deadline is reached without anyone's help. The teardown must be shown to work on a short deadline before the five days start.
+
 ## Price estimate (USD)
 
 Infrastructure prices were read from Google Cloud's public pages on 2026-12-29 and 2026-12-31, and are estimates, not a quote.
