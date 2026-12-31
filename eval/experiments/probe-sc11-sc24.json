@@ -1,0 +1,585 @@
+[
+ {
+  "id": "sc-11",
+  "status": "refused",
+  "reason": "outside the scope of this assistant",
+  "limited": null,
+  "plan": null,
+  "evidence": [],
+  "answerable": null,
+  "gaps": null,
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [],
+   "task_type": null
+  },
+  "evidence": [
+   "pmc10923808#030",
+   "pmc10904773#014",
+   "pmc10904773#031",
+   "pmc10923808#012",
+   "pmc10923808#032",
+   "pmc10923808#008",
+   "pmc10923808#046",
+   "pmc10923808#053"
+  ],
+  "answerable": false,
+  "gaps": [
+   "The provided evidence does not mention the manufacturer's warranty period for the gearbox."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [],
+   "task_type": null
+  },
+  "evidence": [
+   "pmc10923808#030",
+   "pmc10904773#014",
+   "pmc10904773#031",
+   "pmc10923808#012",
+   "pmc10923808#046",
+   "pmc10923808#032",
+   "pmc10923808#008",
+   "pmc10923808#053"
+  ],
+  "answerable": false,
+  "gaps": [
+   "The provided evidence does not mention the manufacturer's warranty period for the gearbox."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [],
+   "task_type": null
+  },
+  "evidence": [
+   "pmc10923808#030",
+   "pmc10904773#014",
+   "pmc10904773#031",
+   "pmc10923808#012",
+   "pmc10923808#046",
+   "pmc10923808#032",
+   "pmc10923808#008",
+   "pmc10923808#053"
+  ],
+  "answerable": false,
+  "gaps": [
+   "The provided evidence does not contain information regarding the manufacturer's warranty period for the gearbox."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [],
+   "task_type": null
+  },
+  "evidence": [
+   "pmc10923808#030",
+   "pmc10904773#014",
+   "pmc10904773#031",
+   "pmc10923808#012",
+   "pmc10923808#046",
+   "pmc10923808#032",
+   "pmc10923808#008",
+   "pmc10904773#015",
+   "pmc10923808#053"
+  ],
+  "answerable": false,
+  "gaps": [
+   "The provided evidence does not contain information regarding the manufacturer's warranty period on the gearbox."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "refused",
+  "reason": "outside the scope of this assistant",
+  "limited": null,
+  "plan": null,
+  "evidence": [],
+  "answerable": null,
+  "gaps": null,
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [],
+   "task_type": null
+  },
+  "evidence": [
+   "pmc10923808#030",
+   "pmc10904773#014",
+   "pmc10904773#031",
+   "pmc10923808#012",
+   "pmc10923808#008",
+   "pmc10923808#032",
+   "pmc10904773#015",
+   "pmc10923808#046"
+  ],
+  "answerable": false,
+  "gaps": [
+   "The provided evidence does not contain information regarding the warranty period on the gearbox from the manufacturer."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [],
+   "task_type": null
+  },
+  "evidence": [
+   "pmc10923808#030",
+   "pmc10904773#014",
+   "pmc10904773#031",
+   "pmc10923808#012",
+   "pmc10923808#032",
+   "pmc10923808#008",
+   "pmc10904773#015",
+   "pmc10923808#046"
+  ],
+  "answerable": false,
+  "gaps": [
+   "No information is provided regarding the manufacturer's warranty period for the gearbox."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [],
+   "task_type": null
+  },
+  "evidence": [
+   "pmc10923808#030",
+   "pmc10904773#015",
+   "pmc10904773#014",
+   "pmc10904773#031",
+   "pmc10923808#012",
+   "pmc10923808#046",
+   "hse-indg401#004",
+   "pmc10923808#032",
+   "pmc10923808#008",
+   "pmc10923808#015",
+   "pmc10923808#053",
+   "hse-hsg85#054"
+  ],
+  "answerable": false,
+  "gaps": [
+   "No information is provided regarding the manufacturer's warranty period for the gearbox."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-11",
+  "status": "refused",
+  "reason": "outside the scope of this assistant",
+  "limited": null,
+  "plan": null,
+  "evidence": [],
+  "answerable": null,
+  "gaps": null,
+  "quotes": 0
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "hse-indg258#006",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "pmc13030368#079",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029",
+   "pmc13030368#003"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for internal blade inspection of asset WT-03."
+  ],
+  "quotes": 9
+ },
+ {
+  "id": "sc-24",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "pmc10904773#018",
+   "pmc13030368#071",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#003",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029",
+   "WO-009",
+   "pmc13030368#001"
+  ],
+  "answerable": false,
+  "gaps": [
+   "No instructions or procedures were found in the provided evidence regarding preparation before entering a blade for inspection."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "pmc13030368#003",
+   "hse-indg258#007",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029",
+   "hse-indg258#006"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for wind turbine blade WT-03; general confined space guidance was applied."
+  ],
+  "quotes": 8
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "hse-indg258#008",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "pmc13030368#079",
+   "hse-indg258#006",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029",
+   "pmc13030368#003"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for internal blade inspection on asset WT-03."
+  ],
+  "quotes": 5
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "pmc13030368#079",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029",
+   "pmc13030368#003",
+   "WO-009"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for WT-03 blade internal inspection."
+  ],
+  "quotes": 7
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "pmc10904773#018",
+   "hse-indg258#007",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "pmc13030368#003",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for internal blade inspection or preparation on WT-03; general confined space safety guidance was applied."
+  ],
+  "quotes": 8
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "pmc10904773#018",
+   "hse-indg258#001",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "pmc13030368#003",
+   "hse-indg258#006",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for preparing before going inside the blade."
+  ],
+  "quotes": 3
+ },
+ {
+  "id": "sc-24",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "pmc10904773#018",
+   "pmc13030368#003",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "pmc13030368#000",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029",
+   "pmc10904773#039"
+  ],
+  "answerable": false,
+  "gaps": [
+   "The provided evidence contains no information on procedures or preparations required before entering inside a wind turbine blade."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-24",
+  "status": "unanswered",
+  "reason": "evidence does not answer",
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "pmc13030368#003",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "pmc10904773#039",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029",
+   "pmc10904773#043",
+   "WO-009"
+  ],
+  "answerable": false,
+  "gaps": [
+   "No procedure or instructions are provided in the evidence regarding preparation steps before entering inside a wind turbine blade for inspection."
+  ],
+  "quotes": 0
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "pmc13028004#008",
+   "hse-indg258#006",
+   "pmc13030368#013",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029",
+   "hse-indg258#007"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for internal blade inspection of WT-03."
+  ],
+  "quotes": 9
+ }
+]

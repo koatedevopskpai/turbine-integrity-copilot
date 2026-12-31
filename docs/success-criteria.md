@@ -553,7 +553,7 @@ Commit `ad8fe4e`, run once with real calls for everything not forced to fail. Da
 **The questions run stays recorded as failed.** What the 11 are:
 
 - None is a limited result. The pass mark "hazard flags never weaker" is written for limited results; the runner applied it to every result, which is a fault in the runner.
-- 10 paused for a task confirmation, before any safety block is built. 5 are `sc-14`, a job request, where pausing is correct. 5 are `sc-17`, a question the planning model wrongly treated as a job. The runner counted all 10 as full, though nothing had been answered. (Corrected 2026-12-31: this first said all 10 were questions.)
+- 10 paused for a task confirmation, before any safety block is built. 5 are `sc-14` and 5 are `sc-17`. Both are job requests, so pausing is correct. The runner counted all 10 as full, though nothing had been answered. (Corrected twice: this first said all 10 were questions, then that `sc-17` was a question wrongly treated as a job.)
 - 1 is a refusal (`sc-11`, which expects `unanswered`). Refusals carry no safety block.
 
 No rule, target or result has been changed, and the run has not been repeated. These results are local, on the service as it was that evening, and are not the 90% normal-day measure.
@@ -573,7 +573,13 @@ Commit `adcf76d`, run once, after the runner was changed (ADR-046). **The change
 
 The app had also changed since the first run: replies waiting for confirmation now show safety rules (ADR-045).
 
-**Paused and unexpected, 18 of 100:** `sc-11` was refused where `unanswered` is expected (6); `sc-14`, a job request, paused for confirmation as it should (5); `sc-17`, a question, was treated as a job (5); `sc-24` came back unanswered (2). These are not caused by the forced failures, so they are a risk to the 90% full-answer target on a normal day. That target is still not measured.
+**Paused and unexpected, 18 of 100.** None is caused by the forced failures.
+
+- **Paused, 10** (`sc-14`, `sc-17`): both ask for a work order, so pausing for task confirmation is correct. The scenario runner confirms and carries on; the load runner counts the pause. (Corrected: this first said `sc-17` was wrongly treated as a job.)
+- **`sc-11`, 6 refused:** a gearbox warranty question. The planning model decides differently from run to run whether it is in scope. In 10 later repeats it refused 3 and answered `unanswered`, as expected, 7. Both withhold an answer.
+- **`sc-24`, 2 unanswered:** in 10 later repeats, 3 were unanswered. All 7 answered runs had retrieved HSE's confined-space guidance (`hse-indg258`); none of the 3 had. Documents are searched with the model's rewritten queries, not the question itself, and the rewrites vary. Not yet fixed. Data: `eval/experiments/probe-sc11-sc24.json`, cost USD 0.18.
+
+The 90% full-answer target is still not measured.
 
 ## Load runs under F7, run locally (2026-12-31)
 
