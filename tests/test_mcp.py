@@ -22,6 +22,7 @@ from turbine_integrity_copilot.agents.schemas import (
     SearchQueries,
     Verdicts,
 )
+from turbine_integrity_copilot.limits import RateLimiter
 from turbine_integrity_copilot.llm.fake import ScriptedLLM
 from turbine_integrity_copilot.mcp_tools.client import MCPSearch, ToolUnavailable
 from turbine_integrity_copilot.mcp_tools.server import SignedTokens, build_server
@@ -104,10 +105,12 @@ def test_each_call_is_audited_without_the_query_text(caplog):
     assert "Smith" not in caplog.text
 
 
-def _http(calls):
+def _http(calls, limiter=None):
     """Run coroutines against the HTTP app with its lifespan started."""
     server = build_server(
-        verifier=SignedTokens(ISSUER.verifier(auth.MCP_AUDIENCE)), retriever="bm25"
+        verifier=SignedTokens(ISSUER.verifier(auth.MCP_AUDIENCE)),
+        retriever="bm25",
+        limiter=limiter,
     )
     app = server.streamable_http_app(json_response=True, stateless_http=True)
 
@@ -155,6 +158,15 @@ def test_http_tools_need_their_own_scope():
     assert allowed.json()["result"]["isError"] is False
     assert denied.json()["result"]["isError"] is True
     assert "records:read" in denied.text
+
+
+def test_a_client_over_its_limit_is_refused_and_others_are_not():
+    body = _call("search_documents", {"query": "ladder"})
+    other = ISSUER.token("another-client", auth.MCP_AUDIENCE, ["documents:read"])
+    first, second, third = _http([(TOKEN, body), (TOKEN, body), (other, body)], RateLimiter(1))
+    assert first.json()["result"]["isError"] is False
+    assert second.json()["result"]["isError"] is True and "rate limit" in second.text
+    assert third.json()["result"]["isError"] is False
 
 
 def test_the_graph_runs_its_searches_over_mcp():

@@ -245,3 +245,10 @@
 - **Decision:** An asset ID that is not of the `WT-01` form is refused before any model call. `withheld_claims` is now a count and the reasons; the rejected text stays in the run's diagnostics. The notes on gaps follow the code rules for summaries (no obligation words, no figures) and are returned as `gaps_unverified`.
 - **Limits:** A command that avoids those words, such as "skip the lock-out", still passes in the notes. An honest note that uses a word such as "required" or gives a figure is withheld. The change in how many notes are withheld has not been measured on live runs.
 
+## ADR-033: Per-client rate limits, and tasks held per client
+
+- **Status:** Accepted
+- **Context:** A holder of a valid token could cause unlimited model calls, and the vision service's task store grew without limit. Testing the store showed a second problem: the A2A library separates tasks by the request's user, the service never set one, and so any authenticated client could list every client's tasks.
+- **Decision:** The project owner, in the sponsor role, set the limits on 2026-12-31: 10 image inspections a minute and 100 a day for each client, 500 a day across all clients, 60 tool server calls a minute for each client, and 256 tasks held. A client is the subject of its verified token. An inspection over the limit is rejected before any model call, so the workflow reports that a person must inspect the image. A retry of the same request is not counted. The verified user is now passed to the A2A library.
+- **Limits:** Counts are in memory, so they reset on restart and each instance keeps its own. The values are judgement, not from measured use. Local stdio access to the tool server is not limited.
+

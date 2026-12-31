@@ -22,7 +22,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from turbine_integrity_copilot import auth, observability, procedures, telemetry
+from turbine_integrity_copilot import auth, limits, observability, procedures, telemetry
 from turbine_integrity_copilot.agents import safety
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
@@ -90,8 +90,10 @@ def build_server(
     retriever: str = "hybrid",
     search_documents: Callable[..., list[Hit]] = tools.search_documents,
     search_work_orders: Callable[..., list[Hit]] = tools.search_work_orders,
+    limiter: limits.RateLimiter | None = None,
 ) -> MCPServer:
     """With a verifier every call needs a scoped token; without one, serve stdio only."""
+    limiter = limiter or limits.RateLimiter(limits.TOOL_CALLS_PER_MINUTE)
     auth = None
     if verifier:
         auth = AuthSettings(issuer_url=url, resource_server_url=f"{url}/mcp")
@@ -125,6 +127,10 @@ def build_server(
                     if verifier and (token is None or scope not in token.scopes):
                         outcome = "denied"
                         raise ToolError(f"the token lacks the scope {scope}")
+                    # Local stdio has one client, the process that started it.
+                    if verifier and not limiter.allow(token.client_id):
+                        outcome = "limited"
+                        raise ToolError("rate limit reached; try again in a minute")
                     result = function(*args, **kwargs)
                     outcome = "ok"
                     return result
