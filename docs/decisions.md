@@ -361,9 +361,13 @@
 **Decision:**
 
 - Planning, query writing and each hybrid search are given at most 10 s. They normally take about a second, and a hung one must leave time for its fallback.
-- **Planning fails:** the question is searched as typed, every safety rule is shown, nothing is drafted and no work order is raised. The status is `limited`.
+- **Planning fails:** the question is searched as typed, every safety rule is shown and nothing is drafted. The status is `limited`, and no work order is raised unless the request was marked as a job.
+- **Job flag (`is_job`, `--job`):** optional. A marked request is a job whatever the planner says. If planning fails, the person is shown every safety rule and all task types (or none) and chooses; confirmation and a separate approval work as before. Once a task is chosen, the hazards are the keyword ones and the procedure's. No asset ID, no choice or no approved procedure means no work order.
 - **Query writing fails:** the question itself is searched, and drafting goes on. The answer is marked limited.
 - **Hybrid search fails** (usually the embedding call): keyword search stands in for the rest of the request. The answer is marked limited.
 - Planning and query writing now have breakers too (this replaces that part of ADR-041). Their timeouts count after 10 s. The embedding call has none.
 
-**Consequences:** when planning fails nothing checks that a request is in scope, so one that would have been refused gets passages and safety rules instead. No model text is produced for it. A job request has to be sent again. A load check counts a result limited by anything other than the model service as an error, so a bug is not passed off as a fallback.
+**Consequences:** when planning fails nothing checks that a request is in scope, so one that would have been refused gets passages and safety rules instead. No model text is produced for it. An unmarked job request has to be sent again. The missing scope check is accepted for now (project owner, 2026-12-31); a rule-based check is a later option. A load check counts a result limited by anything other than the model service as an error, so a bug is not passed off as a fallback.
+
+**Why the breaker counts failures in a row, not over a time window (ADR-041):** it is simple to test and to explain: 3 failures open it, 30 s later one call tries, and that call decides. The limit: failures separated by successes never open it, so a service that fails one call in three is left to the time budget.
+

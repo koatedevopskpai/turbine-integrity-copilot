@@ -47,6 +47,7 @@ class Ask(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     question: str = Field(min_length=1, max_length=1000)
     asset_id: str | None = Field(default=None, max_length=16)
+    is_job: bool = False  # say so, and the job still reaches confirmation if planning fails
     image_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")
 
 

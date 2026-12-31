@@ -7,6 +7,7 @@ with its own subject, so ownership and the two-person rule are tested as they wo
 from __future__ import annotations
 
 import time
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
@@ -250,6 +251,7 @@ def load(
         return {
             "seconds": round(clock() - began, 1),
             "outcome": outcome,
+            "limited_by": str(body.get("limited") or "").split(": ", 1)[-1],
             "why": f"{status} {reason}",
         }
 
@@ -264,6 +266,8 @@ def load(
         "requests": total,
         "workers": workers,
         "outcomes": counts,
+        # Waits that timed out and steps the breaker skipped are told apart.
+        "limited_by": dict(Counter(r["limited_by"] for r in done if r["limited_by"])),
         "p50_seconds": percentile(seconds, 0.5),
         "p95_seconds": p95,
         "errors": sorted({r["why"].strip() for r in done if r["outcome"] != "ok"}),

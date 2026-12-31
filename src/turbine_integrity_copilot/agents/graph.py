@@ -75,6 +75,7 @@ class State(TypedDict, total=False):
     question: str
     redactions: dict | None  # personal data removed from the question, by kind
     owner: str  # who asked, when asked through the web API
+    is_job: bool  # the caller says this is a job request, so no model has to work that out
     asset_id: str | None
     trace_id: str
     image_id: str | None
@@ -356,7 +357,13 @@ IMAGE_FAILED = "Limited result. The image was not inspected. A person must inspe
 NOT_PLANNED = (
     "Limited result. The request could not be classified, so it was not checked for scope, no "
     "summary was generated and no work order was raised. The passages below matched your words "
-    "and all safety rules are shown. If you wanted a job raised, send the request again."
+    "and all safety rules are shown."
+)
+SEND_AS_JOB = " If you wanted a job raised, send the request again marked as a job."
+NOT_PLANNED_JOB = (
+    "Limited result. The request could not be classified, so it was not checked for scope and no "
+    "summary was generated. The work order comes from the approved procedure for the task type a "
+    "person chose."
 )
 SEARCH_REDUCED = "Limited result. The search was reduced, so passages may have been missed."
 
@@ -383,6 +390,10 @@ def _limited(state: State, reason: str, evidence: list[dict]) -> dict:
         "drafter": DRAFT_FAILED,
         "verifier": CHECK_FAILED,
     }.get(node, IMAGE_FAILED)
+    if node == "supervisor" and state.get("procedure"):
+        statement = NOT_PLANNED_JOB
+    elif node == "supervisor" and not state.get("is_job"):
+        statement += SEND_AS_JOB
     passages = [{"id": e["id"], "text": e["text"], "basis": _basis([e["id"]])} for e in evidence]
     return {
         "limited": {"reason": reason, "statement": statement},
@@ -483,9 +494,12 @@ def build_graph(
         except BudgetExceeded:
             raise
         except Exception as exc:  # noqa: BLE001 - without a plan, passages and safety rules only
-            # Never a job on a guess; and nothing has checked scope, so nothing will be drafted.
+            # A job only if the caller said so; a person then names the task. Nothing has checked
+            # scope, so nothing will be drafted.
             unplanned = Plan(
-                in_scope=True, needs_work_history=bool(asset_id), wants_work_order=False
+                in_scope=True,
+                needs_work_history=bool(asset_id),
+                wants_work_order=bool(state.get("is_job")),
             )
             return ask.update(
                 plan=unplanned.model_dump(), limited=f"supervisor: {_failure(exc)}", **fresh
@@ -496,6 +510,8 @@ def build_graph(
                 reason="outside the scope of this assistant",
                 notice=GUIDANCE_NOTICE,
             )
+        if state.get("is_job"):
+            plan = plan.model_copy(update={"wants_work_order": True})
         return ask.update(plan=plan.model_dump(), limited=None, **fresh)
 
     def confirm_task(state: State) -> dict:
@@ -510,6 +526,12 @@ def build_graph(
                 "warnings": _warnings(state.get("inspection")),
                 "required_scope": auth.CONFIRM_SCOPE,
                 "error": state.get("auth_error"),
+                # With no plan the task is unknown here, so every safety rule is shown.
+                **(
+                    {"limited": state["limited"], "safety": [asdict(r) for r in safety.RULES]}
+                    if _unplanned(state)
+                    else {}
+                ),
             }
         )
         observability.use_trace_id(state.get("trace_id"))
@@ -660,7 +682,7 @@ def build_graph(
 
     def safety_rules(state: State, ask: _Meter) -> dict:
         hazards = safety.hazards_in(state["question"]) | set(state["plan"]["hazards"])
-        if _unplanned(state):
+        if _unplanned(state) and not state.get("procedure"):
             # Neither the planner's hazards nor the task is known, so every rule is shown.
             hazards |= {rule.hazard for rule in safety.RULES}
         hazards |= set((state.get("procedure") or {}).get("hazards", []))

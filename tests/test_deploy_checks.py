@@ -113,6 +113,7 @@ def test_load_separates_model_service_errors_from_errors_of_the_system():
     result, _ = _load(BySchema(ServerError()))
     assert result["passed"] and result["outcomes"]["limited"] == 6
     assert result["outcomes"]["ok"] == 0  # never counted as a full answer
+    assert result["limited_by"]["504"] >= 3 and sum(result["limited_by"].values()) == 6
     result, _ = _load(BySchema(KeyError("x")))
     assert not result["passed"] and result["outcomes"]["error"] == 6  # a bug is not hidden
 
