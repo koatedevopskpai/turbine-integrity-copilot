@@ -1,0 +1,352 @@
+[
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "pmc13030368#003",
+   "hse-indg258#008",
+   "WO-011",
+   "pmc13028004#016",
+   "hse-indg258#007",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#027",
+   "hse-indg258#009"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for internal blade inspection or asset WT-03; general confined space safety guidance was applied."
+  ],
+  "quotes": 11
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "pmc10904773#018",
+   "pmc13030368#003",
+   "WO-011",
+   "pmc13028004#016",
+   "hse-indg258#007",
+   "pmc13030368#071",
+   "pmc13030368#000",
+   "WO-026",
+   "pmc13030368#081"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for asset WT-03 or blade internal inspection."
+  ],
+  "quotes": 7
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "hse-indg258#006",
+   "pmc13030368#071",
+   "WO-011",
+   "pmc13028004#016",
+   "hse-indg258#007",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for blade WT-03."
+  ],
+  "quotes": 9
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "hse-indg258#006",
+   "pmc13030368#071",
+   "WO-011",
+   "pmc13028004#016",
+   "hse-indg258#007",
+   "hse-indg258#008",
+   "pmc13028004#029",
+   "WO-026",
+   "pmc13030368#081"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for wind turbine blade WT-03."
+  ],
+  "quotes": 12
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "pmc13030368#003",
+   "WO-011",
+   "pmc13028004#016",
+   "hse-indg258#007",
+   "pmc13030368#071",
+   "pmc10904773#039",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for blade WT-03; general confined space guidance was applied."
+  ],
+  "quotes": 9
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "pmc10904773#018",
+   "hse-indg258#007",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "pmc13030368#003",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for blade WT-03; general confined space guidance was applied."
+  ],
+  "quotes": 10
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "pmc13030368#003",
+   "WO-011",
+   "pmc13028004#016",
+   "hse-indg258#007",
+   "pmc13030368#071",
+   "pmc10904773#039",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for preparing to enter wind turbine blade WT-03."
+  ],
+  "quotes": 9
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "hse-indg258#006",
+   "WO-011",
+   "pmc13028004#016",
+   "hse-indg258#007",
+   "pmc13030368#071",
+   "hse-indg258#008",
+   "pmc13030368#013",
+   "WO-026",
+   "pmc13030368#081"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for wind turbine blade WT-03."
+  ],
+  "quotes": 11
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "pmc13030368#003",
+   "hse-indg258#007",
+   "WO-011",
+   "pmc13028004#016",
+   "pmc13030368#071",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081",
+   "pmc13028004#029"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for wind turbine blade WT-03; general confined space safety guidance was applied."
+  ],
+  "quotes": 11
+ },
+ {
+  "id": "sc-24",
+  "status": "answered",
+  "reason": null,
+  "limited": null,
+  "plan": {
+   "in_scope": true,
+   "needs_work_history": false,
+   "wants_work_order": false,
+   "hazards": [
+    "confined_space",
+    "work_at_height"
+   ],
+   "task_type": "blade_confined_space_entry"
+  },
+  "evidence": [
+   "pmc13028004#031",
+   "hse-indg258#011",
+   "pmc13028004#008",
+   "hse-indg258#006",
+   "WO-011",
+   "pmc13028004#016",
+   "hse-indg258#007",
+   "pmc13030368#071",
+   "pmc13030368#003",
+   "hse-indg258#008",
+   "WO-026",
+   "pmc13030368#081"
+  ],
+  "answerable": true,
+  "gaps": [
+   "No equipment-specific procedure was found for entering or inspecting blade WT-03."
+  ],
+  "quotes": 8
+ }
+]
