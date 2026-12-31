@@ -252,3 +252,10 @@
 - **Decision:** The project owner, in the sponsor role, set the limits on 2026-12-31: 10 image inspections a minute and 100 a day for each client, 500 a day across all clients, 60 tool server calls a minute for each client, and 256 tasks held. A client is the subject of its verified token. An inspection over the limit is rejected before any model call, so the workflow reports that a person must inspect the image. A retry of the same request is not counted. The verified user is now passed to the A2A library.
 - **Limits:** Counts are in memory, so they reset on restart and each instance keeps its own. The values are judgement, not from measured use. Local stdio access to the tool server is not limited.
 
+## ADR-034: Pinned build inputs, and an image scan that fails only on fixable flaws
+
+- **Status:** Accepted
+- **Context:** The container images had never been scanned, and base images, CI actions, `uv` and the telemetry download could change without notice.
+- **Decision:** Pin each to exact content. Scan both application images with Grype, itself checked against a pinned SHA-256. Grype was chosen over Trivy because Trivy's releases and actions were compromised in March 2026. The project owner, in the sponsor role, set the rule: fail on a high or critical finding that has a fix.
+- **Consequences:** The build stays green while unfixed flaws exist, including two rated critical, so the findings need reading and not only the result. Pinned images must be moved by hand.
+
