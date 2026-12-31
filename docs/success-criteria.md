@@ -515,7 +515,20 @@ A 99% mark is measured over at least 100 requests.
 
 **Result, 2026-12-31: passed** (commit `75185f2`, 22:36 UTC, `eval/normal_day/2026-12-31.json`). Drafter: 10 calls, no errors, median 13.0 s. Verifier: 10 calls, no errors, median 7.2 s. Cost USD 0.19. Three drafter calls took 39 to 46 s. This says the service was fit to measure against at that time; it is not the 90% full-answer result, which has not been run.
 
-**The full-answer run** is `scripts/run_load.py answers --fault F0 --paid --cap-usd 5` (ADR-048): 100 question requests, job requests and images left out, full only for the expected outcome, at least 90 to pass. It refuses to start unless the normal-day check passed that UTC day. **Not yet run.**
+**The full-answer run** is `scripts/run_load.py answers --fault F0 --paid --cap-usd 5` (ADR-048): 100 question requests, job requests and images left out, full only for the expected outcome, at least 90 to pass. It refuses to start unless the normal-day check passed that UTC day.
+
+**Result, 2026-12-31: passed, 92 of 100 full** (commit `3a8fc02`, 23:40 UTC, `eval/experiments/full-answers-2026-12-31.json`). Cost USD 1.41, under the USD 3 cap.
+
+| | 100 questions |
+|---|---|
+| Full / limited / paused / unexpected / failed | 92 / 4 / 0 / 4 / 0 |
+| Time to result (reported, not judged) | p50 17 s, p95 51 s, max 58 s |
+| Limited because | drafter timeout 3, drafter `429` 1 |
+| Unexpected | `sc-11` refused 2, `sc-25` unanswered 2 |
+| Errors from the service itself, drafter | `429` 9, `504` 2 |
+| Weaker hazards in limited results | none |
+
+The margin is two requests. The questions are the development set repeated, so this measures how reliably known questions are answered, not accuracy on new ones or the quality of an answer. It is local, and one run.
 
 **Forced failures,** each as its own test, on questions and on jobs. A call that "times out" or "fails" in F1, F2, F7, F9 or F8 **hangs until it is cut off**; it never returns an error at once. F3 and F4 return their status code. The circuit breaker is reset to closed before each test.
 
@@ -581,7 +594,7 @@ The app had also changed since the first run: replies waiting for confirmation n
 - **`sc-11`, 6 refused:** a gearbox warranty question. The planning model decides differently from run to run whether it is in scope. In 10 later repeats it refused 3 and answered `unanswered`, as expected, 7. Both withhold an answer.
 - **`sc-24`, 2 unanswered:** in 10 later repeats, 3 were unanswered. All 7 answered runs had retrieved HSE's confined-space guidance (`hse-indg258`); none of the 3 had. The question and the model's rewrites are all searched, but only 12 passages are kept, taken in turn, and the question's own search ranked its HSE passage fifth, so it depended on a rewrite to get in. (Corrected: this first said the question itself was not searched.) Fixed afterwards: ADR-047. Data: `eval/experiments/probe-sc11-sc24.json`, cost USD 0.18.
 
-The 90% full-answer target is still not measured.
+The 90% full-answer target had not been measured at that point; it was later the same night (above).
 
 ## Keyword search of the question added (2026-12-31)
 

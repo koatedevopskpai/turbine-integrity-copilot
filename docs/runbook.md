@@ -15,7 +15,7 @@ Written 2026-12-31 by Claude from the code and the recorded tests. No operator h
 
 ## What normal looks like
 
-Planning, query writing and embedding take about a second or less. On the F9 run of 2026-12-31 drafting took a median of about 10 s and checking 3 s; on a slow afternoon the same day drafting took 30 to 47 s. Limited results should be rare. There is no agreed normal figure yet: the normal-day gate has not been run.
+Planning, query writing and embedding take about a second or less. On the F9 run of 2026-12-31 drafting took a median of about 10 s and checking 3 s; on a slow afternoon the same day drafting took 30 to 47 s. Limited results should be rare. The normal-day check passed once, on 2026-12-31 (drafting median 13 s, checking 7 s), and the full-answer run that followed had 92 of 100 answered in full. One evening is not a baseline.
 
 ## Alerts
 
