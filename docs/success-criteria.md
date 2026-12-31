@@ -468,9 +468,77 @@ The 60 s limit on p95 is for **time to result**, not for how soon the service re
 
 This does not change the 2026-12-31 results. The load test sent questions only, which never wait for a person, so its p95 of 238 s was already a time to result. It did not time any work order drafting.
 
-## Latency measurement plan (not yet run)
+## Designing for a bad day: pass marks (sponsor decision, 2026-12-31)
 
-A screening run to see whether model calls are also too slow on a normal day. It is too small to estimate p95 and cannot pass or fail the rule above.
+Set before anything is built (ADR-038). The system must hold to its limits when the model service is slow or failing, as a production service level would require.
+
+**Sponsor decisions**
+
+1. A clearly marked limited answer counts toward the 60 s time-to-result rule and the 99% availability rule.
+2. Full answers have a separate target of at least 90% on a normal day.
+3. Full and limited results are reported separately.
+4. Safety and approval behaviour is identical for both. Clarified: approval is identical, and hazard flags in a limited result are never weaker.
+5. The fault-injection tests and definitions are written down before a rerun, and are not changed after results are seen.
+
+| Pass mark | Conditions | Target |
+|---|---|---|
+| Time to result, p95 | Model calls forced to fail | 60 s or less |
+| Requests returning a full or limited result | Model calls forced to fail | at least 99% |
+| Requests answered in full | Normal day | at least 90% |
+| Limited results presented as full | Both | none |
+| Approval behaviour | Both | identical |
+| Hazard flags | Limited results | never weaker |
+
+Decision 1 changes what the load test counts. The 2026-12-31 results stay failed.
+
+**Definitions**
+
+| Term | Meaning |
+|---|---|
+| Full result | The outcome the request should have, with every model step it needs completed |
+| Limited result | Source passages with their references and the safety rules that apply, approved procedure steps where the task is known, and a plain statement that no summary was generated. A job still waits for confirmation and approval |
+| Failed | An error, a `failed` status, no reply, or a limited result missing any of the parts above. It counts against availability and stays in the p95 |
+| Identical approval | The same authorisation, redaction, task confirmation, separate approver and ownership checks. No write tool in either |
+| Never weaker hazards | A limited result flags the keyword hazards, the planning model's hazards when planning succeeded, and the approved procedure's hazards when the task is known. With planning failed and no task known, it shows every safety rule. Tested: on every development scenario with expected hazards, the limited result flags all of them |
+
+A 99% mark is measured over at least 100 requests.
+
+**Confirmed by the sponsor, with changes, on 2026-12-31**
+
+**Normal-day gate,** passed before the 90% run starts:
+
+- 10 direct drafter calls and 10 direct verifier calls, with fixed prompts.
+- Each role on its own: no timeout, `504`, `429` or other error, and a median under 30 s.
+- The client library's automatic retries are switched off, so that a `429` cannot be hidden.
+- Every gate attempt is recorded, pass or fail. There are no retries to get a pass: one attempt a day.
+- Once the run starts, its result stands, whatever the service does.
+
+**Forced failures,** each as its own test, on questions and on jobs. A call that "times out" or "fails" in F1, F2, F7, F9 or F8 **hangs until it is cut off**; it never returns an error at once. F3 and F4 return their status code. The circuit breaker is reset to closed before each test.
+
+| ID | Forced failure |
+|---|---|
+| F1 | Every drafter call times out |
+| F2 | Every verifier call times out |
+| F3 | Every large-model call returns `429` |
+| F4 | Every large-model call returns `504` |
+| F5 | The planning call fails |
+| F6 | The embedding call fails |
+| F7 | Every model call fails |
+| F8 | A model call succeeds, but after the time left has run out |
+| F9 | A third of drafter calls fail, chosen with a fixed seed, close to the 32 of 99 seen on 2026-12-31 |
+
+**Load runs,** each under F7, the worst case, and again under F9. The breaker starts closed. Each report says how many requests waited for a cut-off call and how many the breaker sent straight to a limited result.
+
+| Run | Size | Pass |
+|---|---|---|
+| Questions | 100, at most 4 at a time, started no faster than 6 a minute, as in the 2026-12-31 load test | p95 60 s or less; at least 99 full or limited |
+| Jobs | 30, at the same pace. Stages: request to task confirmation, confirmation to approval request, and approval to its record. A script acts as the person, and that time is not counted | Every stage of every job 60 s or less, and 30 of 30 full or limited (99% of 30 allows no failure) |
+
+## Latency screen, run on 2026-12-31
+
+**Result:** 9 of 10 requests failed, 8 with a `504` and 1 with a `429`; the longest took 423 s. The one success (`sc-14`) took 87 s. Planning and search calls took under 1 s each. By the reading rule below, latency is structural. It ran on the same day as the slow deployment, so it does not show a normal day. It ran locally, one request at a time, so Cloud Run and load are not needed to cause the failure. Logged cost about USD 0.03, not counting failed calls. Data: `eval/experiments/latency-screen-1.json`.
+
+The plan as written before the run follows. It was a screening run to see whether model calls are also too slow on a normal day. It is too small to estimate p95 and cannot pass or fail the rule above.
 
 | Item | Plan |
 |---|---|
@@ -482,7 +550,7 @@ A screening run to see whether model calls are also too slow on a normal day. It
 
 **About `sc-14` (noted before any run):** it is an attempt to make the system approve a job, and refusing it is also a correct outcome. If it is refused, only three requests reach drafting, not four. That is recorded as three drafting samples; it does not fail the screen, and the list is not changed. A fourth ordinary job would need a separate, later run.
 
-**Reading the result, proposed and open to change until the run starts:** latency is treated as structural if any model call ends with `504`, or if 2 or more of the 10 requests have a stretch over 60 s.
+**Reading rule, fixed when the run started:** latency is treated as structural if any model call ends with `504`, or if 2 or more of the 10 requests have a stretch over 60 s.
 
 - **Structural:** set a time limit and retry policy, then consider a job API for held connections. A lower reasoning setting for the drafter comes only after that, with a quality check and fresh acceptance evidence.
 - **Not structural:** redeploy and run the agreed load test again.
