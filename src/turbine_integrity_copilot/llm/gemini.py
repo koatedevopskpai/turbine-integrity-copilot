@@ -61,7 +61,10 @@ class GeminiLLM:
     _thinking: dict[str, str | None] = THINKING
 
     def __init__(
-        self, timeout: float = 180.0, thinking: dict[str, str | None] | None = None
+        self,
+        timeout: float = 180.0,
+        thinking: dict[str, str | None] | None = None,
+        client=None,
     ) -> None:
         """`thinking` overrides THINKING by role; None for a role means the model's default."""
         from google.genai import types
@@ -69,7 +72,7 @@ class GeminiLLM:
         self._types = types
         self._thinking = {**THINKING, **(thinking or {})}
         self._config = load_model_config()
-        self._client = vertex_client(timeout)
+        self._client = client or vertex_client(timeout)
 
     def generate(self, role: str, system: str, prompt: str, schema: type[Schema]) -> Reply[Schema]:
         model = self._config.target(ROLE_TARGETS[role]).model

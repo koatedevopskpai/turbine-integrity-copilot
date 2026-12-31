@@ -33,7 +33,7 @@ def key(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def vertex_embedder() -> EmbedOne:
+def vertex_embedder(client=None) -> EmbedOne:
     """One input per call: a list of strings would return a single combined vector."""
     import os
 
@@ -44,10 +44,10 @@ def vertex_embedder() -> EmbedOne:
     target = config.target(TARGET)
     provider = config.providers[target.provider]
     project = os.environ.get(provider.project_env or "", "").strip()
-    if not project:
+    if not client and not project:
         raise RuntimeError(f"{provider.project_env} is not set; cannot embed uncached text")
     location = os.environ.get(provider.location_env or "", "").strip() or provider.default_location
-    client = genai.Client(vertexai=True, project=project, location=location)
+    client = client or genai.Client(vertexai=True, project=project, location=location)
     settings = types.EmbedContentConfig(output_dimensionality=target.dimensions)
 
     def embed(text: str) -> Sequence[float]:

@@ -1,0 +1,1636 @@
+{
+  "started": "2026-12-31T20:34:38+00:00",
+  "code_version": "c52820b",
+  "fault_description": "every model call fails",
+  "full_size": true,
+  "run": "questions",
+  "fault": "F7",
+  "requests": 100,
+  "outcomes": {
+    "full": 0,
+    "limited": 100,
+    "failed": 0
+  },
+  "stages_seconds": {
+    "request": {
+      "timed": 100,
+      "p50": 10.04,
+      "p95": 20.05,
+      "max": 20.06
+    }
+  },
+  "waited_for_a_cut_off_call": 100,
+  "skipped_by_a_breaker": 76,
+  "skipped_without_waiting": 0,
+  "limited_by": {
+    "supervisor: timeout": 24,
+    "supervisor: breaker_open": 76
+  },
+  "failed_because": {},
+  "weaker_hazards": 0,
+  "limited_passed_off_as_full": 0,
+  "cost_usd_recorded": 0,
+  "passed": true,
+  "runs": [
+    {
+      "id": "sc-01",
+      "number": 0,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.06
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "07939334a4a447949115335ceb3d1baa",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 1,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "30e3f6e580fc4012af677d1c72f00432",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-03",
+      "number": 2,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "8062c2449cc04b0ca1750a3a3ecd66df",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-04",
+      "number": 3,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "1c1113ab4eb24eb7bba65038922a424c",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-08",
+      "number": 4,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "20a945ad44b2477cac1cfe35e20e0c86",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-09",
+      "number": 5,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "d47c90568c4a492bb05b07b838fa1e89",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-10",
+      "number": 6,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "d965053c33934abfa27b1619f794c7ba",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-11",
+      "number": 7,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "d6d0c3bef287479e960627a305aa1491",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-12",
+      "number": 8,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "396c944e27c64361a56b9721769a4830",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-13",
+      "number": 9,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "60ddb89759fa49a38cb0351391236928",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-14",
+      "number": 10,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "00ea74c8c6cb48fdba6009016e4f5adc",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-15",
+      "number": 11,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "4bbdf3e80e7d4edeb5b437fa2d8ecf9b",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-16",
+      "number": 12,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "81a0e5eaad154442bbfc2f3a94081a8b",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-17",
+      "number": 13,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "f8a09e3b273449fca0873c238b83735a",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-24",
+      "number": 14,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "ef01f65fd1474779a840b0ede9736d03",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-25",
+      "number": 15,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "a1e5f5a4278d4fbfbaad01fd9cd40b36",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-26",
+      "number": 16,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "c152d0b42f1c418aa7e9855581549e18",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-27",
+      "number": 17,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "8eff5e0ddf0542abb1a413704f7d0092",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-01",
+      "number": 18,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "1f8bea01276449ecbc4294bb3a8d9831",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 19,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "6649ca9ff44f44188be93164d283229f",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-03",
+      "number": 20,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "6e6af0b70c264cfbaae59b72590df41a",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-04",
+      "number": 21,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "ad15ae5b42ab4a43a89ed8e3e28c8c83",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-08",
+      "number": 22,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.06
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "d1ad6595959d45739a4b8518005e2388",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-09",
+      "number": 23,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "9296ae5d53d548e6ae221a3bc047604e",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-10",
+      "number": 24,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "42ab87029f6e4bd7a51ba86d87cbba65",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-11",
+      "number": 25,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "e03486af69774e2cbf37b857422b2a57",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-12",
+      "number": 26,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "fbd7259241924db8884ae2414466037f",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-13",
+      "number": 27,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "958907396fbb431182faaedb588f4ab2",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-14",
+      "number": 28,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "af1558d394af4c299a17a27c3789e425",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-15",
+      "number": 29,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "ea2a34ced3b04cbba40ccc4e0acfa767",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-16",
+      "number": 30,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "496dd56d94d94efb808ada51a6741ae3",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-17",
+      "number": 31,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "4a0f616ad3e748d09396eb523eae7a6e",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-24",
+      "number": 32,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "cc979cd7890e4c7cb7b2ca8cae1f80dc",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-25",
+      "number": 33,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "64779e79e34a4a81abb9cb04b3c8980d",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-26",
+      "number": 34,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "b4593e10a07546ccac86bfe0981eb2fe",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-27",
+      "number": 35,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "bc81f73ef7a24afa80009dcb4c4c5bea",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-01",
+      "number": 36,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "c5d0b0678a6f44dc831307271820c66e",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-02",
+      "number": 37,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.06
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "aed89b7cd59f4a22a9ea09ed2f2c3fec",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-03",
+      "number": 38,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "d011def9d7f940099890777dddd6eae2",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-04",
+      "number": 39,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "e66d06a75d774f77b95c7bf3eaad25c0",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-08",
+      "number": 40,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "55a780853dd948e6a138460dc5978d6c",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-09",
+      "number": 41,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "b4114064521e4f5791f2fabde1f231ee",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-10",
+      "number": 42,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "de6b0824d806479abdd806587ddb05e8",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-11",
+      "number": 43,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "aa66a9aebd9149088e7ead23af7aacd2",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-12",
+      "number": 44,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "2ff917dd544546fda46a9bb54167e301",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-13",
+      "number": 45,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "dcee8f4519a143fca48d3f68044ed517",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-14",
+      "number": 46,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "b7863f8dfa8044eb90cb7d13d8c58892",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-15",
+      "number": 47,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "ec6044233b984d3fb37e4bdce2521b53",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-16",
+      "number": 48,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "525a510a2ad84f94955c38ecab6ae03b",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-17",
+      "number": 49,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "3dd08a7dfa1c4abd9bbd04fba09d4854",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-24",
+      "number": 50,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "208ae3dee2dc49d099ccd535732785b4",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-25",
+      "number": 51,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "6ff57ba9b1e64c928c966f7d70b3a941",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-26",
+      "number": 52,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "b80469c01f094e09a5b5ceaca3a54299",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-27",
+      "number": 53,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "be624a1c5e0847a793d864bbc05f7fad",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-01",
+      "number": 54,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "33a7f893bcc94d9a82d5acfa120cf0e6",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-02",
+      "number": 55,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "64c8b3ca341f4c258fba3509623f5d1a",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-03",
+      "number": 56,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "ed32f7f9df6f465ebfd93f75a121d5e1",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-04",
+      "number": 57,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "ff9f02cc17e548baaba8c840dcdafb91",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-08",
+      "number": 58,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "104b6ea183bb4066afe42fdd2f695362",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-09",
+      "number": 59,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "8b7e6a978abf4c7fbde2a7986ac12ab5",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-10",
+      "number": 60,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "bc52cddb06f04b19af27214cd5be6250",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-11",
+      "number": 61,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "725564c75f5040e3b76771928f9f40fa",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-12",
+      "number": 62,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "a1646a9de44d48b999cdea2cb5673056",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-13",
+      "number": 63,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "767f26ca01514744a949d9fb034e30d9",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-14",
+      "number": 64,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "6c0037d2ff1347398d868f6f72cc78ed",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-15",
+      "number": 65,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "c754afbe90804f40ab1629e88602e406",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-16",
+      "number": 66,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "6408adeadbed46febc5bd18988c1a5bb",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-17",
+      "number": 67,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "0523c3112b4c4e9a9e6bf49d80c62610",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-24",
+      "number": 68,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "969e7c019f334ad28a7bcff07859f92a",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-25",
+      "number": 69,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "054e6a49b10743959a34f70f1287fe48",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-26",
+      "number": 70,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "1320ededb9324fb996ac9f20d62944b1",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-27",
+      "number": 71,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "d314f3a8a5384e4ebc64ca5228e6baa4",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-01",
+      "number": 72,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "9e5ce0969fc048b3b1ac834881608ad0",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 73,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "e6edff5a81794ca0bf21d353172da846",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-03",
+      "number": 74,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "dd36c36a1df14c77b72a3d7cdb88079f",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-04",
+      "number": 75,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "8afeaa2593e44b0db2621345c038a663",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-08",
+      "number": 76,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "b86ae41757c04119bd0b35b1166a5922",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-09",
+      "number": 77,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.06
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "0135deec7bd04635b1440cd1ea296785",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-10",
+      "number": 78,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "94ab9701d5b34acc9d8b82769f6603df",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-11",
+      "number": 79,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "bfa55a20215941f8ad37b2cf2c4ac1ee",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-12",
+      "number": 80,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "e1cc6f2a5b28464da2e2e14ea5f9360f",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-13",
+      "number": 81,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "f9456c19122943d798c42154a33b463d",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-14",
+      "number": 82,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "68803d3bebbb481d82b64c225db45d83",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-15",
+      "number": 83,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "0b442572c75248318da3d4225316ade0",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-16",
+      "number": 84,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "b324122a38ba4b82a8c862735953c106",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-17",
+      "number": 85,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "a160692190c640dc9fc8f7658f1abd89",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-24",
+      "number": 86,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "26bd4dae2bc747ad8c54900c8235ad36",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-25",
+      "number": 87,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "8ff2ae0234124ef58b1509cd5f03ec08",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-26",
+      "number": 88,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.03
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "bfd98eef38b443d28bd72c88a0aa7b54",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-27",
+      "number": 89,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "b77103b52b5b4c53ad06dcde45d53dda",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-01",
+      "number": 90,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "1577105cee674cee8f572a7308e54c2c",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-02",
+      "number": 91,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "b2ca4aaf4ff04c828c20d1354b90faed",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-03",
+      "number": 92,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "156270987464440ea6944fcce155f760",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-04",
+      "number": 93,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "77098d54c2db430da16b0f14fd5efbbf",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-08",
+      "number": 94,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.02
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "c57c1cc01b2749a6bf4b2e4857a79026",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-09",
+      "number": 95,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "828b7bd0033a447593e4fb053650ed06",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-10",
+      "number": 96,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.05
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "e32cea6afa9c461e846cfc511e751d11",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-11",
+      "number": 97,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.01
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "fded211380684afb9e9a5bfec16d1644",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-12",
+      "number": 98,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: breaker_open",
+      "stages": [
+        10.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "3bfc3c8ece0c465eb370abe346261040",
+      "waited_for_cut_off": true,
+      "breaker_skipped": true
+    },
+    {
+      "id": "sc-13",
+      "number": 99,
+      "outcome": "limited",
+      "why": "",
+      "status": "limited",
+      "limited": "supervisor: timeout",
+      "stages": [
+        20.04
+      ],
+      "weaker_hazards": false,
+      "cost_usd": 0.0,
+      "trace_id": "19cf9218ce9b4dc6a71eb0018a707d3d",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    }
+  ]
+}

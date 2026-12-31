@@ -534,6 +534,21 @@ A 99% mark is measured over at least 100 requests.
 | Questions | 100, at most 4 at a time, started no faster than 6 a minute, as in the 2026-12-31 load test | p95 60 s or less; at least 99 full or limited |
 | Jobs | 30, at the same pace. Stages: request to task confirmation, confirmation to approval request, and approval to its record. A script acts as the person, and that time is not counted | Every stage of every job 60 s or less, and 30 of 30 full or limited (99% of 30 allows no failure) |
 
+## Load runs under F7, run locally (2026-12-31)
+
+Commit `c52820b`, run once, choices fixed beforehand (ADR-043). Every model call hung. Data: `eval/experiments/load-F7-questions.json` and `load-F7-jobs.json`. Cost: none.
+
+| | 100 questions | 30 jobs |
+|---|---|---|
+| Full / limited / failed | 0 / 100 / 0 | 0 / 30 / 0 |
+| Time to result | p50 10 s, p95 20 s, max 20 s | every stage 10.05 s or less |
+| Planning waited and timed out / skipped by the breaker | 24 / 76 | 9 / 21 |
+| Weaker hazards, or limited shown as full | none | none |
+| Approval checks | not applicable | passed on all 30 |
+| Result against the F7 pass rule | passed | passed |
+
+Every request still waited about 10 s for the embedding call, which has no breaker. **This passes F7 on a laptop only:** state in memory, searches in process, no images, no deployment. F9 and the normal-day 90% mark are not measured.
+
 ## Time budget, first live check (2026-12-31)
 
 The same 10 requests with the 60 s budget built (commit `18b1c19`), one at a time, on the same slow day. Data: `eval/experiments/latency-screen-2.json`.
