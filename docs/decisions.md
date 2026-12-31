@@ -340,3 +340,16 @@
 - A spent cost, token or call budget still fails the request: it is our own limit, not a slow service.
 
 **Consequences:** a cut-off call runs on in its thread, may still be billed, and its cost is not in the request's total. A slow answer that used to succeed after 60 s is now limited. A planning or search failure still returns `failed` until the fallbacks for them are built.
+
+## ADR-041: a circuit breaker for drafting and checking
+
+**Date:** 2026-12-31. **Decided by:** Claude, building ADR-038; the project owner may change the numbers.
+
+**Decision:**
+
+- The drafter and the verifier each have a breaker. After 3 failures in a row it opens, and requests go straight to the limited result (`breaker_open`) without calling the model.
+- After 30 s one call is let through. Success closes the breaker; failure opens it for another 30 s.
+- `429`, `500`, `502`, `503` and connection failures count. A `504` or a timeout counts only if the call had at least 20 s: with less, our own deadline is the likelier cause. Bad requests, unusable replies and calls not made for lack of time do not count.
+- Planning, search and embedding have no breaker, because they have no fallback yet.
+
+**Consequences:** during an outage most requests are answered at once with a limited result, so time to result looks good while no answer is full; reports must show how many were skipped. A recovered service is noticed up to 30 s late. Each running instance keeps its own state. The thresholds have not been tuned against the live service.
