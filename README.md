@@ -77,6 +77,7 @@ uv run python scripts/evaluate.py --retriever hybrid   # or bm25, dense
 
 ```bash
 uv run python scripts/ask.py "What must be done before anyone works on the converter cabinet?" --asset WT-02
+uv run python scripts/ask.py "Investigate the yaw fault" --asset WT-01 --job   # reaches confirmation even if planning fails
 ```
 
 A job request such as `"Raise a work order for the blade erosion" --asset WT-01` also stops for a person to confirm the task and approve, which needs a token (below).
@@ -124,7 +125,6 @@ uv run python scripts/download_blades.py
 # terminal 1, with AUTH_ISSUER and AUTH_JWKS set
 uv run python scripts/run_vision_service.py
 # terminal 2, with VISION_AGENT_URL=http://127.0.0.1:8801 and VISION_AGENT_TOKEN from dev_token.py
-uv run python scripts/ask.py "Investigate the yaw fault" --asset WT-01 --job   # reaches confirmation even if planning fails
 uv run python scripts/ask.py "What damage is on this blade?" --image 0
 ```
 
