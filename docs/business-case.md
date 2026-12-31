@@ -39,7 +39,7 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 |---|---|
 | Unsupported or invented findings | Safety content quoted word for word; model summaries labelled unverified and checked; human approval. Image findings below a confidence of 0.6 are marked, but confidence is not calibrated |
 | A required step is left out of a job | Work order steps come from the approved procedure in code; no procedure means no work order |
-| The right procedure is not shown | Matched procedures are shown even without an answer. An independent spot check found most were missed before this was fixed; not yet measured on fresh questions |
+| The right procedure is not shown | Matched procedures are shown even without an answer. An independent spot check found most were missed before this was fixed; on 60 fresh questions it was shown for 40 of 48, with none wrong and nothing shown for all 12 where none applies. That is below the 90% threshold, so the feature is not accepted |
 | The wrong procedure is used | A person confirms the task type; only the approved version in force is fetched. A person can still confirm the wrong one. Beside an answer to a question, the match is not confirmed and says so |
 | Over-reliance on the draft | Nothing is sent; gaps are stated |
 | Guidance used outside its scope | General UK safety guidance is not a turbine manufacturer's procedure, and every response carries that notice. The mock procedures are fictional test data |
