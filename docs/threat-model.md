@@ -37,7 +37,7 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 | LLM03 Excessive Agency | Partly | No send or submit step; MCP tools are read-only; steps come from the approved procedure in code; approval needs a signed scope (`tests/test_graph.py`, `tests/test_mcp.py`) | One person can both confirm the task and approve it; approvals are not stored durably; hold points are shown, not enforced |
 | LLM04 Supply Chain | Partly | Locked dependencies with a weekly audit and bill of materials; corpus documents pinned by SHA-256; blade dataset checked against its publisher's MD5 | Container images not scanned or pinned by digest; `uv` installed unpinned in the Dockerfiles; CI actions pinned by tag, not commit; the telemetry download is not checksummed; no branch protection on the current plan for a private repository |
 | LLM05 Data and Model Poisoning | Partly | Fixed, pinned documents; synthetic records in git; no training or fine-tuning; retrieval scores checked in CI | No review or signing of new work records; committed embeddings are not verified against the model; a hosted model can change behind its name |
-| LLM06 Unbounded Consumption | Partly | Per request: model call, token and USD 0.25 cost limits; output limits; image size limits (`tests/test_cost.py`) | No rate limit or per-client budget on any service. A holder of a `vision:inspect` token can cause unlimited model calls. The A2A task store grows in memory without limit. No alert on spend outside the deployment budget |
+| LLM06 Unbounded Consumption | Partly | Per request: model call, token and USD 0.25 cost limits; output limits; image size limits (`tests/test_cost.py`). Per client: inspection and tool call limits, a daily total for inspections, and a bounded task store (`tests/test_limits.py`, `tests/test_a2a.py`, `tests/test_mcp.py`) | Limits are held in memory, per instance, and reset on restart. No limit on request body size or on refused requests. No alert on spend outside the deployment budget |
 | LLM07 Misinformation | Partly | Safety text quoted from its source; summaries checked and labelled unverified; gaps stated; approval needed for work | Claim support not reviewed by a person at scale; procedure matching missed its threshold; blade inspection is not fit for decisions and its confidence is not calibrated |
 | LLM08 Hidden Context Exposure | Controlled for the cases tried | Prompts hold no secrets or credentials; no prompt text appeared in 42 live attack runs; the security controls do not depend on a prompt staying secret | A wider set of extraction attempts |
 | LLM09 Vector and Embedding Weaknesses | Partly | One curated document collection; work records filtered by asset in search | No per-user access control on retrieval; asset filtering is a convenience, not a permission; poisoned or crafted records are not detected |
@@ -49,20 +49,20 @@ Status: **Controlled** means a control exists and is tested for the cases listed
 |---|---|---|
 | A developer's Google credential is exposed | The local Vision Inspector container mounts the developer's application default credentials, read-only | A service account limited to calling Vertex. A compromised container could otherwise act as the developer |
 | A stolen or misused token | RS256, issuer, audience, expiry and scope checked (`tests/test_mcp.py`, `tests/test_a2a.py`) | No revocation or replay protection; a development signer whose key holder can be anyone |
-| One client reads another's A2A task | Not tested | A test, and tasks scoped to their owner |
+| One client reads another's A2A task | Found on 2026-12-31 and fixed: any authenticated client could list every task. Tasks are now held per token subject (`tests/test_a2a.py`) | Nothing known |
 | Traffic read or changed in transit | Local services use plain HTTP on the loopback address; Cloud Run provided TLS | TLS for any other deployment |
 | Public service URLs | The application checks tokens; instances were capped at 1 | Platform access control in front of the application |
 | Local dashboard | Grafana allows anonymous access, bound to the loopback address | Not for a shared host |
 
 ## Order of work
 
-Proposed, and ranked by likely harm against effort. None is started.
+Ranked by likely harm against effort. Items 1 and 3 were done on 2026-12-31.
 
 | # | Action | Risk | Cost |
 |---|---|---|---|
-| 1 | Per-client rate and spend limits on the Vision Inspector and MCP server, and a bounded task store | LLM06 | Code only |
+| 1 | Done: per-client rate limits on the Vision Inspector and MCP server, and a bounded task store | LLM06 | Code only |
 | 2 | A least-privilege service account for the container in place of the developer's credential | Credential exposure | A cloud setting, to be approved |
-| 3 | Test that one client cannot read another's A2A task | Access control | Code only |
+| 3 | Done: one client cannot read another's A2A task | Access control | Code only |
 | 4 | Scan the container images; pin base images, actions and the telemetry download | LLM04 | Free tools, downloaded |
 | 5 | Separate confirmer and approver; a durable approval record | LLM03 | Code; storage with deployment |
 | 6 | Redaction of personal data in text | LLM02 | Code; needs a decision on what counts |

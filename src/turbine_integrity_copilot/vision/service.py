@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+from collections import OrderedDict
 from pathlib import Path
 
 from a2a.helpers import get_data_parts, new_data_part, new_task_from_user_message
 from a2a.server.agent_execution import AgentExecutor, RequestContext
+from a2a.server.context import ServerCallContext
 from a2a.server.events import EventQueue
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
@@ -22,11 +24,12 @@ from a2a.types import (
     StringList,
 )
 from starlette.applications import Starlette
+from starlette.authentication import SimpleUser
 from starlette.middleware import Middleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from turbine_integrity_copilot import auth, observability
+from turbine_integrity_copilot import auth, limits, observability
 
 from .images import read_jpeg
 from .model import VisionModel
@@ -34,6 +37,30 @@ from .schemas import InspectRequest, InspectResult, VisionOutput
 
 CARD_PATH = "/.well-known/agent-card.json"
 MAX_CACHED = 256
+MAX_TASKS = 256
+
+
+class RateLimited(Exception):
+    pass
+
+
+class BoundedTaskStore(InMemoryTaskStore):
+    """Keeps the newest tasks only, so requests cannot grow memory without limit.
+
+    Tasks are still held per user: each client sees its own.
+    """
+
+    def __init__(self, limit: int = MAX_TASKS) -> None:
+        super().__init__()
+        self._limit = limit
+        self._order: OrderedDict[tuple[str, str], ServerCallContext] = OrderedDict()
+
+    async def save(self, task, context: ServerCallContext) -> None:
+        await super().save(task, context)
+        self._order.setdefault((context.user.user_name, task.id), context)
+        while len(self._order) > self._limit:
+            (_, oldest), owner_context = self._order.popitem(last=False)
+            await super().delete(oldest, owner_context)
 
 
 def agent_card(url: str) -> AgentCard:
@@ -65,15 +92,21 @@ def agent_card(url: str) -> AgentCard:
 
 
 class InspectExecutor(AgentExecutor):
-    def __init__(self, model: VisionModel, image_dir: Path) -> None:
+    def __init__(self, model: VisionModel, image_dir: Path, limiter: limits.RateLimiter) -> None:
         self._model = model
+        self._limiter = limiter
         self._images = image_dir
         # One model call per message ID, so a client retry never pays or answers twice.
         self._calls: dict[str, asyncio.Task[VisionOutput]] = {}
 
-    def _call(self, key: str, image: bytes, checklist: list[str]) -> asyncio.Task[VisionOutput]:
+    def _call(
+        self, client: str, key: str, image: bytes, checklist: list[str]
+    ) -> asyncio.Task[VisionOutput]:
         task = self._calls.get(key)
         if task is None or (task.done() and task.exception() is not None):
+            # Only a new model call counts, so a retry of a running or finished one is free.
+            if not self._limiter.allow(client):
+                raise RateLimited
             if len(self._calls) >= MAX_CACHED:
                 self._calls.pop(next(iter(self._calls)))
             task = asyncio.create_task(asyncio.to_thread(self._model.inspect, image, checklist))
@@ -105,9 +138,15 @@ class InspectExecutor(AgentExecutor):
         # Set before the model task starts, which copies the context.
         observability.use_trace_id(request.trace_id)
         try:
-            key = f"{context.message.message_id}:{request.image_id}"
-            call = self._call(key, image, list(request.checklist))
+            client = context.call_context.user.user_name
+            # Per client, so one client's message ID never returns another's result.
+            key = f"{client}:{context.message.message_id}:{request.image_id}"
+            call = self._call(client, key, image, list(request.checklist))
             output = await asyncio.shield(call)
+        except RateLimited:
+            observability.event("inspection", status="rate_limited")
+            await updater.reject()
+            return
         except Exception as exc:  # noqa: BLE001 - details stay in the server log
             observability.event("inspection", status="error", **observability.error_fields(exc))
             await updater.failed()
@@ -151,13 +190,22 @@ class BearerAuth:
             if auth.VISION_SCOPE not in who.scopes:
                 await JSONResponse({"error": "forbidden"}, 403)(scope, receive, send)
                 return
+            # The A2A library separates tasks by this user; without it all clients share them.
+            scope["user"] = SimpleUser(who.subject)
         await self.app(scope, receive, send)
 
 
 def build_app(
-    *, model: VisionModel, image_dir: Path, verifier: auth.TokenVerifier, url: str
+    *,
+    model: VisionModel,
+    image_dir: Path,
+    verifier: auth.TokenVerifier,
+    url: str,
+    limiter: limits.RateLimiter | None = None,
+    max_tasks: int = MAX_TASKS,
 ) -> Starlette:
     card = agent_card(url)
-    handler = DefaultRequestHandler(InspectExecutor(model, image_dir), InMemoryTaskStore(), card)
+    executor = InspectExecutor(model, image_dir, limiter or limits.inspection_limiter())
+    handler = DefaultRequestHandler(executor, BoundedTaskStore(max_tasks), card)
     routes = create_agent_card_routes(card) + create_jsonrpc_routes(handler, "/")
     return Starlette(routes=routes, middleware=[Middleware(BearerAuth, verifier=verifier)])

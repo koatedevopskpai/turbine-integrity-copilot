@@ -11,6 +11,7 @@ from PIL import Image
 from pydantic import ValidationError
 
 from turbine_integrity_copilot import auth
+from turbine_integrity_copilot.limits import RateLimiter
 from turbine_integrity_copilot.vision.client import (
     A2AInspector,
     ImageUnusable,
@@ -168,3 +169,63 @@ def test_a_repeated_defect_is_kept_once_with_its_highest_confidence():
 def test_the_schema_refuses_bad_findings(finding):
     with pytest.raises(ValidationError):
         VisionOutput.model_validate({"image_usable": True, "findings": [finding]})
+
+
+def test_one_client_cannot_list_anothers_tasks(images):
+    app = build_app(model=ScriptedVision(), image_dir=images, verifier=VERIFIER, url=URL)
+    other = ISSUER.token("another-client", auth.VISION_AUDIENCE, [auth.VISION_SCOPE])
+
+    async def listed(http, token):
+        headers = {"Authorization": f"Bearer {token}", "A2A-Version": "1.0"}
+        body = {"jsonrpc": "2.0", "id": 1, "method": "ListTasks", "params": {}}
+        reply = (await http.post("/", json=body, headers=headers)).json()
+        return reply["result"].get("tasks", [])
+
+    async def main():
+        transport = httpx.ASGITransport(app=app)
+        inspector = A2AInspector(URL, TOKEN, transport=transport)
+        await asyncio.to_thread(inspector.inspect, "7", "WT-01", TRACE)
+        async with httpx.AsyncClient(transport=transport, base_url=URL) as http:
+            return await listed(http, TOKEN), await listed(http, other)
+
+    mine, theirs = asyncio.run(main())
+    assert len(mine) == 1 and theirs == []
+
+
+def test_a_client_over_its_limit_is_refused_before_the_model(images):
+    model = ScriptedVision()
+    app = build_app(
+        model=model,
+        image_dir=images,
+        verifier=VERIFIER,
+        url=URL,
+        limiter=RateLimiter(1),
+    )
+    transport = httpx.ASGITransport(app=app)
+    other = ISSUER.token("another-client", auth.VISION_AUDIENCE, [auth.VISION_SCOPE])
+    mine = A2AInspector(URL, TOKEN, transport=transport)
+    mine.inspect("7", "WT-01", "1" * 32)
+    mine.inspect("7", "WT-01", "1" * 32)  # the same request again is answered, not counted
+    with pytest.raises(InspectionUnavailable, match="request rejected"):
+        mine.inspect("7", "WT-01", "2" * 32)
+    assert model.calls == 1
+    A2AInspector(URL, other, transport=transport).inspect("7", "WT-01", "3" * 32)
+    assert model.calls == 2
+
+
+def test_only_the_newest_tasks_are_kept(images):
+    app = build_app(
+        model=ScriptedVision(), image_dir=images, verifier=VERIFIER, url=URL, max_tasks=2
+    )
+    transport = httpx.ASGITransport(app=app)
+    inspector = A2AInspector(URL, TOKEN, transport=transport)
+    for digit in "123":
+        inspector.inspect("7", "WT-01", digit * 32)
+
+    async def listed():
+        headers = {"Authorization": f"Bearer {TOKEN}", "A2A-Version": "1.0"}
+        body = {"jsonrpc": "2.0", "id": 1, "method": "ListTasks", "params": {}}
+        async with httpx.AsyncClient(transport=transport, base_url=URL) as http:
+            return (await http.post("/", json=body, headers=headers)).json()["result"]["tasks"]
+
+    assert len(asyncio.run(listed())) == 2
