@@ -117,9 +117,17 @@ class FaultyClient:
         usage = getattr(response, "usage_metadata", None)
         cost = None
         if usage:
-            written = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
+            # An embedding reply carries usage of another shape, without these counts.
+            read, written, thought = (
+                getattr(usage, field, 0) or 0
+                for field in (
+                    "prompt_token_count",
+                    "candidates_token_count",
+                    "thoughts_token_count",
+                )
+            )
             name = getattr(response, "model_version", None) or model
-            cost = cost_usd(name, usage.prompt_token_count or 0, written)
+            cost = cost_usd(name, read, written + thought)
         with self._lock:
             # Counted when the call returns, also if the request had stopped waiting for it.
             seen["seconds"].append(time.monotonic() - started)

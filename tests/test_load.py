@@ -184,3 +184,13 @@ def test_the_service_s_own_errors_are_counted_apart_and_spending_stops_at_the_ca
     assert client.cap_reached
     seen = client.service_report()
     assert seen["verifier"]["errors"] == {"504": 1} and seen["planning"]["returned"] == 1
+
+
+def test_an_embedding_reply_with_other_usage_fields_is_passed_through():
+    class Embedder(Service):
+        def embed_content(self, *, model, contents, config):
+            return SimpleNamespace(usage_metadata=SimpleNamespace(), embeddings=["vector"])
+
+    client = faults.FaultyClient("F9", Embedder(), cap_usd=1.0)
+    assert client.embed_content(model="m", contents="q", config=None).embeddings == ["vector"]
+    assert client.service_report()["embedding"]["returned"] == 1
