@@ -3,12 +3,16 @@ name: CI
 on:
   push:
   pull_request:
+  # Weekly, so a new advisory is seen while the repository is quiet. Only the audit runs then.
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
 
 jobs:
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
