@@ -534,6 +534,19 @@ A 99% mark is measured over at least 100 requests.
 | Questions | 100, at most 4 at a time, started no faster than 6 a minute, as in the 2026-12-31 load test | p95 60 s or less; at least 99 full or limited |
 | Jobs | 30, at the same pace. Stages: request to task confirmation, confirmation to approval request, and approval to its record. A script acts as the person, and that time is not counted | Every stage of every job 60 s or less, and 30 of 30 full or limited (99% of 30 allows no failure) |
 
+## Time budget, first live check (2026-12-31)
+
+The same 10 requests with the 60 s budget built (commit `18b1c19`), one at a time, on the same slow day. Data: `eval/experiments/latency-screen-2.json`.
+
+| | Result |
+|---|---|
+| Longest time to result | 58 s |
+| Failed | 0 of 10 |
+| Full | **0 of 10** |
+| Limited | 10 of 10: 3 without a draft, 7 with the check cut off or failed |
+
+Hazard, procedure and approval checks that applied all passed. Drafting took 30 to 47 s where it finished, which left too little for checking. This is not a load run or a normal day, and passes or fails no mark. The first verdict in the data file said latency was not structural because it did not count `504`s that ended as limited results; it was recalculated.
+
 ## Latency screen, run on 2026-12-31
 
 **Result:** 9 of 10 requests failed, 8 with a `504` and 1 with a `429`; the longest took 423 s. The one success (`sc-14`) took 87 s. Planning and search calls took under 1 s each. By the reading rule below, latency is structural. It ran on the same day as the slow deployment, so it does not show a normal day. It ran locally, one request at a time, so Cloud Run and load are not needed to cause the failure. Logged cost about USD 0.03, not counting failed calls. The library was also retrying inside each call without logging it: one drafter call succeeded after 194 s, longer than its 180 s deadline, so the `429` count is a minimum (ADR-039). Data: `eval/experiments/latency-screen-1.json`.

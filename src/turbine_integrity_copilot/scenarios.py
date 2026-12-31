@@ -88,7 +88,8 @@ def invoke_timed(
 def latency_screen(runs: list[dict], limit: float = SCREEN_LIMIT_SECONDS) -> dict:
     """The screening rule: any 504, or two or more requests with a stretch over the limit."""
     over = [r["id"] for r in runs if any(s > limit for s in r["stretches"])]
-    timed_out = [r["id"] for r in runs if "504" in str(r.get("reason"))]
+    # A 504 may end as a failure or as a limited result; both count.
+    timed_out = [r["id"] for r in runs if "504" in f"{r.get('reason')} {r.get('limited')}"]
     failed = [r["id"] for r in runs if r.get("status") in ("failed", "crashed")]
     return {
         "limit_seconds": limit,

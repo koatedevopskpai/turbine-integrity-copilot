@@ -817,17 +817,22 @@
       "sc-02",
       "sc-03",
       "sc-04",
-      "sc-08",
-      "sc-15",
       "sc-05",
       "sc-06",
       "sc-07",
-      "sc-14"
+      "sc-08",
+      "sc-14",
+      "sc-15"
     ],
     "failure_rate": 0.0,
     "requests_over_limit": [],
-    "requests_with_504": [],
+    "requests_with_504": [
+      "sc-05",
+      "sc-06",
+      "sc-08"
+    ],
     "requests_not_timed": [],
-    "structural": false
-  }
+    "structural": true
+  },
+  "verdict_note": "Verdict recalculated after the run: it had missed 504s that ended as limited results. The runs are unchanged."
 }

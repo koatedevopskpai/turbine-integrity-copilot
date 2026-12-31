@@ -63,6 +63,8 @@ def test_latency_is_structural_on_any_504_or_two_slow_requests():
     timed_out = scenarios.latency_screen([run("a", [5], "drafter: ServerError 504")])
     assert timed_out["structural"] is True and timed_out["requests_with_504"] == ["a"]
     assert scenarios.latency_screen([run("a", [])])["requests_not_timed"] == ["a"]
+    limited = scenarios.latency_screen([run("a", [5]) | {"limited": "verifier: 504"}])
+    assert limited["structural"] is True and limited["requests_limited"] == ["a"]
 
 
 def test_a_failed_request_stays_in_the_report_whatever_the_cause():
