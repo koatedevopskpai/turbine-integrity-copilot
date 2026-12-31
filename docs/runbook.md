@@ -34,7 +34,7 @@ Alerts show in Grafana only. **Nobody is notified**: no contact point is set.
 
 | Incident | Steps |
 |---|---|
-| A wrong or unsafe step shown | Switch off. In the procedure's file under `data/procedures/`, take it out of `approved` status, restart, and confirm it is no longer offered. Record what was shown, to whom and the trace ID |
+| A wrong or unsafe step shown | Switch off. In the procedure's file under `data/procedures/`, set `"status": "superseded"` (no other word: an unknown status stops **every** procedure loading), restart, and confirm it is no longer offered. CI will then fail, because a test requires one approved version of each job: that is expected until a corrected version is approved. Record what was shown, to whom and the trace ID |
 | A token or the development signing key exposed | Stop the services. Delete the key under `.auth/`, create a new one with `scripts/dev_token.py`, restart. Old tokens then fail. There is no way to revoke a single token |
 | A Google credential exposed | Revoke it in the Google account, then check the billing report |
 | Personal data found in a record or log | Stop adding to it, find every copy (Postgres, logs), delete, and record it. There is no deletion call yet |
@@ -43,6 +43,14 @@ Alerts show in Grafana only. **Nobody is notified**: no contact point is set.
 ## Before destroying any cloud deployment
 
 Take a console screenshot, then `terraform destroy`, the same day. Check the billing report the next day.
+
+## Drills
+
+| Date | Drill | Result |
+|---|---|---|
+| 2026-12-31 | Withdraw a procedure (on a copy) | `superseded`: no longer offered, other five unaffected. `withdrawn`: all procedures failed to load |
+| 2026-12-31 | Replace the signing key (temporary keys) | Old token refused without a restart; new token accepted |
+| 2026-12-31 | Model service failing (F7, local) | Limited results; three alerts fired |
 
 ## Not covered
 

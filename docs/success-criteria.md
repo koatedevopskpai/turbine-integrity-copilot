@@ -551,7 +551,7 @@ Commit `ad8fe4e`, run once with real calls for everything not forced to fail. Da
 **The questions run stays recorded as failed.** What the 11 are:
 
 - None is a limited result. The pass mark "hazard flags never weaker" is written for limited results; the runner applied it to every result, which is a fault in the runner.
-- 10 are questions the planning model treated as jobs (`sc-14`, `sc-17`), which paused for a task confirmation. A paused reply carries no safety block yet. The runner also counted these as full, which they are not: nothing was answered. `sc-17` expects an answer, so 5 of them are a wrong turn by the planner.
+- 10 paused for a task confirmation, before any safety block is built. 5 are `sc-14`, a job request, where pausing is correct. 5 are `sc-17`, a question the planning model wrongly treated as a job. The runner counted all 10 as full, though nothing had been answered. (Corrected 2026-12-31: this first said all 10 were questions.)
 - 1 is a refusal (`sc-11`, which expects `unanswered`). Refusals carry no safety block.
 
 No rule, target or result has been changed, and the run has not been repeated. These results are local, on the service as it was that evening, and are not the 90% normal-day measure.
