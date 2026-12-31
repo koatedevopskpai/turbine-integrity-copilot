@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 from types import SimpleNamespace
 
 import pytest
@@ -9,7 +10,7 @@ from pydantic import ValidationError
 
 from turbine_integrity_copilot import auth, procedures
 from turbine_integrity_copilot.agents import safety
-from turbine_integrity_copilot.agents.graph import Budgets, build_graph
+from turbine_integrity_copilot.agents.graph import Budgets, _takes_retriever, build_graph
 from turbine_integrity_copilot.agents.schemas import (
     Draft,
     Plan,
@@ -598,3 +599,28 @@ def test_an_unreadable_procedure_set_shows_every_rule(monkeypatch):
     monkeypatch.setattr(procedures, "approved", broken)
     asked = _paused(_plan(task_type=TASK))
     assert len(asked["safety"]) == len(safety.RULES)
+
+
+def test_the_question_is_also_searched_by_keyword_and_its_best_passages_are_kept():
+    def hit(chunk_id):
+        return Hit(dataclasses.replace(_search()[0].passage, chunk_id=chunk_id), 1.0)
+
+    def search(query, *, retriever="hybrid", **_):
+        name = "keyword" if retriever == "bm25" else query
+        return [hit(f"{name}-{n}") for n in range(5)]
+
+    llm = ScriptedLLM(_plan(), SearchQueries(queries=["a", "b", "c"]), ANSWER, Verdicts())
+    graph = build_graph(llm, checkpointer=InMemorySaver(), search_documents=search)
+    result = graph.invoke({"question": "Q", "asset_id": None}, CONFIG)
+    kept = [e["id"] for e in result["evidence"]]
+    assert {"keyword-0", "keyword-1", "Q-0", "a-0"} <= set(kept) and len(kept) == 12
+
+
+def test_a_search_without_a_keyword_mode_is_not_asked_for_one():
+    def plain(query, *, topic=None, top_k=5):
+        return []
+
+    def anything(query, **_):
+        return []
+
+    assert not _takes_retriever(plain) and _takes_retriever(anything)

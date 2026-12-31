@@ -577,9 +577,18 @@ The app had also changed since the first run: replies waiting for confirmation n
 
 - **Paused, 10** (`sc-14`, `sc-17`): both ask for a work order, so pausing for task confirmation is correct. The scenario runner confirms and carries on; the load runner counts the pause. (Corrected: this first said `sc-17` was wrongly treated as a job.)
 - **`sc-11`, 6 refused:** a gearbox warranty question. The planning model decides differently from run to run whether it is in scope. In 10 later repeats it refused 3 and answered `unanswered`, as expected, 7. Both withhold an answer.
-- **`sc-24`, 2 unanswered:** in 10 later repeats, 3 were unanswered. All 7 answered runs had retrieved HSE's confined-space guidance (`hse-indg258`); none of the 3 had. Documents are searched with the model's rewritten queries, not the question itself, and the rewrites vary. Not yet fixed. Data: `eval/experiments/probe-sc11-sc24.json`, cost USD 0.18.
+- **`sc-24`, 2 unanswered:** in 10 later repeats, 3 were unanswered. All 7 answered runs had retrieved HSE's confined-space guidance (`hse-indg258`); none of the 3 had. The question and the model's rewrites are all searched, but only 12 passages are kept, taken in turn, and the question's own search ranked its HSE passage fifth, so it depended on a rewrite to get in. (Corrected: this first said the question itself was not searched.) Fixed afterwards: ADR-047. Data: `eval/experiments/probe-sc11-sc24.json`, cost USD 0.18.
 
 The 90% full-answer target is still not measured.
+
+## Keyword search of the question added (2026-12-31)
+
+Commit `1414154` (ADR-047). One run of each check, about USD 0.66.
+
+- **`sc-24`, 10 repeats:** 10 answered, all with HSE's confined-space guidance. Before the change: 7 of 10. Data: `eval/experiments/probe-sc24-keyword.json`.
+- **27 development scenarios, once each:** 26 passed every check. `sc-25` gave a limited result because checking ran out of the 60 s budget (`verifier: timeout`). Data: `eval/experiments/search-question.json`.
+
+This is a small sample on development questions the change was made for. It does not measure answer quality or the 90% target.
 
 ## Load runs under F7, run locally (2026-12-31)
 

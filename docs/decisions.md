@@ -423,3 +423,13 @@
 - Availability is unchanged: only a failed result counts against it.
 
 **Consequences:** the first change can turn a fail into a pass, and would have passed the first run's recorded results. The first run stays recorded as failed; the second is a separate result. Jobs are scored as before and are not rerun.
+
+## ADR-047: the question is also searched by keyword
+
+**Date:** 2026-12-31. **Decided by:** Claude proposed, the sponsor asked for it to be tried.
+
+**Found:** `sc-24` was unanswered in 3 of 10 repeats. In those runs the HSE passages that answer it were not among the 12 kept, because it depended on which search queries the model wrote.
+
+**Decision:** a keyword search of the question's own words is added as the second ranked list, so its first two passages are always kept. It calls no service. It is skipped where the search offers no keyword mode, which includes the MCP tools.
+
+**Consequences:** two of the 12 places now go to keyword matches, so some other passages drop out, for every question. The embedded-question search is unchanged. Over MCP the fault remains. Retrieval scores in `eval/` measure single searches and do not measure this step.
