@@ -536,7 +536,7 @@ A 99% mark is measured over at least 100 requests.
 
 ## Latency screen, run on 2026-12-31
 
-**Result:** 9 of 10 requests failed, 8 with a `504` and 1 with a `429`; the longest took 423 s. The one success (`sc-14`) took 87 s. Planning and search calls took under 1 s each. By the reading rule below, latency is structural. It ran on the same day as the slow deployment, so it does not show a normal day. It ran locally, one request at a time, so Cloud Run and load are not needed to cause the failure. Logged cost about USD 0.03, not counting failed calls. Data: `eval/experiments/latency-screen-1.json`.
+**Result:** 9 of 10 requests failed, 8 with a `504` and 1 with a `429`; the longest took 423 s. The one success (`sc-14`) took 87 s. Planning and search calls took under 1 s each. By the reading rule below, latency is structural. It ran on the same day as the slow deployment, so it does not show a normal day. It ran locally, one request at a time, so Cloud Run and load are not needed to cause the failure. Logged cost about USD 0.03, not counting failed calls. The library was also retrying inside each call without logging it: one drafter call succeeded after 194 s, longer than its 180 s deadline, so the `429` count is a minimum (ADR-039). Data: `eval/experiments/latency-screen-1.json`.
 
 The plan as written before the run follows. It was a screening run to see whether model calls are also too slow on a normal day. It is too small to estimate p95 and cannot pass or fail the rule above.
 

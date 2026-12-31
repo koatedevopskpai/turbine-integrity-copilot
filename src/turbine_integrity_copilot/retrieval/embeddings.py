@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -11,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from turbine_integrity_copilot.config import REPO_ROOT, load_model_config
+from turbine_integrity_copilot.llm import retry
 
 TARGET = "gemini-embedding-2"
 CACHE_PATH = REPO_ROOT / "data" / "embeddings" / "gemini-embedding-2-768.npz"
@@ -51,17 +51,13 @@ def vertex_embedder() -> EmbedOne:
     settings = types.EmbedContentConfig(output_dimensionality=target.dimensions)
 
     def embed(text: str) -> Sequence[float]:
-        for attempt in range(1, ATTEMPTS + 1):
-            try:
-                response = client.models.embed_content(
-                    model=target.model, contents=text, config=settings
-                )
-                return response.embeddings[0].values
-            except Exception:  # noqa: BLE001 - rate limits and transient errors are retried
-                if attempt == ATTEMPTS:
-                    raise
-                time.sleep(2**attempt)
-        raise AssertionError("unreachable")
+        response = retry.call(
+            lambda: client.models.embed_content(model=target.model, contents=text, config=settings),
+            role="embedding",
+            model=target.model,
+            attempts=ATTEMPTS,
+        )
+        return response.embeddings[0].values
 
     return embed
 

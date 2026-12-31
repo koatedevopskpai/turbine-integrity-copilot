@@ -38,6 +38,7 @@ _llm_time = _meter.create_histogram(
 _tokens = _meter.create_counter("tic.llm.tokens")
 _cost = _meter.create_counter("tic.llm.cost_usd")
 _outcomes = _meter.create_counter("tic.outcomes")
+_attempts = _meter.create_counter("tic.llm.attempts")
 
 
 def valid_trace_id(value: object) -> bool:
@@ -101,6 +102,8 @@ def _measure(name: str, fields: dict) -> None:
         # "running" is the state between steps, not a result.
         if outcome and outcome != "running":
             _outcomes.add(1, {"outcome": outcome})
+    elif name == "model_attempt":
+        _attempts.add(1, {"role": fields["role"], "status": fields["status"]})
     elif name == "llm_call":
         role = {"role": fields["role"]}
         if "ms" in fields:

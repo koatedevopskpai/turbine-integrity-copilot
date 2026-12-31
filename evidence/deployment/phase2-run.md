@@ -37,7 +37,8 @@ From the services' logs, all three services, whole run.
 | Verifier | 50 | 11 | 26 s | 144 s |
 
 - Most failed drafter and verifier calls ended at about 178 s, just under the client's 180 s deadline, so the deadline cut off calls that had not finished. These are not simply errors at the provider's end. Four drafter calls ran longer, 207 to 275 s, before failing.
-- Why the calls were so slow is not established. The single-request scenario run was slow too, so the load test's 4 parallel requests do not explain all of it. No rate-limit (`429`) response was seen.
+- Why the calls were so slow is not established. The single-request scenario run was slow too, so the load test's 4 parallel requests do not explain all of it. No rate-limit (`429`) response was seen in the results.
+- **Correction, added 2026-12-31 after the run:** the client library was retrying `429`, `500`, `502`, `503` and timeouts inside each call, without logging them. So rate limits or other faults may have occurred and been hidden, and the longer calls probably include retries. The absence of a visible `429` is not evidence that there was none (ADR-039).
 - A failed call did not crash anything: the request came back marked `failed` with the reason.
 - The dropped connection left no server-side error in the logs. Its cause is unknown.
 

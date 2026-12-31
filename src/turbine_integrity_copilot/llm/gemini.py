@@ -4,6 +4,7 @@ import os
 
 from turbine_integrity_copilot.config import load_model_config
 
+from . import retry
 from .base import OutputTruncated, Reply, Schema
 
 # Reasoning tokens count against this. At 8192 the drafter used about 7,900 on reasoning and
@@ -38,7 +39,7 @@ THINKING: dict[str, str] = {}
 
 
 def vertex_client(timeout: float):
-    """A Vertex client with a timeout and bounded retries."""
+    """A Vertex client with a timeout and no retries of its own."""
     from google import genai
     from google.genai import types
 
@@ -51,13 +52,8 @@ def vertex_client(timeout: float):
         vertexai=True,
         project=project,
         location=location or provider.default_location,
-        # The drafter can exceed 60 s. Retries with backoff cover rate limits and server faults.
-        http_options=types.HttpOptions(
-            timeout=int(timeout * 1000),
-            retry_options=types.HttpRetryOptions(
-                attempts=4, initial_delay=2.0, http_status_codes=[429, 500, 502, 503]
-            ),
-        ),
+        # One attempt: llm.retry retries, where each attempt is logged.
+        http_options=types.HttpOptions(timeout=int(timeout * 1000)),
     )
 
 
@@ -77,17 +73,20 @@ class GeminiLLM:
 
     def generate(self, role: str, system: str, prompt: str, schema: type[Schema]) -> Reply[Schema]:
         model = self._config.target(ROLE_TARGETS[role]).model
-        response = self._client.models.generate_content(
-            model=model,
-            contents=prompt,
-            config=self._types.GenerateContentConfig(
-                system_instruction=system,
-                response_mime_type="application/json",
-                response_schema=schema,
-                temperature=0.0,
-                max_output_tokens=MAX_OUTPUT_TOKENS,
-                thinking_config=self._thinking_config(role),
+        config = self._types.GenerateContentConfig(
+            system_instruction=system,
+            response_mime_type="application/json",
+            response_schema=schema,
+            temperature=0.0,
+            max_output_tokens=MAX_OUTPUT_TOKENS,
+            thinking_config=self._thinking_config(role),
+        )
+        response = retry.call(
+            lambda: self._client.models.generate_content(
+                model=model, contents=prompt, config=config
             ),
+            role=role,
+            model=model,
         )
         check_complete(response)
         if not response.text:
