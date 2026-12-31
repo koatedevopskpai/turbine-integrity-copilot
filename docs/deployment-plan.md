@@ -87,6 +87,16 @@ The console screenshot is taken before destroying.
 1. **Build and test locally.** API and checkpointer, with Postgres in Docker. No cloud spend. Needs `langgraph-checkpoint-postgres` and its Postgres driver from PyPI, and the official Postgres image.
 2. **Deploy, test, capture and destroy in one day.** Needs a separate approval to spend.
 
+### Time limit, set by the project owner
+
+The deployment is destroyed on the day it is created, and is never left running overnight.
+
+- Deploy only when there is time to finish and destroy in the same sitting.
+- Destroy even if a check fails. Fix it locally and deploy again another time.
+- Confirm afterwards that no Cloud SQL instance or Cloud Run service from this deployment remains.
+
+Nothing destroys it automatically. If the sitting is interrupted, running `terraform destroy` is the first task on return.
+
 ## Price estimate (USD)
 
 Infrastructure prices were read from Google Cloud's public pages on 2026-12-29 and 2026-12-31, and are estimates, not a quote.
@@ -101,11 +111,11 @@ Infrastructure prices were read from Google Cloud's public pages on 2026-12-29 a
 
 The Cloud SQL prices are those shown first on the page and may differ in `europe-west1`. Check them in the pricing calculator before deploying. The shared-core machine has no service level agreement.
 
-| Phase 2 infrastructure | One day | Left for a week |
-|---|---|---|
-| Cloud SQL with 10 GiB | about $0.55 | about $3.90 |
-| Cloud Run, images and secrets | under $0.50 | under $1.50 |
-| **Total** | **about $1** | **about $5.50** |
+| Phase 2 infrastructure | At most one day |
+|---|---|
+| Cloud SQL with 10 GiB | about $0.55 |
+| Cloud Run, images and secrets | under $0.50 |
+| **Total** | **about $1** |
 
 Model calls use the [Vertex AI prices](https://cloud.google.com/vertex-ai/generative-ai/pricing) from 2027-01-01, when `gemini-3.8-flash` doubles. A development request cost $0.016 at the 2026 price, so at most about $0.031 from 2027.
 
@@ -116,7 +126,7 @@ Model calls use the [Vertex AI prices](https://cloud.google.com/vertex-ai/genera
 | Smoke tests and repeats | about $1 |
 | **Total** | **about $5** |
 
-**Expected total: about $6 if destroyed the same day. Suggested limit: $20**, with a budget alert at $10. An alert warns; it does not stop spending. Not included: tax, exchange rates and network egress. Free allowances are shared with everything else on the billing account.
+**Expected total: about $6. Suggested limit: $20**, with a budget alert at $10. An alert warns; it does not stop spending. Not included: tax, exchange rates and network egress. Free allowances are shared with everything else on the billing account.
 
 ## Risks
 
