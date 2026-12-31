@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from dotenv import load_dotenv  # noqa: E402
 
+from turbine_integrity_copilot.vision.images import read_jpeg  # noqa: E402
 from turbine_integrity_copilot.vision.metrics import score  # noqa: E402
 from turbine_integrity_copilot.vision.model import (  # noqa: E402
     DESCRIPTIONS,
@@ -58,9 +59,7 @@ def main() -> None:
 
     def run(image_id: str):
         try:
-            output = model.inspect(
-                (DATA / "images" / f"{image_id}.jpg").read_bytes(), list(DEFECTS)
-            )
+            output = model.inspect(read_jpeg(DATA / "images" / f"{image_id}.jpg"), list(DEFECTS))
         except Exception as exc:  # noqa: BLE001 - count failures, do not hide them
             return image_id, None, type(exc).__name__
         return image_id, output, None

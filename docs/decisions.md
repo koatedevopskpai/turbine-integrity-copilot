@@ -229,3 +229,12 @@
 - **Result:** 16 of 17 expected procedures shown, none wrong, 3 of 3 correct where none applied (`eval/experiments/procedure-spot-check.json`). These questions informed the change, so this is a development result.
 - **Limits:** Only 4 of the 17 were answered. A procedure shown beside no answer may not hold what was asked, and no person has judged whether it does.
 - **Consequences:** ADR-029 stands. The held-out result describes an earlier version. FR-21 is built, not accepted.
+
+## ADR-031: Remove image metadata before the vision model, without re-encoding
+
+- **Status:** Accepted
+- **Context:** A photograph can carry a location, an owner's name, a camera and a thumbnail. Of the 1,065 blade images, 218 carry EXIF data and 2 of those carry GPS.
+- **Decision:** `read_jpeg` removes EXIF, XMP, IPTC, comments, thumbnails and anything after the picture by rewriting the file's segments. Pixels are not re-encoded. A photo whose tag says it is rotated is turned upright and re-encoded first. The colour profile and the Adobe colour marker are kept, because decoding needs them. A file whose structure cannot be followed is refused.
+- **Result:** All 1,065 images pass, with identical decoded pixels, so the recorded vision results are unaffected.
+- **Limits:** A colour profile can hold text. Faces, number plates, names painted on equipment and personal data typed into a question are not touched. Retention and a data protection assessment are not done.
+
