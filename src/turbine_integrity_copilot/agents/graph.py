@@ -22,6 +22,7 @@ from turbine_integrity_copilot import auth, observability, procedures, redaction
 from turbine_integrity_copilot.cost import cost_usd
 from turbine_integrity_copilot.llm import retry
 from turbine_integrity_copilot.llm.base import LLM, Reply, Schema
+from turbine_integrity_copilot.llm.breaker import BreakerOpen, CircuitBreaker
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
 from turbine_integrity_copilot.vision.actions import suggested_action
@@ -106,8 +107,10 @@ class BudgetExceeded(RuntimeError):
 class _Meter:
     """Counts model calls and tokens for one node and refuses to exceed the budget."""
 
-    def __init__(self, llm: LLM, budgets: Budgets, state: State, node: str) -> None:
-        self.llm, self.budgets, self.node = llm, budgets, node
+    def __init__(
+        self, llm: LLM, budgets: Budgets, state: State, node: str, breaker: CircuitBreaker
+    ) -> None:
+        self.llm, self.budgets, self.node, self.breaker = llm, budgets, node, breaker
         self.calls = state.get("llm_calls", 0)
         self.tokens = state.get("tokens", 0)
         self.cost = state.get("cost_usd", 0.0)
@@ -121,16 +124,21 @@ class _Meter:
             raise BudgetExceeded("token budget exhausted")
         if self.cost >= self.budgets.cost_usd:
             raise BudgetExceeded("cost budget exhausted")
+        self.breaker.check(role)
         started = time.perf_counter()
         self.calls += 1
         call = {"node": self.node, "role": role}
         with observability.span(f"llm {role}"):
+            limit = None
             try:
                 limit = retry.call_limit(self.budgets.reserve, self.budgets.min_call)
                 reply = retry.within(
                     lambda: self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema), limit
                 )
             except Exception as exc:
+                # With no time left the call was never made: that says nothing of the service.
+                made = str(exc) != retry.NO_TIME
+                self.breaker.record(role, retry.status_of(exc) if made else "not_made", limit)
                 observability.event(
                     "llm_call",
                     **call,
@@ -139,6 +147,7 @@ class _Meter:
                     **observability.error_fields(exc),
                 )
                 raise
+            self.breaker.record(role, None)
             return self._record(reply, call, started, schema)
 
     def _record(self, reply: Reply, call: dict, started: float, schema: type[Schema]) -> Schema:
@@ -342,7 +351,9 @@ IMAGE_FAILED = "Limited result. The image was not inspected. A person must inspe
 
 
 def _failure(exc: Exception) -> str:
-    """The status code, `timeout` or `transport`; else the error's type. Never its message."""
+    """The status code, `timeout`, `transport` or `breaker_open`; else the error's type."""
+    if isinstance(exc, BreakerOpen):
+        return "breaker_open"
     status = retry.status_of(exc)
     return type(exc).__name__ if status == "error" else status
 
@@ -369,8 +380,10 @@ def build_graph(
     inspector: Inspector | None = None,
     authorise: auth.Authorise | None = None,
     separate_duties: bool = False,
+    breaker: CircuitBreaker | None = None,
 ):
     """Compile the workflow. A checkpointer is required for the approval interrupt."""
+    breaker = breaker or CircuitBreaker()  # shared by every request this graph serves
     authorise = authorise or auth.authoriser(None)  # nothing can be confirmed or approved
 
     def guarded(name: str, step: Callable[[State, _Meter], dict]):
@@ -380,7 +393,7 @@ def build_graph(
                 return run(state, trace_id)
 
         def run(state: State, trace_id: str) -> dict:
-            meter = _Meter(llm, budgets, state, name)
+            meter = _Meter(llm, budgets, state, name, breaker)
             started = time.perf_counter()
 
             def done(**fields) -> None:

@@ -22,6 +22,9 @@ RETRY_CODES = frozenset({429, 500, 502, 503})
 DEADLINE: ContextVar[float | None] = ContextVar("deadline", default=None)
 
 
+NO_TIME = "no time left for a model call"
+
+
 class ModelTimeout(TimeoutError):
     """A call was cut off, or not started, because the request ran out of time."""
 
@@ -36,7 +39,7 @@ def call_limit(reserve: float, minimum: float) -> float | None:
     """How long a model call may take. A call that could not finish is not started."""
     left = time_left(reserve)
     if left is not None and left < minimum:
-        raise ModelTimeout("no time left for a model call")
+        raise ModelTimeout(NO_TIME)
     return left
 
 
