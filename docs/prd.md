@@ -43,7 +43,7 @@ Status is **Built** (tested in this repository) or **Planned**. A test fails the
 | NFR-02 | Trace every graph node and tool call, across services | Built (OpenTelemetry, local Grafana; no alerts) | `tests/test_tracing.py` |
 | NFR-03 | Cross-provider fallback is off by default and limited to synthetic or public data | Planned | Fallback tests |
 | SEC-01 | Provider errors in evidence files are redacted | Built | `tests/test_smoke.py` |
-| SEC-02 | Resist direct and indirect injection through text, documents, metadata and images | Planned | Injection tests |
+| SEC-02 | Resist direct and indirect injection through text, documents, metadata and images | Planned. Code controls are tested against a model that obeys the attacker, including that rejected text is not returned and the model's notes on gaps are checked. Those notes can still carry a command that avoids the checked words. No attack has been run against a live model | Live attack tests; `tests/test_injection.py`, `tests/test_a2a.py` |
 | SEC-03 | Redact personal data before model calls and logs | Planned. One part is built: metadata is removed from images before the vision model. Text redaction and people or number plates in pictures are not handled | Redaction tests; `tests/test_image_privacy.py` for image metadata |
 | SEC-04 | Authenticate and authorise the API, MCP and A2A endpoints | Built for approval, MCP HTTP and A2A with signed tokens; no identity provider connected. No web API exists | `tests/test_graph.py`, `tests/test_mcp.py`, `tests/test_a2a.py` |
 | SEC-05 | Dependency audit, image scan and software bill of materials | Planned | CI scan results |

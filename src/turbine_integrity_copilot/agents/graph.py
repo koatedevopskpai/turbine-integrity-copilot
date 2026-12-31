@@ -33,6 +33,8 @@ from .quotes import explain
 from .schemas import Draft, Plan, Quote, SearchQueries, Verdicts
 
 PASSAGES_PER_QUERY = 5
+# The asset ID goes into prompts and onto work orders, so only the known form is accepted.
+ASSET_ID = re.compile(r"WT-[0-9]{2}")
 MAX_EVIDENCE = 12
 
 # The business case requires every output to state the limit of the guidance used.
@@ -307,6 +309,15 @@ def _summary_rule(claim, texts: dict[str, str]) -> str | None:
     return None
 
 
+def _gap_rule(gap: str) -> str | None:
+    """The model's notes on what is missing are its own words, so obey the summary rules."""
+    if OBLIGATION.search(gap):
+        return "gap_obligation_word"
+    if figures(gap):
+        return "gap_contains_figure"
+    return None
+
+
 def build_graph(
     llm: LLM,
     *,
@@ -353,6 +364,11 @@ def build_graph(
         return node
 
     def supervisor(state: State, ask: _Meter) -> dict:
+        asset_id = state.get("asset_id")
+        if asset_id and not ASSET_ID.fullmatch(asset_id):
+            return ask.update(
+                status="refused", reason="not a valid asset ID", notice=GUIDANCE_NOTICE
+            )
         # The job titles tell the model what each task type covers.
         titles = {
             p.task_type: p.title for p in procedures.load_procedures() if p.status == "approved"
@@ -618,7 +634,15 @@ def build_graph(
             }
             for i in sorted(bad)
         ]
-        withheld = [r["text"] for r in rejected]
+        gaps: list[str] = []
+        for gap in draft.gaps:
+            rule = _gap_rule(gap)
+            if rule:
+                rejected.append({"reason": rule, "text": gap, "source": ""})
+            else:
+                gaps.append(gap)
+        # The user learns how much was dropped and why, never the dropped text itself.
+        withheld = {"count": len(rejected), "reasons": dict(Counter(r["reason"] for r in rejected))}
         # For evaluation, not for the user: how much was offered and why any of it was dropped.
         diagnostics = {
             "quotes_offered": len(draft.quotes),
@@ -662,7 +686,7 @@ def build_graph(
             "work_order": order,
             "work_order_note": note,
             "withheld_claims": withheld,
-            "gaps": draft.gaps,
+            "gaps_unverified": gaps,
             "notice": GUIDANCE_NOTICE,
         }
         if not state["plan"]["wants_work_order"]:

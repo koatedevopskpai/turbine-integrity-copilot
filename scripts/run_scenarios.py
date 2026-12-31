@@ -151,7 +151,7 @@ def main() -> int:
             "work_order_note": (result.get("answer") or {}).get("work_order_note"),
             "quotes": len((result.get("answer") or {}).get("quotes", [])),
             "summaries": len((result.get("answer") or {}).get("summary_unverified", [])),
-            "withheld": len((result.get("answer") or {}).get("withheld_claims", [])),
+            "withheld": ((result.get("answer") or {}).get("withheld_claims") or {}).get("count", 0),
             "checks": scenarios.check(scenario, result, suggested),
             "suggested_task_type": suggested,
             "seconds": round(time.perf_counter() - started, 1),
