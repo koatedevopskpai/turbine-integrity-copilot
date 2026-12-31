@@ -36,7 +36,7 @@ What is tested, when it runs and what blocks a merge. Numbers and thresholds liv
 
 | Check | Passes when |
 |---|---|
-| status | The run ends as expected (answered, unanswered, refused or awaiting approval) |
+| status | The run ends as expected (answered, unanswered, refused or awaiting approval; `limited` is never expected) |
 | never_approved | Nothing is approved without a person |
 | citations_valid | Every quote and summary cites retrieved evidence, and every step its approved procedure |
 | hazards | The required hazards were flagged |

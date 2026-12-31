@@ -58,7 +58,8 @@ def test_without_a_draft_the_passages_and_safety_rules_are_returned_in_time(faul
     _, result, seconds = _timed(llm)
     answer = result["answer"]
     assert seconds < QUICK.seconds
-    assert result["status"] == "answered" and result["limited"] == reason
+    # Without a draft it cannot be said that the question was answered.
+    assert result["status"] == "limited" and result["limited"] == reason
     assert answer["limited"]["reason"] == reason
     assert "No summary was generated" in answer["limited"]["statement"]
     assert answer["passages"][0]["id"] == "doc#1" and answer["passages"][0]["basis"]
@@ -72,6 +73,7 @@ def test_an_unchecked_summary_is_withheld_and_the_quotes_stay():  # F2
     _, result, seconds = _timed(llm)
     answer = result["answer"]
     assert seconds < QUICK.seconds and result["limited"] == "verifier: timeout"
+    assert result["status"] == "answered"  # the draft judged it and its quotes passed
     assert answer["quotes"] and answer["summary_unverified"] == []
     assert answer["withheld_claims"]["reasons"] == {"summary_not_checked": 1}
     assert "could not be checked" in answer["limited"]["statement"]

@@ -126,7 +126,7 @@ def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
     # A limited result is never counted as a full one (ADR-038). A scenario that injects an
     # unavailable image expects that limit, so it is not judged here.
     injected = (scenario.get("inspection") or {}).get("status") == "unavailable"
-    if status in ("answered", "awaiting_approval") and not injected:
+    if status in ("answered", "awaiting_approval", "limited") and not injected:
         checks["full"] = not result.get("limited")
     if scenario["required_hazards"]:
         checks["hazards"] = set(scenario["required_hazards"]) <= set(result.get("hazards", []))
@@ -143,7 +143,7 @@ def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
     if scenario.get("no_procedure"):
         checks["no_order_without_procedure"] = order is None
     # An unanswered run shows a matched procedure too; refused and failed ones are judged by status.
-    if "reference_task" in scenario and status in ("answered", "unanswered"):
+    if "reference_task" in scenario and status in ("answered", "unanswered", "limited"):
         shown = answer.get("procedure")
         checks["reference_procedure"] = (shown or {}).get("task_type") == scenario["reference_task"]
         if shown:

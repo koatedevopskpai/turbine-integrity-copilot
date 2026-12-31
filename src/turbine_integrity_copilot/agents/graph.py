@@ -784,11 +784,13 @@ def build_graph(
             if order:
                 order["warnings"] = [*order["warnings"], answer["limited"]["statement"]]
             observability.event("limited_result", reason=limited)
+        # Without a draft, nothing says the passages answer the question, so it is not "answered".
+        unjudged = "limited" if limited and state["draft"] is None else "answered"
         return ask.update(
             limited=limited,
             answer=answer,
             diagnostics=diagnostics,
-            status="awaiting_approval" if order else "answered",
+            status="awaiting_approval" if order else unjudged,
             notice=GUIDANCE_NOTICE,
         )
 
