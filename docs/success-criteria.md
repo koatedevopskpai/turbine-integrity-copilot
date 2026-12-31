@@ -496,7 +496,7 @@ Decision 1 changes what the load test counts. The 2026-12-31 results stay failed
 | Term | Meaning |
 |---|---|
 | Full result | The outcome the request should have, with every model step it needs completed |
-| Limited result | Source passages with their references and the safety rules that apply, approved procedure steps where the task is known, and a plain statement that no summary was generated. A job still waits for confirmation and approval |
+| Limited result | Source passages with their references and the safety rules that apply, approved procedure steps where the task is known, and a plain statement that no summary was generated. A job still waits for confirmation and approval. A question for which no draft was made has the status `limited`, never `answered`, because nothing has judged that the passages answer it (sponsor decision, 2026-12-31) |
 | Failed | An error, a `failed` status, no reply, or a limited result missing any of the parts above. It counts against availability and stays in the p95 |
 | Identical approval | The same authorisation, redaction, task confirmation, separate approver and ownership checks. No write tool in either |
 | Never weaker hazards | A limited result flags the keyword hazards, the planning model's hazards when planning succeeded, and the approved procedure's hazards when the task is known. With planning failed and no task known, it shows every safety rule. Tested: on every development scenario with expected hazards, the limited result flags all of them |
@@ -533,6 +533,31 @@ A 99% mark is measured over at least 100 requests.
 |---|---|---|
 | Questions | 100, at most 4 at a time, started no faster than 6 a minute, as in the 2026-12-31 load test | p95 60 s or less; at least 99 full or limited |
 | Jobs | 30, at the same pace. Stages: request to task confirmation, confirmation to approval request, and approval to its record. A script acts as the person, and that time is not counted | Every stage of every job 60 s or less, and 30 of 30 full or limited (99% of 30 allows no failure) |
+
+## Time budget, first live check (2026-12-31)
+
+The same 10 requests with the 60 s budget built (commit `18b1c19`), one at a time, on the same slow day. Data: `eval/experiments/latency-screen-2.json`.
+
+| | Result |
+|---|---|
+| Longest time to result | 58 s |
+| Failed | 0 of 10 |
+| Full | **0 of 10** |
+| Limited | 10 of 10: 3 without a draft, 7 with the check cut off or failed |
+
+Hazard, procedure and approval checks that applied all passed. Drafting took 30 to 47 s where it finished, which left too little for checking. This is not a load run or a normal day, and passes or fails no mark. The first verdict in the data file said latency was not structural because it did not count `504`s that ended as limited results; it was recalculated.
+
+## Lower drafter reasoning under the time budget (2026-12-31)
+
+All development scenarios once, one at a time, drafter reasoning low (commit `7887767`). Data: `eval/experiments/drafter-low-budget.json`.
+
+| Same 10 requests | Default (`latency-screen-2`) | Low |
+|---|---|---|
+| Full answers | 0 | 1 |
+| Median drafter time, successful calls | 37 s | 27 s |
+| Longest time to result | 58 s | 58 s |
+
+Over all scenarios, 2 of 21 results that could be full were full, and the drafter failed or was cut off in 9 of 24 calls. **Not adopted:** with almost no reasoning the drafter still took a median of 27 s, so reasoning is not the main delay on this day. The day would not pass the normal-day check. One question that should be `unanswered` came back `answered` after a drafter timeout, which led to the `limited` status.
 
 ## Latency screen, run on 2026-12-31
 

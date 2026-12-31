@@ -336,7 +336,7 @@
 - The image inspection gets at most half the time left.
 - Drafting has no time held back for checking. Where the draft takes nearly all of it, checked quotes are shown without the summary.
 - A drafter failure gives the passages found, the safety rules and any approved procedure. A verifier failure keeps the quotes, which code checks, and withholds the summaries. An unavailable inspection marks the result limited.
-- A limited result carries `limited` with its reason and a plain statement. The status stays what the request would have had, and scenario scoring never counts it as full.
+- A limited result carries `limited` with its reason and a plain statement, and scenario scoring never counts it as full. The status stays what the request would have had, except that a question with no draft is `limited`, not `answered` (project owner, 2026-12-31): nothing has judged that the passages answer it.
 - A spent cost, token or call budget still fails the request: it is our own limit, not a slow service.
 
 **Consequences:** a cut-off call runs on in its thread, may still be billed, and its cost is not in the request's total. A slow answer that used to succeed after 60 s is now limited. A planning or search failure still returns `failed` until the fallbacks for them are built.

@@ -246,7 +246,7 @@ def test_invalid_model_json_gives_a_limited_result_with_no_model_words():
     except ValidationError as exc:
         invalid = exc
     _, result = _run(ScriptedLLM(_plan(), QUERIES, invalid))
-    assert result["limited"] == "drafter: ValidationError"
+    assert result["status"] == "limited" and result["limited"] == "drafter: ValidationError"
     assert result["answer"]["quotes"] == [] and result["answer"]["summary_unverified"] == []
     assert result["answer"]["passages"] and result["draft"] is None
     assert "not a turbine manufacturer's procedure" in result["notice"]

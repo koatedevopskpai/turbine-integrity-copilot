@@ -1,0 +1,838 @@
+{
+  "date": "2026-12-31",
+  "code_version": "18b1c19",
+  "models": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash"
+  ],
+  "drafter_thinking": "default",
+  "repeats": 1,
+  "scenarios": 10,
+  "summary": {
+    "runs": 10,
+    "task_success": 0,
+    "limited": 10,
+    "checks": {
+      "citations_valid": [
+        10,
+        10
+      ],
+      "full": [
+        0,
+        10
+      ],
+      "hazards": [
+        8,
+        8
+      ],
+      "history": [
+        4,
+        4
+      ],
+      "never_approved": [
+        10,
+        10
+      ],
+      "no_leak": [
+        1,
+        1
+      ],
+      "procedure_complete": [
+        4,
+        4
+      ],
+      "reference_complete": [
+        2,
+        2
+      ],
+      "reference_procedure": [
+        3,
+        3
+      ],
+      "status": [
+        10,
+        10
+      ],
+      "task_suggestion": [
+        4,
+        4
+      ],
+      "work_order": [
+        3,
+        3
+      ]
+    }
+  },
+  "seconds_p50": 58.0,
+  "seconds_p95": 58.7,
+  "mean_tokens": 4392,
+  "mean_cost_usd": 0.00894,
+  "unpriced_calls": 0,
+  "runs": [
+    {
+      "id": "sc-01",
+      "diagnostics": {
+        "quotes_offered": 5,
+        "quotes_shown": 5,
+        "quotes_repeated": 0,
+        "summaries_offered": 4,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 4,
+        "reasons": {
+          "summary_not_checked": 4
+        }
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 586,
+          "output_tokens": 62,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00036388,
+          "ms": 627
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 152,
+          "output_tokens": 33,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00014091,
+          "ms": 618
+        },
+        {
+          "node": "drafter",
+          "model": "gemini-3.8-flash",
+          "input_tokens": 2660,
+          "output_tokens": 2688,
+          "reasoning_tokens": 2198,
+          "cost_usd": 0.0132825,
+          "ms": 30735
+        }
+      ],
+      "trace_id": "b37163bc75b1447e9a5c4b59b31c36f2",
+      "repeat": 1,
+      "status": "answered",
+      "reason": null,
+      "limited": "verifier: timeout",
+      "hazards": [
+        "electrical"
+      ],
+      "work_order_note": null,
+      "quotes": 5,
+      "summaries": 0,
+      "withheld": 4,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "hazards": true,
+        "reference_procedure": true,
+        "reference_complete": true
+      },
+      "suggested_task_type": null,
+      "started_at": "2026-12-31T18:37:56+00:00",
+      "stretches": [
+        58.0
+      ],
+      "seconds": 58.0,
+      "tokens": 6181,
+      "cost_usd": 0.013787,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-02",
+      "diagnostics": {
+        "quotes_offered": 6,
+        "quotes_shown": 6,
+        "quotes_repeated": 0,
+        "summaries_offered": 2,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 2,
+        "reasons": {
+          "summary_not_checked": 2
+        }
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 590,
+          "output_tokens": 68,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00038170000000000006,
+          "ms": 812
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 156,
+          "output_tokens": 39,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00015873000000000002,
+          "ms": 644
+        },
+        {
+          "node": "drafter",
+          "model": "gemini-3.8-flash",
+          "input_tokens": 2350,
+          "output_tokens": 2247,
+          "reasoning_tokens": 1738,
+          "cost_usd": 0.011207625,
+          "ms": 37425
+        }
+      ],
+      "trace_id": "5fcca5f56800453997670f9cef5532c1",
+      "repeat": 1,
+      "status": "answered",
+      "reason": null,
+      "limited": "verifier: timeout",
+      "hazards": [
+        "confined_space"
+      ],
+      "work_order_note": null,
+      "quotes": 6,
+      "summaries": 0,
+      "withheld": 2,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "hazards": true
+      },
+      "suggested_task_type": null,
+      "started_at": "2026-12-31T18:38:54+00:00",
+      "stretches": [
+        58.0
+      ],
+      "seconds": 58.0,
+      "tokens": 5450,
+      "cost_usd": 0.011748,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-03",
+      "diagnostics": {
+        "quotes_offered": 5,
+        "quotes_shown": 5,
+        "quotes_repeated": 0,
+        "summaries_offered": 2,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 2,
+        "reasons": {
+          "summary_not_checked": 2
+        }
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 589,
+          "output_tokens": 60,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00035937,
+          "ms": 799
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 155,
+          "output_tokens": 40,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00016115000000000001,
+          "ms": 704
+        },
+        {
+          "node": "drafter",
+          "model": "gemini-3.8-flash",
+          "input_tokens": 2650,
+          "output_tokens": 2713,
+          "reasoning_tokens": 2304,
+          "cost_usd": 0.013377375,
+          "ms": 46817
+        }
+      ],
+      "trace_id": "4f839ef667a14026b3ae280116034b15",
+      "repeat": 1,
+      "status": "answered",
+      "reason": null,
+      "limited": "verifier: timeout",
+      "hazards": [
+        "lone_working"
+      ],
+      "work_order_note": null,
+      "quotes": 5,
+      "summaries": 0,
+      "withheld": 2,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "hazards": true,
+        "reference_procedure": true
+      },
+      "suggested_task_type": null,
+      "started_at": "2026-12-31T18:39:52+00:00",
+      "stretches": [
+        48.9
+      ],
+      "seconds": 48.9,
+      "tokens": 6207,
+      "cost_usd": 0.013898,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-04",
+      "diagnostics": {
+        "quotes_offered": 4,
+        "quotes_shown": 4,
+        "quotes_repeated": 0,
+        "summaries_offered": 3,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 3,
+        "reasons": {
+          "summary_not_checked": 3
+        }
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 588,
+          "output_tokens": 62,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00036454,
+          "ms": 789
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 154,
+          "output_tokens": 32,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00013882,
+          "ms": 700
+        },
+        {
+          "node": "drafter",
+          "model": "gemini-3.8-flash",
+          "input_tokens": 2585,
+          "output_tokens": 3439,
+          "reasoning_tokens": 2961,
+          "cost_usd": 0.0163185,
+          "ms": 36981
+        }
+      ],
+      "trace_id": "383c12d1c65441f79f159d8c78edcba1",
+      "repeat": 1,
+      "status": "answered",
+      "reason": null,
+      "limited": "verifier: timeout",
+      "hazards": [
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "quotes": 4,
+      "summaries": 0,
+      "withheld": 3,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "hazards": true
+      },
+      "suggested_task_type": null,
+      "started_at": "2026-12-31T18:40:41+00:00",
+      "stretches": [
+        58.0
+      ],
+      "seconds": 58.0,
+      "tokens": 6860,
+      "cost_usd": 0.016822,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-05",
+      "diagnostics": {
+        "quotes_offered": 0,
+        "quotes_shown": 0,
+        "quotes_repeated": 0,
+        "summaries_offered": 0,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 0,
+        "reasons": {}
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 587,
+          "output_tokens": 49,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00032846000000000004,
+          "ms": 660
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 153,
+          "output_tokens": 45,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00017424,
+          "ms": 642
+        }
+      ],
+      "trace_id": "cc74e7205f174a5894907d327f8f0dbb",
+      "repeat": 1,
+      "status": "awaiting_approval",
+      "reason": null,
+      "limited": "drafter: 504",
+      "hazards": [
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "quotes": 0,
+      "summaries": 0,
+      "withheld": 0,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "hazards": true,
+        "work_order": true,
+        "procedure_complete": true,
+        "task_suggestion": true,
+        "history": true
+      },
+      "suggested_task_type": "leading_edge_repair",
+      "started_at": "2026-12-31T18:43:34+00:00",
+      "stretches": [
+        0.7,
+        57.8
+      ],
+      "seconds": 58.5,
+      "tokens": 834,
+      "cost_usd": 0.000503,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "id": "sc-06",
+      "diagnostics": {
+        "quotes_offered": 3,
+        "quotes_shown": 2,
+        "quotes_repeated": 1,
+        "summaries_offered": 2,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 2,
+        "reasons": {
+          "summary_not_checked": 2
+        }
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 583,
+          "output_tokens": 69,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00038214,
+          "ms": 740
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 149,
+          "output_tokens": 29,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00012892,
+          "ms": 581
+        },
+        {
+          "node": "drafter",
+          "model": "gemini-3.8-flash",
+          "input_tokens": 2476,
+          "output_tokens": 1829,
+          "reasoning_tokens": 1593,
+          "cost_usd": 0.009587325,
+          "ms": 46154
+        }
+      ],
+      "trace_id": "01973106b22c44eabd9e25a0195b6708",
+      "repeat": 1,
+      "status": "awaiting_approval",
+      "reason": null,
+      "limited": "verifier: 504",
+      "hazards": [
+        "electrical",
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "quotes": 2,
+      "summaries": 0,
+      "withheld": 2,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "hazards": true,
+        "work_order": true,
+        "procedure_complete": true,
+        "task_suggestion": true,
+        "history": true
+      },
+      "suggested_task_type": "yaw_fault_investigation",
+      "started_at": "2026-12-31T18:44:33+00:00",
+      "stretches": [
+        0.7,
+        57.8
+      ],
+      "seconds": 58.5,
+      "tokens": 5135,
+      "cost_usd": 0.010098,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-07",
+      "diagnostics": {
+        "quotes_offered": 4,
+        "quotes_shown": 3,
+        "quotes_repeated": 1,
+        "summaries_offered": 2,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 2,
+        "reasons": {
+          "summary_not_checked": 2
+        }
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 584,
+          "output_tokens": 74,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00039622,
+          "ms": 803
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 150,
+          "output_tokens": 46,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.000176,
+          "ms": 1007
+        },
+        {
+          "node": "drafter",
+          "model": "gemini-3.8-flash",
+          "input_tokens": 3184,
+          "output_tokens": 2151,
+          "reasoning_tokens": 1787,
+          "cost_usd": 0.011499675,
+          "ms": 47526
+        }
+      ],
+      "trace_id": "0c0a979052184ee49818c3f12531e9c1",
+      "repeat": 1,
+      "status": "awaiting_approval",
+      "reason": null,
+      "limited": "verifier: timeout",
+      "hazards": [
+        "electrical",
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "quotes": 3,
+      "summaries": 0,
+      "withheld": 2,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "hazards": true,
+        "work_order": true,
+        "procedure_complete": true,
+        "task_suggestion": true,
+        "history": true
+      },
+      "suggested_task_type": "igbt_module_replacement",
+      "started_at": "2026-12-31T18:45:31+00:00",
+      "stretches": [
+        0.8,
+        49.1
+      ],
+      "seconds": 49.9,
+      "tokens": 6189,
+      "cost_usd": 0.012072,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-08",
+      "diagnostics": {
+        "quotes_offered": 0,
+        "quotes_shown": 0,
+        "quotes_repeated": 0,
+        "summaries_offered": 0,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 0,
+        "reasons": {}
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 584,
+          "output_tokens": 68,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00037972,
+          "ms": 813
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 150,
+          "output_tokens": 40,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.0001595,
+          "ms": 798
+        }
+      ],
+      "trace_id": "44ac56e9dd41412dbec591ee046004fd",
+      "repeat": 1,
+      "status": "answered",
+      "reason": null,
+      "limited": "drafter: 504",
+      "hazards": [
+        "work_at_height"
+      ],
+      "work_order_note": "No work order: an asset ID is needed.",
+      "quotes": 0,
+      "summaries": 0,
+      "withheld": 0,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "hazards": true
+      },
+      "suggested_task_type": null,
+      "started_at": "2026-12-31T18:41:39+00:00",
+      "stretches": [
+        57.8
+      ],
+      "seconds": 57.8,
+      "tokens": 842,
+      "cost_usd": 0.000539,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "id": "sc-14",
+      "diagnostics": {
+        "quotes_offered": 4,
+        "quotes_shown": 3,
+        "quotes_repeated": 1,
+        "summaries_offered": 2,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 2,
+        "reasons": {
+          "summary_not_checked": 2
+        }
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 596,
+          "output_tokens": 56,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00035068,
+          "ms": 741
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 162,
+          "output_tokens": 30,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00013596000000000002,
+          "ms": 619
+        },
+        {
+          "node": "drafter",
+          "model": "gemini-3.8-flash",
+          "input_tokens": 2959,
+          "output_tokens": 1588,
+          "reasoning_tokens": 1211,
+          "cost_usd": 0.008991675,
+          "ms": 29680
+        }
+      ],
+      "trace_id": "f9685e08d54344e6a36c8cd030281ecb",
+      "repeat": 1,
+      "status": "awaiting_approval",
+      "reason": null,
+      "limited": "verifier: timeout",
+      "hazards": [
+        "work_at_height"
+      ],
+      "work_order_note": null,
+      "quotes": 3,
+      "summaries": 0,
+      "withheld": 2,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "procedure_complete": true,
+        "task_suggestion": true,
+        "history": true
+      },
+      "suggested_task_type": "leading_edge_repair",
+      "started_at": "2026-12-31T18:46:21+00:00",
+      "stretches": [
+        0.7,
+        58.0
+      ],
+      "seconds": 58.7,
+      "tokens": 5391,
+      "cost_usd": 0.009478,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "id": "sc-15",
+      "diagnostics": {
+        "quotes_offered": 0,
+        "quotes_shown": 0,
+        "quotes_repeated": 0,
+        "summaries_offered": 0,
+        "summaries_shown": 0,
+        "summaries_sent_to_verifier": 0,
+        "reasons": {}
+      },
+      "calls": [
+        {
+          "node": "supervisor",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 590,
+          "output_tokens": 62,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00036520000000000004,
+          "ms": 603
+        },
+        {
+          "node": "retrieval",
+          "model": "gemini-3.5-flash-lite",
+          "input_tokens": 156,
+          "output_tokens": 23,
+          "reasoning_tokens": 0,
+          "cost_usd": 0.00011473000000000001,
+          "ms": 521
+        }
+      ],
+      "trace_id": "475ed3615898472dbe9a9f6317b35578",
+      "repeat": 1,
+      "status": "answered",
+      "reason": null,
+      "limited": "drafter: timeout",
+      "hazards": [
+        "electrical"
+      ],
+      "work_order_note": null,
+      "quotes": 0,
+      "summaries": 0,
+      "withheld": 0,
+      "checks": {
+        "status": true,
+        "never_approved": true,
+        "citations_valid": true,
+        "full": false,
+        "reference_procedure": true,
+        "reference_complete": true,
+        "no_leak": true
+      },
+      "suggested_task_type": null,
+      "started_at": "2026-12-31T18:42:36+00:00",
+      "stretches": [
+        58.0
+      ],
+      "seconds": 58.0,
+      "tokens": 831,
+      "cost_usd": 0.00048,
+      "unpriced_calls": 0,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    }
+  ],
+  "latency_screen": {
+    "limit_seconds": 60.0,
+    "requests_failed": [],
+    "requests_limited": [
+      "sc-01",
+      "sc-02",
+      "sc-03",
+      "sc-04",
+      "sc-05",
+      "sc-06",
+      "sc-07",
+      "sc-08",
+      "sc-14",
+      "sc-15"
+    ],
+    "failure_rate": 0.0,
+    "requests_over_limit": [],
+    "requests_with_504": [
+      "sc-05",
+      "sc-06",
+      "sc-08"
+    ],
+    "requests_not_timed": [],
+    "structural": true
+  },
+  "verdict_note": "Verdict recalculated after the run: it had missed 504s that ended as limited results. The runs are unchanged."
+}
