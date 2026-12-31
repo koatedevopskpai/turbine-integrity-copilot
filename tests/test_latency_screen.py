@@ -65,6 +65,13 @@ def test_latency_is_structural_on_any_504_or_two_slow_requests():
     assert scenarios.latency_screen([run("a", [])])["requests_not_timed"] == ["a"]
 
 
+def test_a_failed_request_stays_in_the_report_whatever_the_cause():
+    broken = run("a", [2], "verifier: ValueError") | {"status": "failed"}
+    crashed = run("b", []) | {"status": "crashed"}
+    report = scenarios.latency_screen([broken, crashed, run("c", [2]), run("d", [2])])
+    assert report["requests_failed"] == ["a", "b"] and report["failure_rate"] == 0.5
+
+
 def test_the_screen_is_the_ten_requests_in_the_plan():
     by_id = {s["id"]: s for s in scenarios.load_scenarios()}
     chosen = [by_id[i] for i in scenarios.SCREEN_IDS]

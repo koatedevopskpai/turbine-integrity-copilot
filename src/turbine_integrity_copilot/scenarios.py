@@ -89,8 +89,11 @@ def latency_screen(runs: list[dict], limit: float = SCREEN_LIMIT_SECONDS) -> dic
     """The screening rule: any 504, or two or more requests with a stretch over the limit."""
     over = [r["id"] for r in runs if any(s > limit for s in r["stretches"])]
     timed_out = [r["id"] for r in runs if "504" in str(r.get("reason"))]
+    failed = [r["id"] for r in runs if r.get("status") in ("failed", "crashed")]
     return {
         "limit_seconds": limit,
+        "requests_failed": failed,
+        "failure_rate": round(len(failed) / len(runs), 2) if runs else 0.0,
         "requests_over_limit": over,
         "requests_with_504": timed_out,
         "requests_not_timed": [r["id"] for r in runs if not r["stretches"]],

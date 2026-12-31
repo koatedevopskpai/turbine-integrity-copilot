@@ -464,7 +464,7 @@ The 60 s limit on p95 is for **time to result**, not for how soon the service re
 - The clock starts when the service accepts a request and stops when there is a result: answered, unanswered, refused, failed, or waiting for a person (task confirmation or approval).
 - It includes queue time, retrieval, model calls and retries. It leaves out the time a person takes to decide and the gap between a client's checks for a result.
 - For a job, the work after confirmation is timed the same way, from the confirmation to the next result. **Each stretch is held to 60 s on its own.**
-- Failed and timed-out requests stay in the p95, as `scripts/check_deployment.py` already does, and their number is also reported. A job ID returned at once does not count.
+- Failed and timed-out requests stay in the p95, as `scripts/check_deployment.py` already does, and their number is also reported. A job ID returned at once does not count. A job API, if one is built, records `created_at` when it accepts a request and `completed_at` at each result, so that queue wait is inside the measured time. It does not exist today.
 
 This does not change the 2026-12-31 results. The load test sent questions only, which never wait for a person, so its p95 of 238 s was already a time to result. It did not time any work order drafting.
 
@@ -485,4 +485,4 @@ A screening run to see whether model calls are also too slow on a normal day. It
 - **Structural:** set a time limit and retry policy, then consider a job API for held connections. A lower reasoning setting for the drafter comes only after that, with a quality check and fresh acceptance evidence.
 - **Not structural:** redeploy and run the agreed load test again.
 
-**To run it** (built and tested with the models replaced; not yet run live): `uv run python scripts/run_scenarios.py --latency-screen --tag latency-screen-1`. It writes `eval/experiments/latency-screen-1.json` with each request's start time, stretches and model calls, and the verdict. It refuses to overwrite a result. A call that fails is not in that file's call list; its reason is, and its duration is in `logs/experiment-latency-screen-1.jsonl`.
+**To run it** (built and tested with the models replaced; not yet run live): `uv run python scripts/run_scenarios.py --latency-screen --tag latency-screen-1`. It writes `eval/experiments/latency-screen-1.json` with each request's start time, stretches and model calls, the verdict, and which requests failed, with the failure rate. It refuses to overwrite a result. A call that fails is not in that file's call list; its reason is, and its duration is in `logs/experiment-latency-screen-1.jsonl`.
