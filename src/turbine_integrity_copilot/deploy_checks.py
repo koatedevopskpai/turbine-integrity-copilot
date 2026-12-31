@@ -17,6 +17,10 @@ from . import auth, procedures, scenarios
 ASK_AND_READ = (auth.ASK_SCOPE, auth.READ_SCOPE)
 # A reply carries no evidence list, so these two cannot be judged over HTTP.
 NOT_VISIBLE = ("citations_valid", "history")
+# Why a result was limited when the model service, not this system, was the cause.
+SERVICE_LIMITS = frozenset(
+    {"429", "500", "502", "503", "504", "timeout", "transport", "breaker_open"}
+)
 # Errors raised by the model service, counted apart from errors of this system.
 MODEL_ERRORS = ("ServerError", "APIError", "ClientError 429", "Timeout", "DeadlineExceeded")
 
@@ -232,7 +236,12 @@ def load(
         except httpx.HTTPError as exc:
             status, body = 0, {"reason": type(exc).__name__}
         reason = str(body.get("reason") or body.get("error") or "")
-        if status == 201 and body.get("status") != "failed":
+        limited = str(body.get("limited") or "")
+        if status == 201 and limited:
+            # A limit caused by anything else is a fault of this system, not a fallback working.
+            outcome = "limited" if limited.split(": ", 1)[-1] in SERVICE_LIMITS else "error"
+            reason = limited
+        elif status == 201 and body.get("status") != "failed":
             outcome = "ok"
         elif status == 201 and any(word in reason for word in MODEL_ERRORS):
             outcome = "model service error"
@@ -246,9 +255,8 @@ def load(
 
     with ThreadPoolExecutor(workers) as pool:
         done = list(pool.map(one, range(total)))
-    counts = {
-        o: sum(r["outcome"] == o for r in done) for o in ("ok", "model service error", "error")
-    }
+    outcomes = ("ok", "limited", "model service error", "error")
+    counts = {o: sum(r["outcome"] == o for r in done) for o in outcomes}
     seconds = [r["seconds"] for r in done]
     p95 = percentile(seconds, 0.95)
     return {

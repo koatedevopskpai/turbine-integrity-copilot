@@ -1,6 +1,6 @@
 """Stop calling a model step that keeps failing, and try it again after a pause (ADR-041).
 
-Only the steps with a limited result to fall back to are guarded. State is held in this process.
+Only the model steps with something to fall back to are guarded. State is held in this process.
 """
 
 from __future__ import annotations
@@ -11,7 +11,9 @@ from collections.abc import Callable
 
 from turbine_integrity_copilot import observability
 
-GUARDED = frozenset({"drafter", "verifier"})
+GUARDED = frozenset({"supervisor", "retrieval", "drafter", "verifier"})
+# Steps that normally take about a second are given less, so less counts as a fair time.
+FAIR_TIME = {"supervisor": 10.0, "retrieval": 10.0}
 ALWAYS_COUNTS = frozenset({"429", "500", "502", "503", "transport"})
 # These can also come from our own short deadline, so they count only if the call had a fair time.
 COUNTS_IF_GIVEN_TIME = frozenset({"504", "timeout"})
@@ -55,7 +57,8 @@ class CircuitBreaker:
         if role not in GUARDED:
             return
         counts = status in ALWAYS_COUNTS or (
-            status in COUNTS_IF_GIVEN_TIME and (given is None or given >= self.fair_time)
+            status in COUNTS_IF_GIVEN_TIME
+            and (given is None or given >= FAIR_TIME.get(role, self.fair_time))
         )
         with self._lock:
             probe = role in self._probing

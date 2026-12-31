@@ -353,3 +353,17 @@
 - Planning, search and embedding have no breaker, because they have no fallback yet.
 
 **Consequences:** during an outage most requests are answered at once with a limited result, so time to result looks good while no answer is full; reports must show how many were skipped. A recovered service is noticed up to 30 s late. Each running instance keeps its own state. The thresholds have not been tuned against the live service.
+
+## ADR-042: fallbacks for planning and search
+
+**Date:** 2026-12-31. **Decided by:** project owner (a failed planning step gives a limited answer as a question and never a job); details by Claude.
+
+**Decision:**
+
+- Planning, query writing and each hybrid search are given at most 10 s. They normally take about a second, and a hung one must leave time for its fallback.
+- **Planning fails:** the question is searched as typed, every safety rule is shown, nothing is drafted and no work order is raised. The status is `limited`.
+- **Query writing fails:** the question itself is searched, and drafting goes on. The answer is marked limited.
+- **Hybrid search fails** (usually the embedding call): keyword search stands in for the rest of the request. The answer is marked limited.
+- Planning and query writing now have breakers too (this replaces that part of ADR-041). Their timeouts count after 10 s. The embedding call has none.
+
+**Consequences:** when planning fails nothing checks that a request is in scope, so one that would have been refused gets passages and safety rules instead. No model text is produced for it. A job request has to be sent again. A load check counts a result limited by anything other than the model service as an error, so a bug is not passed off as a fallback.

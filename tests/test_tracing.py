@@ -12,6 +12,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from PIL import Image
+from test_graph import _search
 
 from turbine_integrity_copilot import auth, observability
 from turbine_integrity_copilot.agents.graph import build_graph
@@ -91,11 +92,17 @@ def test_one_trace_covers_the_graph_the_vision_service_and_mcp(exporter, tmp_pat
 
 def test_a_failure_marks_the_span_without_its_message(exporter):
     exporter.clear()
-    graph = build_graph(ScriptedLLM(RuntimeError("secret detail")), checkpointer=InMemorySaver())
+    graph = build_graph(
+        ScriptedLLM(RuntimeError("secret detail")),
+        checkpointer=InMemorySaver(),
+        search_documents=_search,
+        search_work_orders=_search,
+    )
     graph.invoke({"question": "Ladder?", "asset_id": None}, {"configurable": {"thread_id": "e"}})
     spans = exporter.get_finished_spans()
     failed = [s for s in spans if s.status.status_code is trace.StatusCode.ERROR]
-    assert {s.name for s in failed} == {"llm supervisor", "node supervisor"}
+    # The node falls back to a limited result, so only the model call is marked.
+    assert {s.name for s in failed} == {"llm supervisor"}
     assert "secret" not in " ".join(f"{dict(s.attributes)} {s.events} {s.status}" for s in spans)
 
 
