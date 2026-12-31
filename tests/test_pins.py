@@ -32,7 +32,9 @@ def test_uv_is_pinned_in_the_images():
 
 
 def test_every_ci_action_is_pinned_to_a_commit():
-    used = re.findall(r"uses:\s*(\S+)", _text(".github/workflows/ci.yml"))
+    workflows = sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml"))
+    assert len(workflows) == 2
+    used = [a for w in workflows for a in re.findall(r"uses:\s*(\S+)", w.read_text("utf-8"))]
     assert used and all(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", action) for action in used)
 
 
@@ -46,3 +48,10 @@ def test_a_telemetry_file_must_match_its_pinned_checksum():
         care.verified(name, b"changed")
     with pytest.raises(SystemExit, match="no pinned checksum"):
         care.verified("CARE_To_Compare/Wind Farm B/datasets/1.csv", b"")
+
+
+def test_the_scanner_is_checked_before_it_runs():
+    text = _text(".github/workflows/images.yml")
+    assert re.search(r"GRYPE_SHA256: [0-9a-f]{64}", text) and "sha256sum -c" in text
+    assert text.index("sha256sum -c") < text.index("tar -xzf")
+    assert "--only-fixed --fail-on high" in text
