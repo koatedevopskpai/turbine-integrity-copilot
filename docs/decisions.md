@@ -411,3 +411,15 @@
 **Decision:** the paused reply shows the rules for hazard words in the question, the planner's hazards and the hazards of the suggested task's approved procedure, with a note that more may apply. If planning failed, or the procedures cannot be read, it shows every rule. The work order's rules are still worked out after the task is chosen.
 
 **Consequences:** a wrong suggestion can add rules that do not apply; it cannot remove one the question itself raises. Replies that are refused still carry no safety rules. The recorded F9 result is unchanged.
+
+## ADR-046: how the load runner scores a question, from the second F9 run
+
+**Date:** 2026-12-31. **Decided by:** the sponsor, asking for the fix and a rerun; written and committed before the rerun. **Changed after the first F9 result was seen.**
+
+**Change:**
+
+- The hazard pass mark is applied to limited results only, as `success-criteria.md` words it. The first runner applied it to every result, which is why the first F9 questions run failed.
+- A question counts as full only if the outcome is one the scenario expects. A reply paused for task confirmation is reported as `paused`; any other unexpected outcome as `unexpected`.
+- Availability is unchanged: only a failed result counts against it.
+
+**Consequences:** the first change can turn a fail into a pass, and would have passed the first run's recorded results. The first run stays recorded as failed; the second is a separate result. Jobs are scored as before and are not rerun.

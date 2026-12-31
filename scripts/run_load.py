@@ -68,10 +68,11 @@ def main() -> int:
     parser.add_argument("--total", type=int)
     parser.add_argument("--paid", action="store_true", help="allow calls to the model service")
     parser.add_argument("--cap-usd", type=float, help="with --paid: stop calling at this spend")
+    parser.add_argument("--tag", help="a name for a later run, so the first result is kept")
     args = parser.parse_args()
     total = args.total or FULL_SIZE[args.kind]
     full = total >= FULL_SIZE[args.kind]
-    name = f"load-{args.fault}-{args.kind}"
+    name = f"load-{args.fault}-{args.kind}" + (f"-{args.tag}" if args.tag else "")
     results = ROOT / ("eval/experiments" if full else "logs") / f"{name}.json"
     if full and results.exists():
         parser.error("that run has results already; it is not overwritten")
