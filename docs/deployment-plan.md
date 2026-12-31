@@ -62,7 +62,7 @@ The workflow is a command-line program that keeps its state in memory. Phase 2 m
 
 | Decision | Proposed | What it costs you |
 |---|---|---|
-| How the workflow signs in to the Vision Inspector and MCP server | A service token issued on the laptop for each deployment, valid for one day, held in Secret Manager | It expires and must be reissued. A real system would use a managed identity |
+| How the workflow signs in to the Vision Inspector and MCP server | A service token issued on the laptop for each deployment, valid for 8 hours (the most the token script allows), held in Secret Manager | It expires and must be reissued. A real system would use a managed identity |
 | May the person who confirms also approve | No. The API refuses it | The demonstration needs two tokens |
 | How long requests are kept | Deleted with the database when the deployment is destroyed | Nothing is retained as evidence except screenshots and logs without question text |
 
@@ -77,7 +77,8 @@ The deployed workflow is **one client** to the other two services, whoever is us
 | Calls without a valid token or scope | All refused |
 | One client reading another's request | Refused |
 | Restart between the question and the approval | The approval still completes |
-| The 27 development scenarios through the API | No scenario that passes on the command line fails |
+| The 21 development scenarios without an injected image, through the API | No scenario that passes on the command line fails |
+| A request with an image | The Vision Inspector's result comes back |
 | 100 requests, 4 at a time, started no faster than 6 a minute | No errors except model service errors, counted separately; p95 under 60 s |
 | Roll back to the previous revision | Traffic served by it, then moved forward |
 | Destroy | Terraform reports all resources removed, and the billing report is checked the next day |
@@ -105,6 +106,43 @@ Not planned. It would show operation over several days: daily checks, incident p
 
 **Condition set by the project owner:** it may run only if an automatic teardown is built first, which deletes the environment when the deadline is reached without anyone's help. The teardown must be shown to work on a short deadline before the five days start.
 
+### Run order on the day
+
+The commands have not been run against Google Cloud. `scripts/check_deployment.py` was rehearsed in tests with scripted models, and it writes to `evidence/deployment/phase2-checks.json`.
+
+```bash
+export TF_VAR_project=<project> TF_VAR_workflow=true
+export TF_VAR_db_password=$(python -c "import secrets; print(secrets.token_hex(24))")   # once per day
+t() { uv run python scripts/dev_token.py --subject turbine-workflow-service --hours 8 "$@"; }
+export TF_VAR_vision_token=$(t --audience turbine-vision --scope vision:inspect)
+export TF_VAR_mcp_token=$(t --audience turbine-mcp --scope documents:read --scope records:read)
+
+cd deploy/terraform && terraform apply                      # repository and database; billing starts
+../build_and_push.sh <repository output> <tag>
+terraform apply -var tag=<tag>                              # services
+cd ../..
+
+uv run python scripts/check_deployment.py access --url <workflow_url>
+uv run python scripts/check_deployment.py image --url <workflow_url>
+uv run python scripts/check_deployment.py pause --url <workflow_url>
+gcloud run services update turbine-workflow --region europe-west1 --update-env-vars RESTARTED=1
+uv run python scripts/check_deployment.py resume --url <workflow_url>
+uv run python scripts/check_deployment.py scenarios --url <workflow_url>
+uv run python scripts/check_deployment.py load --url <workflow_url>            # about 17 minutes
+
+gcloud run revisions list --service turbine-workflow --region europe-west1
+gcloud run services update-traffic turbine-workflow --region europe-west1 --to-revisions <first>=100
+uv run python scripts/check_deployment.py access --url <workflow_url>
+gcloud run services update-traffic turbine-workflow --region europe-west1 --to-latest
+
+# Console screenshot now, then:
+cd deploy/terraform && terraform destroy -var tag=<tag>
+gcloud sql instances list
+gcloud run services list
+```
+
+The 6 image scenarios are not run over HTTP, because they inject fixed findings. Citation and history checks are not possible over HTTP, because a reply carries no evidence list. The `image` check covers the connection to the Vision Inspector, not its accuracy.
+
 ## Price estimate (USD)
 
 Infrastructure prices were read from Google Cloud's public pages on 2026-12-29 and 2026-12-31, and are estimates, not a quote.
@@ -129,7 +167,7 @@ Model calls use the [Vertex AI prices](https://cloud.google.com/vertex-ai/genera
 
 | Model calls | Estimate |
 |---|---|
-| 27 scenarios through the API | about $0.85 |
+| 21 scenarios through the API | about $0.65 |
 | 100-request load test | about $3.10 |
 | Smoke tests and repeats | about $1 |
 | **Total** | **about $5** |
