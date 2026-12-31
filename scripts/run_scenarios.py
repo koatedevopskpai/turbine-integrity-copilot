@@ -162,6 +162,7 @@ def main() -> int:
             "repeat": repeat,
             "status": result.get("status"),
             "reason": result.get("reason"),
+            "limited": result.get("limited"),
             "hazards": result.get("hazards", []),
             "work_order_note": (result.get("answer") or {}).get("work_order_note"),
             "quotes": len((result.get("answer") or {}).get("quotes", [])),

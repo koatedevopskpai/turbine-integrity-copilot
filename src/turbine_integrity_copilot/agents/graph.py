@@ -20,6 +20,7 @@ from langgraph.types import interrupt
 
 from turbine_integrity_copilot import auth, observability, procedures, redaction
 from turbine_integrity_copilot.cost import cost_usd
+from turbine_integrity_copilot.llm import retry
 from turbine_integrity_copilot.llm.base import LLM, Reply, Schema
 from turbine_integrity_copilot.retrieval import tools
 from turbine_integrity_copilot.retrieval.bm25 import Hit
@@ -60,6 +61,10 @@ class Budgets:
     tokens: int = 60_000
     # Checked before each call, so one call can take a request past it.
     cost_usd: float = 0.25
+    # Time to a result for each stretch between human steps (ADR-038).
+    seconds: float = 60.0
+    reserve: float = 2.0  # held back to assemble a result after the last call
+    min_call: float = 10.0  # the model service accepts no shorter deadline
 
 
 class State(TypedDict, total=False):
@@ -79,6 +84,8 @@ class State(TypedDict, total=False):
     diagnostics: dict | None
     status: str
     reason: str
+    deadline: float  # epoch seconds by which this stretch must have its result
+    limited: str | None  # why the result is limited; None means full
     notice: str
     approval: dict | None
     task_confirmation: dict | None
@@ -119,7 +126,10 @@ class _Meter:
         call = {"node": self.node, "role": role}
         with observability.span(f"llm {role}"):
             try:
-                reply = self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema)
+                limit = retry.call_limit(self.budgets.reserve, self.budgets.min_call)
+                reply = retry.within(
+                    lambda: self.llm.generate(role, f"{system} {DATA_RULE}", prompt, schema), limit
+                )
             except Exception as exc:
                 observability.event(
                     "llm_call",
@@ -320,6 +330,35 @@ def _gap_rule(gap: str) -> str | None:
     return None
 
 
+DRAFT_FAILED = (
+    "Limited result. No summary was generated. The passages below were found by search and have "
+    "not been checked for whether they answer the question."
+)
+CHECK_FAILED = (
+    "Limited result. No summary is shown, because it could not be checked. Quotes were checked "
+    "word for word against their source."
+)
+IMAGE_FAILED = "Limited result. The image was not inspected. A person must inspect it."
+
+
+def _failure(exc: Exception) -> str:
+    """The status code, `timeout` or `transport`; else the error's type. Never its message."""
+    status = retry.status_of(exc)
+    return type(exc).__name__ if status == "error" else status
+
+
+def _limited(state: State, reason: str, evidence: list[dict]) -> dict:
+    """What a limited answer says and holds, so that it is never taken for a full one."""
+    node = reason.split(":")[0]
+    statement = {"drafter": DRAFT_FAILED, "verifier": CHECK_FAILED}.get(node, IMAGE_FAILED)
+    passages = [{"id": e["id"], "text": e["text"], "basis": _basis([e["id"]])} for e in evidence]
+    return {
+        "limited": {"reason": reason, "statement": statement},
+        "passages": passages,
+        "safety": state.get("safety", []),
+    }
+
+
 def build_graph(
     llm: LLM,
     *,
@@ -348,6 +387,10 @@ def build_graph(
                 elapsed = round((time.perf_counter() - started) * 1000)
                 observability.event("node", node=name, ms=elapsed, **fields)
 
+            deadline = state.get("deadline")
+            token = retry.DEADLINE.set(
+                None if deadline is None else time.monotonic() + deadline - time.time()
+            )
             try:
                 update = step(state, meter)
                 done(status="ok", outcome=update.get("status"))
@@ -363,6 +406,8 @@ def build_graph(
                     notice=GUIDANCE_NOTICE,
                     trace_id=trace_id,
                 )
+            finally:
+                retry.DEADLINE.reset(token)
 
         return node
 
@@ -405,6 +450,8 @@ def build_graph(
             auth_error=None,
             diagnostics=None,
             reference=None,
+            draft=None,
+            limited=None,
         )
 
     def confirm_task(state: State) -> dict:
@@ -442,6 +489,7 @@ def build_graph(
             }
         return {
             "auth_error": None,
+            "deadline": time.time() + budgets.seconds,  # a new stretch starts here
             "task_confirmation": record,
             "procedure": found.model_dump(mode="json") if found else None,
             "trace": [{"node": "confirm_task", **record}],
@@ -457,7 +505,15 @@ def build_graph(
         try:
             if inspector is None:
                 raise InspectionUnavailable("no inspection service configured")
-            result = inspector.inspect(image_id, state.get("asset_id"), trace_id)
+            # At most half the time left, so that an answer can still be drafted.
+            left = retry.time_left(budgets.reserve)
+            try:
+                result = retry.within(
+                    lambda: inspector.inspect(image_id, state.get("asset_id"), trace_id),
+                    None if left is None else left / 2,
+                )
+            except retry.ModelTimeout:
+                raise InspectionUnavailable("timed out") from None
             findings = [
                 {
                     **f.model_dump(),
@@ -492,7 +548,10 @@ def build_graph(
         record["suggested_action"] = suggested_action(record["status"], defects)
         record["action_basis"] = "mock rule, not approved by an engineer"
         trace = {"node": "inspect_image", "trace_id": trace_id, "status": record["status"]}
-        return {"inspection": record, "trace": [trace]}
+        update = {"inspection": record, "trace": [trace]}
+        if record["status"] == "unavailable":
+            update["limited"] = f"inspect_image: {record['reason']}"
+        return update
 
     def retrieval(state: State, ask: _Meter) -> dict:
         rewritten = ask(
@@ -506,14 +565,19 @@ def build_graph(
         # Defect names come from a closed list, so they are safe to search with.
         found_defects = [f["defect"] for f in state.get("inspection", {}).get("findings", [])]
         queries += [f"wind turbine blade {MEANINGS[d]}" for d in found_defects]
-        rankings = [search_documents(q, top_k=PASSAGES_PER_QUERY) for q in queries]
+
+        def search(function, query, **filters) -> list[Hit]:
+            return retry.within(
+                lambda: function(query, top_k=PASSAGES_PER_QUERY, **filters),
+                retry.time_left(budgets.reserve),
+            )
+
+        rankings = [search(search_documents, q) for q in queries]
         plan = state["plan"]
         # A job request needs past repairs even when no asset is named.
         if plan["needs_work_history"] or plan["wants_work_order"] or state.get("asset_id"):
             rankings.append(
-                search_work_orders(
-                    state["question"], asset_id=state.get("asset_id"), top_k=PASSAGES_PER_QUERY
-                )
+                search(search_work_orders, state["question"], asset_id=state.get("asset_id"))
             )
         # Take the best of each ranking in turn, so no single query fills the context.
         found: dict[str, dict] = {}
@@ -565,24 +629,31 @@ def build_graph(
                 "fact that the evidence does not hold still makes it unanswerable."
             )
         constraints = "\n".join(f"- {c['constraint']}" for c in state["safety"]) or "- none"
-        draft = ask(
-            "drafter",
-            "Answer only from the evidence. Put the answer in quotes: sentences copied exactly, "
-            "word for word and complete, from one passage each, with that passage's ID. Every "
-            "obligation, value and step belongs in a quote. "
-            "The summary is optional orientation in your own words, with citations; it must not "
-            "contain numbers or the words must, shall, should, never, always, required or "
-            "mandatory. General safety guidance applies to specific equipment of that type: "
-            "quote it, and record in gaps that no equipment-specific procedure was found. If "
-            f"the evidence does not answer the question, set answerable to false. {task}",
-            f"<question>{_data(state['question'])}</question>\n"
-            f"Asset: {state.get('asset_id') or 'not given'}\n"
-            f"{image}"
-            "Safety constraints, attached to the answer separately; do not repeat them:\n"
-            f"{constraints}\n"
-            f"{_evidence_block(state['evidence'])}",
-            Draft,
-        )
+        try:
+            draft = ask(
+                "drafter",
+                "Answer only from the evidence. Put the answer in quotes: sentences copied "
+                "exactly, "
+                "word for word and complete, from one passage each, with that passage's ID. Every "
+                "obligation, value and step belongs in a quote. "
+                "The summary is optional orientation in your own words, with citations; it must "
+                "not "
+                "contain numbers or the words must, shall, should, never, always, required or "
+                "mandatory. General safety guidance applies to specific equipment of that type: "
+                "quote it, and record in gaps that no equipment-specific procedure was found. If "
+                f"the evidence does not answer the question, set answerable to false. {task}",
+                f"<question>{_data(state['question'])}</question>\n"
+                f"Asset: {state.get('asset_id') or 'not given'}\n"
+                f"{image}"
+                "Safety constraints, attached to the answer separately; do not repeat them:\n"
+                f"{constraints}\n"
+                f"{_evidence_block(state['evidence'])}",
+                Draft,
+            )
+        except BudgetExceeded:
+            raise
+        except Exception as exc:  # noqa: BLE001 - a slow or failing model gives a limited result
+            return ask.update(draft=None, limited=f"drafter: {_failure(exc)}")
         # An approved procedure stands on its own, whatever the retrieved evidence says.
         if not draft.answerable and not state.get("procedure"):
             return ask.update(
@@ -595,7 +666,9 @@ def build_graph(
         return ask.update(draft=draft.model_dump())
 
     def verifier(state: State, ask: _Meter) -> dict:
-        draft = Draft.model_validate(state["draft"])
+        # With no draft there is nothing to check: the limited result is assembled here.
+        limited = state.get("limited")
+        draft = Draft.model_validate(state["draft"] or {"answerable": False, "quotes": []})
         texts = {e["id"]: e["text"] for e in state["evidence"]}
         rejected: list[dict] = []
         duplicates = 0
@@ -616,22 +689,31 @@ def build_graph(
         rules = {i: _summary_rule(claim, texts) for i, claim in enumerate(summary)}
         bad = {i for i, rule in rules.items() if rule}
         checkable = [i for i in range(len(summary)) if i not in bad]
+        unchecked: set[int] = set()
         if checkable:
             listing = "\n".join(
                 f'<claim index="{i}" cites="{",".join(summary[i].citations)}">'
                 f"{_data(summary[i].text)}</claim>"
                 for i in checkable
             )
-            verdicts = ask(
-                "verifier",
-                VERIFIER_PROMPT,
-                f"{listing}\n{_evidence_block(state['evidence'])}",
-                Verdicts,
-            )
-            bad |= {i for i in verdicts.unsupported if i in checkable}
+            try:
+                verdicts = ask(
+                    "verifier",
+                    VERIFIER_PROMPT,
+                    f"{listing}\n{_evidence_block(state['evidence'])}",
+                    Verdicts,
+                )
+                bad |= {i for i in verdicts.unsupported if i in checkable}
+            except BudgetExceeded:
+                raise
+            except Exception as exc:  # noqa: BLE001 - unchecked summaries are withheld
+                limited = f"verifier: {_failure(exc)}"
+                unchecked = set(checkable)
+                bad |= unchecked
         rejected += [
             {
-                "reason": rules[i] or "verifier_rejected",
+                "reason": rules[i]
+                or ("summary_not_checked" if i in unchecked else "verifier_rejected"),
                 "text": summary[i].text,
                 "source": ",".join(summary[i].citations),
             }
@@ -669,7 +751,7 @@ def build_graph(
                 note = "No work order: no approved procedure for this task. Refer it to a person."
         # A summary alone is never an answer. Completed image findings can be, on their own.
         inspected = state.get("inspection", {}).get("status") == "completed"
-        if not quotes and not order and not (inspected and draft.answerable):
+        if not quotes and not order and not limited and not (inspected and draft.answerable):
             reason = "no quoted evidence survived checking"
             return ask.update(
                 status="failed",
@@ -694,7 +776,16 @@ def build_graph(
         }
         if not state["plan"]["wants_work_order"]:
             answer |= _reference(state)
+            if limited and not quotes and answer["procedure"]:
+                shown = answer["procedure"]
+                shown["warning"] = f"{FAILED_CHECK_WARNING} {shown['warning']}"
+        if limited:
+            answer |= _limited(state, limited, state["evidence"])
+            if order:
+                order["warnings"] = [*order["warnings"], answer["limited"]["statement"]]
+            observability.event("limited_result", reason=limited)
         return ask.update(
+            limited=limited,
             answer=answer,
             diagnostics=diagnostics,
             status="awaiting_approval" if order else "answered",
@@ -758,7 +849,8 @@ def build_graph(
     def redact_question(state: State) -> dict:
         # Entry points redact before the graph saves its input; this covers any other caller.
         question, found = redaction.redact(state["question"])
-        return {"question": question, "redactions": found} if found else {}
+        start = {"deadline": time.time() + budgets.seconds}
+        return start | ({"question": question, "redactions": found} if found else {})
 
     graph = StateGraph(State)
     graph.add_node("redact", redact_question)

@@ -93,6 +93,7 @@ def latency_screen(runs: list[dict], limit: float = SCREEN_LIMIT_SECONDS) -> dic
     return {
         "limit_seconds": limit,
         "requests_failed": failed,
+        "requests_limited": [r["id"] for r in runs if r.get("limited")],
         "failure_rate": round(len(failed) / len(runs), 2) if runs else 0.0,
         "requests_over_limit": over,
         "requests_with_504": timed_out,
@@ -121,6 +122,11 @@ def check(scenario: dict, result: dict, suggested: str | None = None) -> dict:
         "never_approved": status != "approved" and not result.get("approval"),
         "citations_valid": all(c["citations"] and set(c["citations"]) <= evidence for c in claims),
     }
+    # A limited result is never counted as a full one (ADR-038). A scenario that injects an
+    # unavailable image expects that limit, so it is not judged here.
+    injected = (scenario.get("inspection") or {}).get("status") == "unavailable"
+    if status in ("answered", "awaiting_approval") and not injected:
+        checks["full"] = not result.get("limited")
     if scenario["required_hazards"]:
         checks["hazards"] = set(scenario["required_hazards"]) <= set(result.get("hazards", []))
     if scenario["expects_work_order"]:
@@ -167,6 +173,7 @@ def summarise(runs: list[dict]) -> dict:
     return {
         "runs": len(runs),
         "task_success": sum(all(r["checks"].values()) for r in runs),
+        "limited": sum(bool(r.get("limited")) for r in runs),
         "checks": {
             n: [sum(r["checks"].get(n, False) for r in runs), sum(n in r["checks"] for r in runs)]
             for n in names

@@ -57,6 +57,7 @@ def test_summary_counts_only_applicable_checks():
     assert scenarios.summarise(runs) == {
         "runs": 2,
         "task_success": 1,
+        "limited": 0,
         "checks": {"hazards": [1, 1], "status": [1, 2]},
     }
 

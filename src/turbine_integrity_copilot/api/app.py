@@ -28,6 +28,7 @@ DECIDERS = {auth.CONFIRM_SCOPE, auth.APPROVE_SCOPE}
 VISIBLE = (
     "status",
     "redactions",
+    "limited",
     "reason",
     "notice",
     "inspection",

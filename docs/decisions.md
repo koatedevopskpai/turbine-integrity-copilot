@@ -323,3 +323,20 @@
 - No wait is started that would pass the request's deadline. The deadline itself is set by the 60 s budget, not yet built.
 
 **Consequence:** a call that the library used to rescue by retrying a timeout now fails after one attempt. There is no alert or dashboard panel for these counts yet.
+
+## ADR-040: the time budget and the limited result
+
+**Date:** 2026-12-31. **Decided by:** Claude, building ADR-038; the project owner may change the numbers.
+
+**Decision:**
+
+- Each stretch has 60 s from the moment it starts, on a new request or on a task confirmation. Waiting for a person is not counted.
+- Every model and search call is cut off by our code when the time runs out, whatever the library does. 2 s is held back to assemble the result.
+- A model call is not started with less than 10 s left: the model service accepts no shorter deadline.
+- The image inspection gets at most half the time left.
+- Drafting has no time held back for checking. Where the draft takes nearly all of it, checked quotes are shown without the summary.
+- A drafter failure gives the passages found, the safety rules and any approved procedure. A verifier failure keeps the quotes, which code checks, and withholds the summaries. An unavailable inspection marks the result limited.
+- A limited result carries `limited` with its reason and a plain statement. The status stays what the request would have had, and scenario scoring never counts it as full.
+- A spent cost, token or call budget still fails the request: it is our own limit, not a slow service.
+
+**Consequences:** a cut-off call runs on in its thread, may still be billed, and its cost is not in the request's total. A slow answer that used to succeed after 60 s is now limited. A planning or search failure still returns `failed` until the fallbacks for them are built.
