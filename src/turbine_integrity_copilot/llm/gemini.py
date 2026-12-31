@@ -59,17 +59,20 @@ def vertex_client(timeout: float):
 
 class GeminiLLM:
     _thinking: dict[str, str | None] = THINKING
+    _attempts: int = retry.ATTEMPTS
 
     def __init__(
         self,
         timeout: float = 180.0,
         thinking: dict[str, str | None] | None = None,
         client=None,
+        attempts: int = retry.ATTEMPTS,
     ) -> None:
         """`thinking` overrides THINKING by role; None for a role means the model's default."""
         from google.genai import types
 
         self._types = types
+        self._attempts = attempts
         self._thinking = {**THINKING, **(thinking or {})}
         self._config = load_model_config()
         self._client = client or vertex_client(timeout)
@@ -91,6 +94,7 @@ class GeminiLLM:
             ),
             role=role,
             model=model,
+            attempts=self._attempts,
         )
         check_complete(response)
         if not response.text:
