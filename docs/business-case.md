@@ -103,6 +103,8 @@ Set by the project owner in the sponsor role on 2026-12-31, before any developme
 | Average cost per request | At most USD 0.015, at 2026-12-30 prices |
 | Response time | Typical at most 10 s; slowest 5% at most 45 s |
 
+Cost and response time are measured on the 60, the baseline they were set against (stated before the first development run). The scenarios do more work per request: their baseline is already 46.6 s typical.
+
 A service error fails its row in any run of the 20 or the 60. In the scenarios it is recorded separately and is not counted as a new failure.
 
 **Plan by plan**
