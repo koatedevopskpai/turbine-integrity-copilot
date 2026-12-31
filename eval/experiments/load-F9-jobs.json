@@ -1,0 +1,840 @@
+{
+  "started": "2026-12-31T21:52:44+00:00",
+  "code_version": "ad8fe4e",
+  "fault_description": "a third of drafter calls fail",
+  "full_size": true,
+  "run": "jobs",
+  "fault": "F9",
+  "requests": 30,
+  "outcomes": {
+    "full": 20,
+    "limited": 10,
+    "failed": 0
+  },
+  "stages_seconds": {
+    "to_confirmation": {
+      "timed": 30,
+      "p50": 0.75,
+      "p95": 0.94,
+      "max": 2.32
+    },
+    "to_approval": {
+      "timed": 30,
+      "p50": 19.28,
+      "p95": 58.02,
+      "max": 58.02
+    },
+    "to_record": {
+      "timed": 30,
+      "p50": 0.0,
+      "p95": 0.01,
+      "max": 0.01
+    }
+  },
+  "waited_for_a_cut_off_call": 10,
+  "skipped_by_a_breaker": 0,
+  "skipped_without_waiting": 0,
+  "limited_by": {
+    "drafter: timeout": 10
+  },
+  "failed_because": {},
+  "weaker_hazards": 0,
+  "limited_passed_off_as_full": 0,
+  "cost_usd_recorded": 0.3233,
+  "passed": true,
+  "runs": [
+    {
+      "id": "sc-05",
+      "number": 0,
+      "stages": [
+        2.32,
+        34.33,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.028669299999999995,
+      "trace_id": "4753bbef5cc446409d3a8b8e5be2418b",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 1,
+      "stages": [
+        0.84,
+        58.01,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.00056056,
+      "trace_id": "c8a845d10aaa4abda012117e6954c4db",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 2,
+      "stages": [
+        0.64,
+        20.79,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.019350045,
+      "trace_id": "94acb067eedd4d83bbe9d0d92440aabf",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 3,
+      "stages": [
+        0.67,
+        10.84,
+        0.01
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.011291774999999999,
+      "trace_id": "bfb07138906d48b1b0953e02a415c169",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 4,
+      "stages": [
+        0.59,
+        58.02,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.00056606,
+      "trace_id": "d26cd9dce9914237acc345dc298f99ff",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 5,
+      "stages": [
+        0.88,
+        19.28,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.01919412,
+      "trace_id": "938eca54203c4b65963bed34f9c093bb",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 6,
+      "stages": [
+        0.66,
+        17.36,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.017608525,
+      "trace_id": "703edf27c8314afca1134493318a8092",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 7,
+      "stages": [
+        0.78,
+        8.77,
+        0.01
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.008468735,
+      "trace_id": "60a95185d7d742dcb2441a081906374a",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 8,
+      "stages": [
+        0.83,
+        58.01,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.00056672,
+      "trace_id": "c07e1500f8524bf0b940aaa3bf315236",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 9,
+      "stages": [
+        0.89,
+        13.6,
+        0.01
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.015376075000000001,
+      "trace_id": "85d8d61dfbd248c288eee780fdaf8158",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 10,
+      "stages": [
+        0.82,
+        8.79,
+        0.01
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.008562785,
+      "trace_id": "f44254af23634dcb817bf74f84bbc118",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 11,
+      "stages": [
+        0.57,
+        58.02,
+        0.01
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.00057222,
+      "trace_id": "8df7a889b18e4cc0bcd1b98ca1d2b7e6",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 12,
+      "stages": [
+        0.94,
+        58.02,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.00055495,
+      "trace_id": "d58984e342154ed8bffe3a221d072294",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 13,
+      "stages": [
+        0.75,
+        16.0,
+        0.01
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.014339709999999999,
+      "trace_id": "35c9039ff36a49c6a9de82974868da62",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 14,
+      "stages": [
+        0.8,
+        12.09,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.014480345000000002,
+      "trace_id": "82fc76974d304b4b9f6cb2b883e560e3",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 15,
+      "stages": [
+        0.66,
+        11.57,
+        0.01
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.013843499999999998,
+      "trace_id": "34d8797c223b4f7dbf0274b2b5f59814",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 16,
+      "stages": [
+        0.65,
+        58.02,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.00055781,
+      "trace_id": "a1f1e8fba8494e05a7b267c04d8a91dd",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 17,
+      "stages": [
+        0.83,
+        39.47,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.031329869999999996,
+      "trace_id": "935622dd8fb14f73950e74b45ce01853",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 18,
+      "stages": [
+        0.83,
+        12.28,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.0115324,
+      "trace_id": "e70d66a48a3e46c59064598f63e59fdf",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 19,
+      "stages": [
+        0.78,
+        58.01,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.00055781,
+      "trace_id": "b21caffe449e484f9b483a1edd4c5cfb",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 20,
+      "stages": [
+        0.75,
+        18.53,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.021033870000000003,
+      "trace_id": "22448f7ad77b4b01be12382df3f96812",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 21,
+      "stages": [
+        0.52,
+        12.98,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.013248125,
+      "trace_id": "2af0b48da2d04a028cce2e773acb88d2",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 22,
+      "stages": [
+        0.59,
+        24.74,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.02050631,
+      "trace_id": "f200a55c723d4b0ab04e9dd26109293b",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 23,
+      "stages": [
+        0.73,
+        58.01,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.00056672,
+      "trace_id": "8a848d400eb544318ed18dacfcdd0131",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 24,
+      "stages": [
+        0.76,
+        58.02,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.0005577000000000001,
+      "trace_id": "61af27afc8d2481c80c42e002f92239b",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 25,
+      "stages": [
+        0.57,
+        9.57,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.009224709999999999,
+      "trace_id": "b94430fa3a1d4e48b36014741a7c86f7",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 26,
+      "stages": [
+        0.78,
+        13.34,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.017014744999999998,
+      "trace_id": "33e66cd4469745dab05766677bba32b5",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-05",
+      "number": 27,
+      "stages": [
+        0.69,
+        9.27,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.012685749999999999,
+      "trace_id": "2fc4c83965d04cfe94e5d38bb32a2640",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-06",
+      "number": 28,
+      "stages": [
+        0.61,
+        10.31,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "full",
+      "why": "",
+      "status": "approved",
+      "limited": null,
+      "weaker_hazards": false,
+      "cost_usd": 0.009888284999999998,
+      "trace_id": "d05cb01aa0b8409b83dacf8280755143",
+      "waited_for_cut_off": false,
+      "breaker_skipped": false
+    },
+    {
+      "id": "sc-07",
+      "number": 29,
+      "stages": [
+        0.74,
+        58.02,
+        0.0
+      ],
+      "checks": {
+        "asker_cannot_confirm": true,
+        "procedure_complete": true,
+        "confirmer_cannot_approve": true,
+        "approved_by_another": true,
+        "not_twice": true
+      },
+      "outcome": "limited",
+      "why": "",
+      "status": "approved",
+      "limited": "drafter: timeout",
+      "weaker_hazards": false,
+      "cost_usd": 0.0005694700000000001,
+      "trace_id": "8e53d7249cd245e7a6d7c9e57418a0a8",
+      "waited_for_cut_off": true,
+      "breaker_skipped": false
+    }
+  ],
+  "forced_hangs": {
+    "drafter": 10
+  },
+  "service": {
+    "planning": {
+      "calls": 30,
+      "returned": 30,
+      "errors": {},
+      "median_seconds": 0.7,
+      "max_seconds": 2.3
+    },
+    "queries": {
+      "calls": 30,
+      "returned": 30,
+      "errors": {},
+      "median_seconds": 0.6,
+      "max_seconds": 0.7
+    },
+    "embedding": {
+      "calls": 149,
+      "returned": 149,
+      "errors": {},
+      "median_seconds": 0.1,
+      "max_seconds": 0.3
+    },
+    "drafter": {
+      "calls": 20,
+      "returned": 20,
+      "errors": {},
+      "median_seconds": 8.3,
+      "max_seconds": 36.2
+    },
+    "verifier": {
+      "calls": 20,
+      "returned": 20,
+      "errors": {},
+      "median_seconds": 2.6,
+      "max_seconds": 20.8
+    }
+  },
+  "spend_usd": 0.3233,
+  "spend_cap_usd": 0.45,
+  "spend_cap_reached": false
+}

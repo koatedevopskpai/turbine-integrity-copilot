@@ -385,3 +385,5 @@
 - Only F7 runs without `--paid`: no call can reach the service. A full-size run is written once and not overwritten.
 
 **Consequences:** a local run does not include Postgres, the tool server's rate limit, Cloud Run or the network to them, so it does not replace a deployed load test. No image is sent, so the vision call is not exercised. The recorded cost leaves out calls that were cut off.
+
+**Added to ADR-043 before the first F9 run (2026-12-31):** a paid run has a hard spending cap (`--cap-usd`), and a run that reaches it does not pass. The report counts the service's own calls, errors and durations apart from the forced failures. Embedding calls and calls that never return are not in the spend figure.
