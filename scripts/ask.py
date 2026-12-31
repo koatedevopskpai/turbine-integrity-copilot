@@ -25,7 +25,7 @@ from langgraph.types import Command  # noqa: E402
 from mcp import StdioServerParameters  # noqa: E402
 from mcp.client.stdio import get_default_environment  # noqa: E402
 
-from turbine_integrity_copilot import auth, observability  # noqa: E402
+from turbine_integrity_copilot import auth, observability, redaction  # noqa: E402
 from turbine_integrity_copilot.agents.graph import build_graph  # noqa: E402
 from turbine_integrity_copilot.llm.gemini import GeminiLLM  # noqa: E402
 from turbine_integrity_copilot.mcp_tools.client import (  # noqa: E402
@@ -90,9 +90,12 @@ def ask(args: argparse.Namespace, connections: ExitStack) -> int:
         **searches,
     )
     config = {"configurable": {"thread_id": "cli"}}
-    result = graph.invoke(
-        {"question": args.question, "asset_id": args.asset, "image_id": args.image}, config
+    request = redaction.prepare(
+        {"question": args.question, "asset_id": args.asset, "image_id": args.image}
     )
+    if request["redactions"]:
+        print(f"Removed from the question before use: {request['redactions']}")
+    result = graph.invoke(request, config)
 
     while "__interrupt__" in result:
         payload = result["__interrupt__"][0].value

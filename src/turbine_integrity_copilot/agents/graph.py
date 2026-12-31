@@ -18,7 +18,7 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from turbine_integrity_copilot import auth, observability, procedures
+from turbine_integrity_copilot import auth, observability, procedures, redaction
 from turbine_integrity_copilot.cost import cost_usd
 from turbine_integrity_copilot.llm.base import LLM, Reply, Schema
 from turbine_integrity_copilot.retrieval import tools
@@ -64,6 +64,7 @@ class Budgets:
 
 class State(TypedDict, total=False):
     question: str
+    redactions: dict | None  # personal data removed from the question, by kind
     owner: str  # who asked, when asked through the web API
     asset_id: str | None
     trace_id: str
@@ -754,7 +755,13 @@ def build_graph(
             return END
         return "retrieval" if state.get("task_confirmation") else "confirm_task"
 
+    def redact_question(state: State) -> dict:
+        # Entry points redact before the graph saves its input; this covers any other caller.
+        question, found = redaction.redact(state["question"])
+        return {"question": question, "redactions": found} if found else {}
+
     graph = StateGraph(State)
+    graph.add_node("redact", redact_question)
     graph.add_node("supervisor", guarded("supervisor", supervisor))
     graph.add_node("confirm_task", confirm_task)
     graph.add_node("inspect_image", guarded("inspect_image", inspect_image))
@@ -763,7 +770,8 @@ def build_graph(
     graph.add_node("drafter", guarded("drafter", drafter))
     graph.add_node("verifier", guarded("verifier", verifier))
     graph.add_node("approval", approval)
-    graph.add_edge(START, "supervisor")
+    graph.add_edge(START, "redact")
+    graph.add_edge("redact", "supervisor")
     for source, target in [
         ("retrieval", "safety_rules"),
         ("safety_rules", "drafter"),

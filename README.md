@@ -54,7 +54,7 @@ A blind review of answer pairs found answers **often incomplete**, and some misl
 - A latency target that is met: the deployed load test reached a p95 of 238 s against 60 s ([run](evidence/deployment/phase2-run.md)).
 - Use of sensor data in the workflow. The sensor tool exists, but on two datasets ending in a fault its flags missed the failing part.
 - A person's check of the procedure shown beside an answer: a model matches it, and it can match the wrong one.
-- Redaction of personal data in text, and security testing by anyone independent. Injection tests, a dependency audit and an image scan run ([threat model](docs/threat-model.md)).
+- Redaction of names and addresses (email addresses, phone numbers, National Insurance numbers and postcodes are removed from typed text), and security testing by anyone independent. Injection tests, a dependency audit and an image scan run ([threat model](docs/threat-model.md)).
 - Multi-terabyte operation, pgvector or Qdrant. There is a [design](docs/large-scale-retrieval.md), not a system.
 - Anything on AWS or Kubernetes.
 
