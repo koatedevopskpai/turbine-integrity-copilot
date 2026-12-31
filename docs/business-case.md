@@ -48,13 +48,13 @@ Gathering evidence follows the same steps every time, so the core is a fixed wor
 
 ## Plan to meet the procedure threshold
 
-Status: plans proposed on 2026-12-31; none built or measured when the targets below were set.
+Status: plans proposed on 2026-12-31; none built or measured when the targets below were set. Plan A was then tried and missed its targets ([result](success-criteria.md#plan-a-development-result-2026-12-31-missed)); plans B to D have not been tried.
 
 The threshold is no wrong procedure, at least 90% of expected procedures shown and at least 90% correct declines, on at least 60 fresh cases. The one fresh run showed 40 of 48 (at least 44 needed), none wrong, and 12 of 12 declines ([success criteria](success-criteria.md)).
 
 ### Why the 8 were missed
 
-Seven ended with no answer and one was answered. None showed a procedure. A matched procedure is shown even without an answer, so the cause in each case is that the supervisor model gave no task type. This is inferred from the code: the run did not record the supervisor's plan.
+Seven ended with no answer and one was answered. None showed a procedure. A matched procedure is shown even without an answer, so the cause in each case is that the supervisor model gave no task type. The run did not record the supervisor's plan, so this was first inferred from the code; a later development run of the 8 confirmed that no task type was chosen for any of them.
 
 Reading the 8 against the procedures also shows weaknesses in the questions. This does not change the result: the run failed under the rules fixed before it.
 
@@ -102,6 +102,8 @@ Set by the project owner in the sponsor role on 2026-12-31, before any developme
 | Agent scenarios | No scenario that passed all three baseline runs fails an answer or check (baseline: `eval/experiments/procedure-matching.json`, 79 of 81) |
 | Average cost per request | At most USD 0.015, at 2026-12-30 prices |
 | Response time | Typical at most 10 s; slowest 5% at most 45 s |
+
+Cost and response time are measured on the 60, the baseline they were set against (stated by Claude before the first development run). The scenarios do more work per request: their baseline is already 46.6 s typical.
 
 A service error fails its row in any run of the 20 or the 60. In the scenarios it is recorded separately and is not counted as a new failure.
 

@@ -1,0 +1,184 @@
+{
+  "kind": "development, not acceptance",
+  "date": "2026-12-31",
+  "commit": "54de1e9",
+  "cost_usd": 0.0556,
+  "runs": [
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "summary": {
+        "rows": 8,
+        "wrong_shown": 0,
+        "expected_shown": [
+          0,
+          8
+        ],
+        "none_correct": [
+          0,
+          0
+        ],
+        "no_result": 0,
+        "results": {
+          "Missed": 8
+        }
+      },
+      "mean_cost_usd": 0.00695,
+      "p50_seconds": 11.3,
+      "p95_seconds": 34.7
+    }
+  ],
+  "rows": [
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 5,
+      "expected": "blade_confined_space_entry",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 11.3,
+      "cost_usd": 0.005351,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 11,
+      "expected": "converter_isolation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 11.3,
+      "cost_usd": 0.00528,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 23,
+      "expected": "igbt_module_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 12.0,
+      "cost_usd": 0.005652,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 30,
+      "expected": "leading_edge_repair",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "answered",
+      "reason": null,
+      "seconds": 34.7,
+      "cost_usd": 0.023649,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 34,
+      "expected": "lightning_receptor_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.7,
+      "cost_usd": 0.004656,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 35,
+      "expected": "lightning_receptor_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": null,
+      "procedure_found": false,
+      "status": "refused",
+      "reason": "outside the scope of this assistant",
+      "seconds": 0.7,
+      "cost_usd": 0.000296,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 37,
+      "expected": "lightning_receptor_replacement",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 7.3,
+      "cost_usd": 0.006281,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    },
+    {
+      "set": "sixty",
+      "repeat": 1,
+      "no": 47,
+      "expected": "yaw_fault_investigation",
+      "shown": "none",
+      "result": "Missed",
+      "chosen_task_type": null,
+      "wants_work_order": false,
+      "procedure_found": false,
+      "status": "unanswered",
+      "reason": "evidence does not answer",
+      "seconds": 5.2,
+      "cost_usd": 0.004428,
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash"
+      ]
+    }
+  ]
+}

@@ -294,6 +294,25 @@ Agreed by the project owner as the standard starting point. Measured once on a f
 - The miss rate seen was 8 in 48, about 1 in 6. No wrong procedure in 60 still allows a true rate of up to about 5%.
 - These 60 are now development questions. A changed system needs a new set.
 
+## Plan A development result (2026-12-31): missed
+
+Plan A gave the supervisor the steps of each approved procedure instead of its title ([targets](business-case.md#targets)). One fixed version, three runs. These are development questions, not acceptance. The change is on the `plan-a` branch and is not merged.
+
+| Measure, on the 60 | Run 1 | Run 2 | Run 3 | Target |
+|---|---|---|---|---|
+| Expected procedure shown, of 48 | 41 | 44 | 45 | At least 46: **missed** |
+| Correct declines, of 12 | 10 | 12 | 12 | At least 11: missed in run 1 |
+| Wrong procedure shown | 0 | 0 | 0 | None |
+| Average cost, USD | 0.0080 | 0.0082 | 0.0097 | At most 0.015 |
+| Typical / slowest 5%, s | 9 / 188 | 20 / 86 | 5 / 31 | 10 / 45: met in run 3 only |
+
+- 20 spot-check questions: 13, 16 and 16 of 17 shown, none wrong, 3 of 3 declines. Run 1 is below the target of 16.
+- 27 scenarios: 78 of 81. `sc-25` showed no procedure in two runs after passing all three baseline runs, so the scenario target is **missed**. `sc-24` failed once, as it did in the baseline.
+- Six calls in the 60 and the 20 ended in a server timeout (504) and fail their rows. The 60 would still be short without them: run 3 had none.
+- Rows 14, 37 and 46 of the 60 were missed in all three runs.
+
+`eval/experiments/plan-a-before.json`, `plan-a.json` and `plan-a-scenarios.json`. About USD 3.40 of model calls. FR-21 stays built, not accepted.
+
 ## Blade inspection (2026-12-29, WTBD)
 
 Chosen configuration: `gemini-3.8-flash`, prompt version 2. It was chosen on the validation split, then run **once** on the held-out test split.
