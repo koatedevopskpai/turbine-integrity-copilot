@@ -77,6 +77,10 @@ def question_run(client: Client, item: dict, number: int, clock) -> dict:
         lambda: client.ask("load-test", item["question"], item["asset_id"]), clock
     )
     outcome, why = classify(status, body)
+    # Full means the outcome this request should have. A job waiting for a person is not that yet.
+    if outcome == "full" and body.get("status") not in item["expected_status"]:
+        waiting = (body.get("waiting_for") or {}).get("action")
+        outcome = "paused" if waiting == "confirm" else "unexpected"
     return {
         "id": item["id"],
         "number": number,
@@ -85,7 +89,8 @@ def question_run(client: Client, item: dict, number: int, clock) -> dict:
         "status": body.get("status"),
         "limited": body.get("limited"),
         "stages": [seconds],
-        "weaker_hazards": outcome != "failed" and hazards_weaker(body, item["question"], None),
+        # The pass mark is for limited results: "hazard flags never weaker".
+        "weaker_hazards": outcome == "limited" and hazards_weaker(body, item["question"], None),
         "cost_usd": body.get("cost_usd", 0.0),
         "trace_id": body.get("trace_id"),
     }
@@ -208,7 +213,8 @@ def report(kind: str, fault: str, runs: list[dict], events: list[dict]) -> dict:
     for r in runs:
         r["waited_for_cut_off"] = r["trace_id"] in seen["waited"]
         r["breaker_skipped"] = r["trace_id"] in seen["skipped"]
-    outcomes = {o: sum(r["outcome"] == o for r in runs) for o in ("full", "limited", "failed")}
+    names_of = ("full", "limited", "paused", "unexpected", "failed")
+    outcomes = {o: sum(r["outcome"] == o for r in runs) for o in names_of}
     names = ["request"] if kind == "questions" else ["to_confirmation", "to_approval", "to_record"]
     stages = {}
     for position, name in enumerate(names):
@@ -220,7 +226,8 @@ def report(kind: str, fault: str, runs: list[dict], events: list[dict]) -> dict:
                 "p95": percentile(seconds, 0.95),
                 "max": max(seconds),
             }
-    answered = outcomes["full"] + outcomes["limited"]
+    # Only a failed result counts against availability.
+    answered = len(runs) - outcomes["failed"]
     weaker = sum(r["weaker_hazards"] for r in runs)
     # Under F7 no model step can complete, so any full result is a limited one passed off.
     passed_off = outcomes["full"] if fault == "F7" else 0

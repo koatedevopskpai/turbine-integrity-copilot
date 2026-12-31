@@ -99,6 +99,7 @@ def test_without_a_real_service_a_call_that_should_work_is_stopped():
 
 
 ITEM = {"id": "q", "question": "Check the converter cabinet", "asset_id": "WT-01"}
+ITEM |= {"expected_status": ["answered"]}
 JOB = ITEM | {"id": "j", "task_type": "yaw_fault_investigation"}
 
 
@@ -122,7 +123,8 @@ def test_with_every_call_hung_both_runs_pass_and_nothing_is_called_full(
         runs = _run("F7", kind, item)
     result = loadtest.report(kind, "F7", runs, _records(caplog, EVENTS))
     assert result["passed"], result
-    assert result["outcomes"] == {"full": 0, "limited": 5, "failed": 0}
+    nothing = {"full": 0, "paused": 0, "unexpected": 0, "failed": 0}
+    assert result["outcomes"] == nothing | {"limited": 5}
     # Three waits open the breaker; the last two requests skip the step.
     assert result["skipped_by_a_breaker"] >= 1 and result["waited_for_a_cut_off_call"] >= 3
     if kind == "jobs":
@@ -194,3 +196,24 @@ def test_an_embedding_reply_with_other_usage_fields_is_passed_through():
     client = faults.FaultyClient("F9", Embedder(), cap_usd=1.0)
     assert client.embed_content(model="m", contents="q", config=None).embeddings == ["vector"]
     assert client.service_report()["embedding"]["returned"] == 1
+
+
+@pytest.mark.parametrize(
+    ("body", "expected", "outcome"),
+    [
+        ({"status": "answered"}, ["answered"], "full"),
+        ({"status": "refused"}, ["refused"], "full"),
+        ({"status": "refused"}, ["unanswered"], "unexpected"),
+        (
+            {"status": "awaiting_confirmation", "waiting_for": {"action": "confirm"}},
+            ["awaiting_approval"],
+            "paused",
+        ),
+    ],
+)
+def test_a_question_is_full_only_with_its_expected_outcome(body, expected, outcome):
+    client = SimpleNamespace(ask=lambda *_: (201, body))
+    item = {"id": "s", "question": "I work alone", "asset_id": "WT-01", "expected_status": expected}
+    run = loadtest.question_run(client, item, 0, lambda: 0.0)
+    assert run["outcome"] == outcome
+    assert run["weaker_hazards"] is False  # the hazard mark is for limited results
