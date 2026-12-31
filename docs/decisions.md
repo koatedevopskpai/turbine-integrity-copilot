@@ -371,3 +371,17 @@
 
 **Why the breaker counts failures in a row, not over a time window (ADR-041):** it is simple to test and to explain: 3 failures open it, 30 s later one call tries, and that call decides. The limit: failures separated by successes never open it, so a service that fails one call in three is left to the time budget.
 
+
+## ADR-043: how the forced failures and load runs are run
+
+**Date:** 2026-12-31. **Decided by:** Claude, before any full run; the definitions and pass marks are unchanged.
+
+**Decision:**
+
+- Failures are injected at the model service's client (`faults.py`), so the retry policy, time budget, breakers, fallbacks and API run as in service.
+- F5 and F6 return `503` at once: the definitions say "fail", not "time out". F8 applies to the drafter. F9 fails exactly one of every three drafter calls, at a position chosen by seed 20261231.
+- Queries are always sent for embedding, never answered from the cache, so that an embedding failure can happen.
+- The runner (`scripts/run_load.py`) serves the real API on this machine, with state in memory and searches in process. Questions are the development scenarios that are not jobs and have no image; jobs are those that expect a work order.
+- Only F7 runs without `--paid`: no call can reach the service. A full-size run is written once and not overwritten.
+
+**Consequences:** a local run does not include Postgres, the tool server's rate limit, Cloud Run or the network to them, so it does not replace a deployed load test. No image is sent, so the vision call is not exercised. The recorded cost leaves out calls that were cut off.

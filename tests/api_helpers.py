@@ -33,7 +33,7 @@ def script(job: bool) -> ScriptedLLM:
     return ScriptedLLM(plan, QUERIES, ANSWER, Verdicts())
 
 
-def app_for(llm, checkpointer, inspector=None, **options):
+def app_for(llm, checkpointer, inspector=None, budgets=None, **options):
     graph = build_graph(
         llm,
         checkpointer=checkpointer,
@@ -42,6 +42,7 @@ def app_for(llm, checkpointer, inspector=None, **options):
         separate_duties=True,
         search_documents=_search,
         search_work_orders=_search,
+        **({"budgets": budgets} if budgets else {}),
     )
     return build_app(graph=graph, verifier=VERIFIER, **options)
 
