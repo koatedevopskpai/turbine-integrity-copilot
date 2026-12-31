@@ -429,6 +429,6 @@ Five CARE wind farm A datasets, thresholds fixed before scoring. **The rule flag
 | Production | p50 and p95 latency, time to first token, cost per request, error rate, cache hit rate |
 | Scale | Recall@10 against exact search, latency, build time, memory, ingest rate, hardware |
 | Judging | Cross-provider agreement and agreement with a person |
-| Security | Injection, PII and authorisation tests; OWASP LLM Top 10 mapping |
+| Security | Injection, PII and authorisation tests; OWASP LLM Top 10 mapping ([threat model](threat-model.md)) |
 
 Thresholds for these are set after their first baseline.
