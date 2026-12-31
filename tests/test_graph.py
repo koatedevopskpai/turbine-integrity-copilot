@@ -568,3 +568,33 @@ def test_a_failed_quote_check_still_shows_the_matched_procedure():
 def test_an_unanswered_question_without_a_match_has_no_answer():
     result = _ask(task=None, draft=Draft(answerable=False, quotes=[]))
     assert result["status"] == "unanswered" and "answer" not in result
+
+
+def _paused(plan, question="Plan the job"):
+    graph = build_graph(ScriptedLLM(plan), checkpointer=InMemorySaver(), authorise=AUTHORISE)
+    request = {"question": question, "asset_id": "WT-01", "is_job": True}
+    return graph.invoke(request, CONFIG)["__interrupt__"][0].value
+
+
+def test_a_reply_waiting_for_task_confirmation_shows_the_safety_rules():
+    question = "Plan the job; I will be working alone"
+    asked = _paused(_plan(task_type=TASK), question)
+    needed = safety.hazards_in(question) | set(procedures.approved(TASK, "WT-01").hazards)
+    assert {r["hazard"] for r in asked["safety"]} >= needed
+    assert all(r["constraint"] for r in asked["safety"])
+    assert "may apply" in asked["safety_note"] and asked["notice"]
+    assert "limited" not in asked
+
+
+def test_without_a_suggested_task_the_question_words_still_raise_rules():
+    asked = _paused(_plan(task_type=None), "Plan a job I will do alone")
+    assert "lone_working" in {r["hazard"] for r in asked["safety"]}
+
+
+def test_an_unreadable_procedure_set_shows_every_rule(monkeypatch):
+    def broken(*_):
+        raise ValueError("two approved")
+
+    monkeypatch.setattr(procedures, "approved", broken)
+    asked = _paused(_plan(task_type=TASK))
+    assert len(asked["safety"]) == len(safety.RULES)
