@@ -9,3 +9,4 @@ services:
     volumes:
       - ./observability/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/turbine.yaml:ro
       - ./observability/dashboard.json:/otel-lgtm/turbine-dashboards/turbine.json:ro
+      - ./observability/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/turbine.yaml:ro

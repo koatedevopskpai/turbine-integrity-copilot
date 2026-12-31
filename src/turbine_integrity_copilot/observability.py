@@ -40,6 +40,7 @@ _cost = _meter.create_counter("tic.llm.cost_usd")
 _outcomes = _meter.create_counter("tic.outcomes")
 _attempts = _meter.create_counter("tic.llm.attempts")
 _breaker = _meter.create_counter("tic.llm.breaker")
+_limited = _meter.create_counter("tic.limited")
 
 
 def valid_trace_id(value: object) -> bool:
@@ -103,6 +104,9 @@ def _measure(name: str, fields: dict) -> None:
         # "running" is the state between steps, not a result.
         if outcome and outcome != "running":
             _outcomes.add(1, {"outcome": outcome})
+    elif name == "limited_result":
+        step, _, cause = str(fields["reason"]).partition(": ")
+        _limited.add(1, {"step": step, "cause": cause})
     elif name == "breaker":
         _breaker.add(1, {"role": fields["role"], "state": fields["state"]})
     elif name == "model_attempt":

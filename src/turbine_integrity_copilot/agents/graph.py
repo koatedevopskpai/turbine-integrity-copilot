@@ -752,6 +752,7 @@ def build_graph(
             if state.get("limited"):  # "no answer" from a reduced search says so
                 block = _limited(state, state["limited"], state["evidence"])
                 shown["answer"] = shown.get("answer", {}) | block
+                observability.event("limited_result", reason=state["limited"])
             return ask.update(
                 status="unanswered",
                 reason="evidence does not answer",
