@@ -266,3 +266,12 @@
 - **Decision:** A small Starlette service over the same graph, with the LangGraph Postgres checkpointer. The request's owner is kept in the graph state; others get "not found" unless they may confirm or approve. Through the API, the person who confirmed cannot approve, which the project owner accepted on 2026-12-31. Tokens travel beside the graph and are not stored. Calls wait for the result.
 - **Limits:** One decision at a time per request is enforced in one process only, so two instances could race. The request limits for asking (20 a minute, 200 a day each, 500 a day in all) and other calls (60 a minute) were proposed by Claude and accepted by the project owner on 2026-12-31; they are judgement, not from measured use. No list, delete or retention call. Question text and names are stored.
 
+## ADR-036: the latency limit is time to result
+
+**Date:** 2026-12-31. **Decided by:** the project owner, as sponsor.
+
+**Decision:** the 60 s p95 limit is measured from accepting a request to having a result, including queue time and retries. Each stretch of system work between human steps is held to it.
+
+**Why:** it is what the person asking experiences. Measuring the reply time would let an asynchronous API pass by returning an ID at once.
+
+**Consequence:** a job API alone cannot meet the limit. Model time has to come down, or the limit has to be changed openly before a run.

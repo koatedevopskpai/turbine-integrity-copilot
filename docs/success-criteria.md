@@ -456,3 +456,33 @@ The confirmation call was slow because two model calls were: drafting took 74 s 
 | 100 requests, 4 at a time: no errors except model service errors; p95 under 60 s | **Failed**: 41 model service errors, 1 dropped connection, p95 238 s |
 
 Access control, ownership, restart, rollback and the image connection passed (the image on a second attempt). Model calls were slow enough to hit the client's 180 s deadline. Details: [evidence](../evidence/deployment/phase2-run.md).
+
+## Latency rule: time to result (sponsor decision, 2026-12-31)
+
+The 60 s limit on p95 is for **time to result**, not for how soon the service replies.
+
+- The clock starts when the service accepts a request and stops when there is a result: answered, unanswered, refused, failed, or waiting for a person (task confirmation or approval).
+- It includes queue time, retrieval, model calls and retries. It leaves out the time a person takes to decide and the gap between a client's checks for a result.
+- For a job, the work after confirmation is timed the same way, from the confirmation to the next result. **Each stretch is held to 60 s on its own.**
+- Failed and timed-out requests stay in the p95, as `scripts/check_deployment.py` already does, and their number is also reported. A job ID returned at once does not count.
+
+This does not change the 2026-12-31 results. The load test sent questions only, which never wait for a person, so its p95 of 238 s was already a time to result. It did not time any work order drafting.
+
+## Latency measurement plan (not yet run)
+
+A screening run to see whether model calls are also too slow on a normal day. It is too small to estimate p95 and cannot pass or fail the rule above.
+
+| Item | Plan |
+|---|---|
+| Requests | 10, fixed now: questions `sc-01`, `sc-02`, `sc-03`, `sc-04`, `sc-08`, `sc-15`; jobs `sc-05`, `sc-06`, `sc-07`, `sc-14`. One warm-up (`sc-09`) is not counted |
+| Where | Local, one request at a time, same models and settings as the deployed run. Network, Cloud Run and Postgres time are therefore not measured |
+| Recorded | Date and time; time to result for each stretch; duration and reasoning tokens for each model call; `504`s and other failures |
+| Retries | The client retries `429`, `500`, `502` and `503` up to 4 attempts, not `504`. These retries happen inside the library and are not counted today; their time is included |
+| Cost | About USD 0.30 at 2027 prices |
+
+**Reading the result, proposed and open to change until the run starts:** latency is treated as structural if any model call ends with `504`, or if 2 or more of the 10 requests have a stretch over 60 s.
+
+- **Structural:** set a time limit and retry policy, then consider a job API for held connections. A lower reasoning setting for the drafter comes only after that, with a quality check and fresh acceptance evidence.
+- **Not structural:** redeploy and run the agreed load test again.
+
+**Before the run:** the scenario runner needs an option to pick these scenarios and to time each stretch separately. Neither is built.
