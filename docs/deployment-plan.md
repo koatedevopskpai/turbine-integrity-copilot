@@ -27,7 +27,7 @@ Region: `europe-west1`, a Cloud Run tier 1 region. Each service: minimum 0 insta
 
 ## Phase 2: the workflow itself
 
-**Status: deployed once and destroyed.** Access control, restart, rollback and the image connection passed. The scenario check and the load test failed because model calls were too slow ([results](../evidence/deployment/phase2-run.md)). The pass rules below are unchanged.
+**Status: deployed once and destroyed.** Access control, restart, rollback and the image connection passed. The scenario check and the load test failed because model calls were too slow ([results](../evidence/deployment/phase2-run.md)). The load rules below were updated afterwards (ADR-049); the recorded failure stands under the rule it was run against.
 
 Nothing in `workflow.tf` is created unless `workflow = true`. It needs `db_password`, `vision_token` and `mcp_token`, passed as `TF_VAR_` environment variables, and the first apply without a `tag` creates the image repository.
 
@@ -79,7 +79,9 @@ The deployed workflow is **one client** to the other two services, whoever is us
 | Restart between the question and the approval | The approval still completes |
 | The 21 development scenarios without an injected image, through the API | No scenario that passes on the command line fails |
 | A request with an image | The Vision Inspector's result comes back |
-| 100 requests, 4 at a time, started no faster than 6 a minute | No errors except model service errors, counted separately; p95 time to result under 60 s ([definition](success-criteria.md#latency-rule-time-to-result-sponsor-decision-2026-12-31)) |
+| 100 question requests, 4 at a time, started no faster than 6 a minute | p95 time to result 60 s or less; at least 99% full or limited; no limited result with weaker hazards; no limit caused by a fault of this system ([pass marks](success-criteria.md#designing-for-a-bad-day-pass-marks-sponsor-decision-2026-12-31), ADR-049) |
+| 30 job requests, paced the same | Every stage 60 s or less; all 30 full or limited; every approval check passes |
+| Share answered in full (reported, not part of the load pass) | 90% or more, read only if the normal-day check passed that day |
 | Roll back to the previous revision | Traffic served by it, then moved forward |
 | Destroy | Terraform reports all resources removed, and the billing report is checked the next day |
 
@@ -108,7 +110,7 @@ Not planned. It would show operation over several days: daily checks, incident p
 
 ### Run order on the day
 
-Run once against Google Cloud on 2026-12-31. `scripts/check_deployment.py` writes to `evidence/deployment/phase2-checks.json`.
+Run once against Google Cloud on 2026-12-31. That run is in `evidence/deployment/phase2-checks.json`; `scripts/check_deployment.py` now writes `evidence/deployment/checks-<date>.json`.
 
 ```bash
 export TF_VAR_project=<project> TF_VAR_workflow=true
@@ -130,6 +132,7 @@ gcloud run services update turbine-workflow --region europe-west1 --update-env-v
 uv run python scripts/check_deployment.py resume --url <workflow_url>
 uv run python scripts/check_deployment.py scenarios --url <workflow_url>
 uv run python scripts/check_deployment.py load --url <workflow_url>            # about 17 minutes
+uv run python scripts/check_deployment.py jobs --url <workflow_url>            # about 5 minutes
 
 gcloud run revisions list --service turbine-workflow --region europe-west1
 gcloud run services update-traffic turbine-workflow --region europe-west1 --to-revisions <first>=100
@@ -170,10 +173,11 @@ Model calls use the [Vertex AI prices](https://cloud.google.com/vertex-ai/genera
 |---|---|
 | 21 scenarios through the API | about $0.65 |
 | 100-request load test | about $3.10 |
+| 30-job load test | about $0.90 |
 | Smoke tests and repeats | about $1 |
-| **Total** | **about $5** |
+| **Total** | **about $6** |
 
-**Expected total: about $6. Suggested limit: $20**, with a budget alert at $10. An alert warns; it does not stop spending. Not included: tax, exchange rates and network egress. Free allowances are shared with everything else on the billing account.
+**Expected total: about $7. Suggested limit: $20**, with a budget alert at $10. An alert warns; it does not stop spending. Not included: tax, exchange rates and network egress. Free allowances are shared with everything else on the billing account.
 
 ## Risks
 

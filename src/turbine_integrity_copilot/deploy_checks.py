@@ -6,11 +6,6 @@ with its own subject, so ownership and the two-person rule are tested as they wo
 
 from __future__ import annotations
 
-import time
-from collections import Counter
-from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
-
 import httpx
 
 from . import auth, procedures, scenarios
@@ -18,12 +13,6 @@ from . import auth, procedures, scenarios
 ASK_AND_READ = (auth.ASK_SCOPE, auth.READ_SCOPE)
 # A reply carries no evidence list, so these two cannot be judged over HTTP.
 NOT_VISIBLE = ("citations_valid", "history")
-# Why a result was limited when the model service, not this system, was the cause.
-SERVICE_LIMITS = frozenset(
-    {"429", "500", "502", "503", "504", "timeout", "transport", "breaker_open"}
-)
-# Errors raised by the model service, counted apart from errors of this system.
-MODEL_ERRORS = ("ServerError", "APIError", "ClientError 429", "Timeout", "DeadlineExceeded")
 
 
 class Client:
@@ -207,68 +196,3 @@ def run_scenarios(client: Client, items: list[dict], passing: set[str]) -> dict:
 def percentile(values: list[float], share: float) -> float:
     ordered = sorted(values)
     return ordered[min(len(ordered) - 1, int(share * len(ordered)))]
-
-
-def load(
-    client: Client,
-    questions: list[tuple[str, str | None]],
-    *,
-    total: int = 100,
-    workers: int = 4,
-    interval: float = 10.0,
-    limit_p95: float = 60.0,
-    sleep: Callable[[float], None] = time.sleep,
-    clock: Callable[[], float] = time.monotonic,
-) -> dict:
-    """Start one request every `interval` seconds, at most `workers` at a time.
-
-    The default is 6 a minute: the tool server allows the workflow 60 calls a minute.
-    """
-    start = clock()
-
-    def one(number: int) -> dict:
-        wait = start + number * interval - clock()
-        if wait > 0:
-            sleep(wait)
-        question, asset = questions[number % len(questions)]
-        began = clock()
-        try:
-            status, body = client.ask("load-test", question, asset)
-        except httpx.HTTPError as exc:
-            status, body = 0, {"reason": type(exc).__name__}
-        reason = str(body.get("reason") or body.get("error") or "")
-        limited = str(body.get("limited") or "")
-        if status == 201 and limited:
-            # A limit caused by anything else is a fault of this system, not a fallback working.
-            outcome = "limited" if limited.split(": ", 1)[-1] in SERVICE_LIMITS else "error"
-            reason = limited
-        elif status == 201 and body.get("status") != "failed":
-            outcome = "ok"
-        elif status == 201 and any(word in reason for word in MODEL_ERRORS):
-            outcome = "model service error"
-        else:
-            outcome = "error"
-        return {
-            "seconds": round(clock() - began, 1),
-            "outcome": outcome,
-            "limited_by": str(body.get("limited") or "").split(": ", 1)[-1],
-            "why": f"{status} {reason}",
-        }
-
-    with ThreadPoolExecutor(workers) as pool:
-        done = list(pool.map(one, range(total)))
-    outcomes = ("ok", "limited", "model service error", "error")
-    counts = {o: sum(r["outcome"] == o for r in done) for o in outcomes}
-    seconds = [r["seconds"] for r in done]
-    p95 = percentile(seconds, 0.95)
-    return {
-        "passed": counts["error"] == 0 and p95 < limit_p95,
-        "requests": total,
-        "workers": workers,
-        "outcomes": counts,
-        # Waits that timed out and steps the breaker skipped are told apart.
-        "limited_by": dict(Counter(r["limited_by"] for r in done if r["limited_by"])),
-        "p50_seconds": percentile(seconds, 0.5),
-        "p95_seconds": p95,
-        "errors": sorted({r["why"].strip() for r in done if r["outcome"] != "ok"}),
-    }

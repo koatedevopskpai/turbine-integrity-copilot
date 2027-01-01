@@ -10,7 +10,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from starlette.testclient import TestClient
 from test_graph import ANSWER, ISSUER, QUERIES, TASK, _plan
 
-from turbine_integrity_copilot import deploy_checks, scenarios
+from turbine_integrity_copilot import deploy_checks, loadtest, scenarios
 from turbine_integrity_copilot.agents.schemas import Plan, SearchQueries, Verdicts
 from turbine_integrity_copilot.config import REPO_ROOT
 from turbine_integrity_copilot.limits import RateLimiter
@@ -87,12 +87,22 @@ def test_scenarios_fail_only_where_the_command_line_passes():
     assert deploy_checks.run_scenarios(_client(), [scenario], set())["passed"]
 
 
-def _load(llm, **options):
+ITEM = {
+    "id": "s1",
+    "question": "Check the converter cabinet",
+    "asset_id": "WT-01",
+    "expected_status": ["answered"],
+}
+
+
+def _load(llm, total=100, **options):
     waits: list[float] = []
-    result = deploy_checks.load(
+    result = loadtest.deployed(
         _client(llm),
-        [("Check the converter cabinet", "WT-01")],
-        total=6,
+        "questions",
+        [ITEM],
+        total=total,
+        workers=1,
         sleep=waits.append,
         clock=lambda: 0.0,
         **options,
@@ -100,22 +110,24 @@ def _load(llm, **options):
     return result, waits
 
 
-def test_load_starts_requests_at_the_paced_rate():
-    result, waits = _load(BySchema())
-    assert result["passed"] and result["outcomes"]["ok"] == 6
+def test_load_starts_requests_at_the_paced_rate_and_needs_the_full_number():
+    result, waits = _load(BySchema(), total=6)
+    assert result["outcomes"]["full"] == 6 and not result["passed"]  # too few to judge
+    assert not result["enough_requests"] and "skipped_by_a_breaker" not in result
     assert sorted(waits) == [10.0, 20.0, 30.0, 40.0, 50.0]  # 6 a minute
+    assert _load(BySchema())[0]["passed"]
 
 
-def test_load_separates_model_service_errors_from_errors_of_the_system():
+def test_a_limit_caused_by_the_service_passes_and_one_caused_by_us_does_not():
     class ServerError(Exception):
         code = 504
 
     result, _ = _load(BySchema(ServerError()))
-    assert result["passed"] and result["outcomes"]["limited"] == 6
-    assert result["outcomes"]["ok"] == 0  # never counted as a full answer
-    assert result["limited_by"]["504"] >= 3 and sum(result["limited_by"].values()) == 6
+    assert result["passed"], result
+    assert result["outcomes"]["limited"] == 100 and result["outcomes"]["full"] == 0
     result, _ = _load(BySchema(KeyError("x")))
-    assert not result["passed"] and result["outcomes"]["error"] == 6  # a bug is not hidden
+    assert not result["passed"]  # a bug is not hidden
+    assert result["faults_of_this_system"] and result["outcomes"]["limited"] == 100
 
 
 def test_tokens_are_not_sent_over_plain_http_to_another_host():
@@ -127,3 +139,43 @@ def test_tokens_are_not_sent_over_plain_http_to_another_host():
         with pytest.raises(SystemExit):
             script.safe_url(url)
     assert len(script.passing_on_the_command_line()) == 26
+
+
+def test_the_job_load_confirms_and_approves_as_two_people():
+    result = loadtest.deployed(
+        _client(BySchema()),
+        "jobs",
+        [ITEM | {"task_type": TASK}],
+        total=3,
+        workers=1,
+        interval=0,
+    )
+    assert result["outcomes"]["full"] == 3 and all(
+        all(r["checks"].values()) for r in result["runs"]
+    )
+    assert not result["passed"]  # 30 are needed
+
+
+def test_the_script_records_a_load_once_and_leaves_job_requests_out(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("chk2", REPO_ROOT / "scripts/check_deployment.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    (tmp_path / ".auth").mkdir()
+    (tmp_path / ".auth" / "dev_key.pem").write_bytes(ISSUER.private_pem())
+    monkeypatch.setattr(script, "ROOT", tmp_path)
+    monkeypatch.setattr(script, "EVIDENCE", tmp_path / "evidence")
+    asked = {}
+
+    def stub(client, kind, items, *, total):
+        asked.update(kind=kind, ids={s["id"] for s in items}, total=total)
+        return {"passed": True, "full_share": 0.92}
+
+    monkeypatch.setattr(loadtest, "deployed", stub)
+    monkeypatch.setattr("sys.argv", ["x", "load", "--url", "http://127.0.0.1:1"])
+    assert script.main() == 0
+    assert asked["total"] == 100 and not asked["ids"] & loadtest.JOB_REQUESTS
+    (saved,) = (tmp_path / "evidence").glob("checks-*.json")
+    assert '"full_target_met": true' in saved.read_text("utf-8")
+    assert '"normal_day_check_passed"' in saved.read_text("utf-8")
+    with pytest.raises(SystemExit):
+        script.main()  # the first result stands

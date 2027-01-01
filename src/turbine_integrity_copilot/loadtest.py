@@ -17,6 +17,10 @@ from . import auth, procedures
 from .agents import safety
 from .deploy_checks import ASK_AND_READ, Client, percentile
 
+# Why a result may be limited when the model service, not this system, was the cause.
+SERVICE_LIMITS = frozenset(
+    {"429", "500", "502", "503", "504", "timeout", "transport", "breaker_open"}
+)
 EVERY_HAZARD = frozenset(rule.hazard for rule in safety.RULES)
 LIMIT_SECONDS = 60.0
 AVAILABILITY = 0.99
@@ -283,3 +287,29 @@ def report(kind: str, fault: str, runs: list[dict], events: list[dict]) -> dict:
         "passed": bool(runs) and in_time and enough and not weaker and not passed_off,
         "runs": runs,
     }
+
+
+def deployed(client: Client, kind: str, items: list[dict], *, total: int, **pacing) -> dict:
+    """A load run against a deployed API, scored by the same pass marks, with nothing forced.
+
+    The service's logs are not read here, so waits and breaker skips are not reported.
+    """
+    runs = run(client, kind, items, total=total, **pacing)
+    result = report(kind, "F0", runs, [])
+    for name in ("waited_for_a_cut_off_call", "skipped_by_a_breaker", "skipped_without_waiting"):
+        del result[name]
+    for r in result["runs"]:
+        del r["waited_for_cut_off"], r["breaker_skipped"]
+    # A limit with another cause is a fault of this system, not a fallback working.
+    ours = sorted(
+        {
+            r["limited"]
+            for r in runs
+            if r["limited"] and r["limited"].split(": ", 1)[-1] not in SERVICE_LIMITS
+        }
+    )
+    result["faults_of_this_system"] = ours
+    needed = FULL_REQUESTS if kind != "jobs" else 30
+    result["enough_requests"] = total >= needed
+    result["passed"] = result["passed"] and not ours and total >= needed
+    return result
