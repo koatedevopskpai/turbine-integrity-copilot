@@ -448,3 +448,19 @@
 - One record a day, never overwritten. A later day's run is a new record beside the earlier ones.
 
 **Consequences:** the set is the development questions, repeated to reach 100, so it measures reliability on known questions and not accuracy on new ones. State and searches are local, as in the other load runs.
+
+## ADR-049: the deployed load test uses the current pass marks
+
+**Date:** 2027-01-01. **Decided by:** the sponsor asked for it; details by Claude, before any run with it.
+
+**Changed after the deployed load test of 2026-12-31 had failed.** That result stands under its own rule (no errors except model service errors, p95 under 60 s).
+
+**Decision:**
+
+- The deployed run is scored by the same code as the local load runs: full, limited, paused, unexpected or failed; p95 60 s or less; at least 99% not failed; no limited result with weaker hazards. A model service error with no usable result is now a failure, not set aside.
+- Kept from the old rule: a limited result caused by anything other than the model service fails the run.
+- A 30-job run is added, with the approval checks.
+- Job requests are left out of the question run (ADR-048), so the share answered in full can be read against 90%. It is reported, not part of the load pass, and means little unless the normal-day check passed that day.
+- Results go to a dated file and a load result is not overwritten.
+
+**Consequences:** limited answers now count towards the 60 s and 99% marks, as the sponsor decided, so a slow model service can pass with few full answers. The full share shows this. Waits and breaker skips are not read from the deployed service's logs. The scenario check is unchanged and still compares with an older command-line run.
