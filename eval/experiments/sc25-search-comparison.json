@@ -1,0 +1,508 @@
+{
+  "date": "2027-01-01",
+  "code_version": "21ed614",
+  "scenario": "sc-25",
+  "method": "20 requests, one at a time, alternating. 'new' is main. 'old' is main with the ADR-047 keyword ranking switched off in memory. Nothing forced to fail. Default reasoning. Local state and searches, Vertex models.",
+  "run_by": "a temporary script, not kept in the repo",
+  "spend_usd": 0.8219,
+  "spend_cap_usd": 1.0,
+  "rows": [
+    {
+      "n": 0,
+      "arm": "new",
+      "status": "answered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "wes-7-2497#006",
+        "pmc13030368#004",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#002",
+        "WO-002"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001",
+        "wes-7-2497#006"
+      ],
+      "drafter_in": 3005
+    },
+    {
+      "n": 1,
+      "arm": "old",
+      "status": "answered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "wes-11-3803#003",
+        "WO-001",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "WO-002",
+        "wes-11-3803#058",
+        "WO-003",
+        "wes-7-2497#006",
+        "INC-001"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001",
+        "wes-7-2497#005",
+        "wes-7-2497#006"
+      ],
+      "drafter_in": 2558
+    },
+    {
+      "n": 2,
+      "arm": "new",
+      "status": "answered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "wes-11-3803#058",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "WO-002",
+        "wes-7-2497#053"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001"
+      ],
+      "drafter_in": 2934
+    },
+    {
+      "n": 3,
+      "arm": "old",
+      "status": "answered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "wes-11-3803#003",
+        "wes-11-3803#019",
+        "WO-001",
+        "wes-11-3803#000",
+        "wes-11-3803#058",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "WO-002",
+        "WO-003",
+        "wes-7-2497#006"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001"
+      ],
+      "drafter_in": 2859
+    },
+    {
+      "n": 4,
+      "arm": "new",
+      "status": "answered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "WO-002",
+        "wes-7-2497#053",
+        "wes-11-3803#058"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "wes-7-2497#005",
+        "WO-001"
+      ],
+      "drafter_in": 2934
+    },
+    {
+      "n": 5,
+      "arm": "old",
+      "status": "limited",
+      "limited": "drafter: 504",
+      "evidence": [
+        "wes-7-2497#005",
+        "wes-11-3803#003",
+        "WO-001",
+        "wes-7-2497#003",
+        "WO-004",
+        "wes-11-3803#004",
+        "WO-002",
+        "pmc13030368#004",
+        "wes-11-3803#058",
+        "WO-003",
+        "wes-7-2497#006",
+        "wes-11-3803#019"
+      ],
+      "procedure_shown": true,
+      "quoted": [],
+      "drafter_in": null
+    },
+    {
+      "n": 6,
+      "arm": "new",
+      "status": "answered",
+      "limited": "verifier: timeout",
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "wes-7-2497#006",
+        "wes-11-3803#019",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "pmc13030368#004",
+        "WO-002"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001",
+        "wes-7-2497#005",
+        "wes-7-2497#006"
+      ],
+      "drafter_in": 2978
+    },
+    {
+      "n": 7,
+      "arm": "old",
+      "status": "answered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "wes-11-3803#003",
+        "WO-001",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "WO-002",
+        "WO-003",
+        "wes-7-2497#006",
+        "INC-001"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001",
+        "wes-7-2497#006",
+        "INC-001"
+      ],
+      "drafter_in": 2308
+    },
+    {
+      "n": 8,
+      "arm": "new",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "WO-002",
+        "wes-7-2497#053",
+        "WO-003"
+      ],
+      "procedure_shown": true,
+      "quoted": [],
+      "drafter_in": null
+    },
+    {
+      "n": 9,
+      "arm": "old",
+      "status": "answered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "wes-11-3803#003",
+        "wes-7-2497#003",
+        "WO-001",
+        "WO-004",
+        "wes-11-3803#004",
+        "WO-002",
+        "wes-11-3803#019",
+        "wes-11-3803#000",
+        "WO-003",
+        "wes-7-2497#006",
+        "wes-11-3803#058"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001",
+        "wes-7-2497#005"
+      ],
+      "drafter_in": 2859
+    },
+    {
+      "n": 10,
+      "arm": "new",
+      "status": "unanswered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "wes-11-3803#002",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "pmc13030368#004",
+        "WO-002",
+        "wes-7-2497#053"
+      ],
+      "procedure_shown": true,
+      "quoted": [],
+      "drafter_in": 2997
+    },
+    {
+      "n": 11,
+      "arm": "old",
+      "status": "answered",
+      "limited": null,
+      "evidence": [
+        "wes-7-2497#005",
+        "wes-11-3803#003",
+        "WO-001",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "wes-11-3803#058",
+        "WO-002",
+        "WO-003",
+        "wes-7-2497#006",
+        "INC-001"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001",
+        "wes-7-2497#005",
+        "wes-7-2497#006"
+      ],
+      "drafter_in": 2558
+    },
+    {
+      "n": 12,
+      "arm": "new",
+      "status": "answered",
+      "limited": "verifier: timeout",
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "wes-7-2497#006",
+        "pmc13030368#004",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#002",
+        "WO-002"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001",
+        "wes-7-2497#006",
+        "wes-7-2497#005"
+      ],
+      "drafter_in": 3005
+    },
+    {
+      "n": 13,
+      "arm": "old",
+      "status": "limited",
+      "limited": "drafter: 504",
+      "evidence": [
+        "wes-7-2497#005",
+        "wes-11-3803#003",
+        "WO-001",
+        "wes-7-2497#006",
+        "wes-11-3803#019",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "pmc13030368#004",
+        "WO-002",
+        "wes-11-3803#058",
+        "WO-003"
+      ],
+      "procedure_shown": true,
+      "quoted": [],
+      "drafter_in": null
+    },
+    {
+      "n": 14,
+      "arm": "new",
+      "status": "limited",
+      "limited": "drafter: 504",
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "WO-001",
+        "wes-11-3803#003",
+        "mcmorland-2022#034",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "WO-002",
+        "wes-7-2497#053",
+        "wes-11-3803#019",
+        "wes-11-3803#058"
+      ],
+      "procedure_shown": true,
+      "quoted": [],
+      "drafter_in": null
+    },
+    {
+      "n": 15,
+      "arm": "old",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "evidence": [
+        "wes-7-2497#005",
+        "WO-001",
+        "wes-11-3803#003",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "WO-002",
+        "wes-11-3803#019",
+        "WO-003",
+        "wes-7-2497#006",
+        "wes-11-3803#002",
+        "INC-001"
+      ],
+      "procedure_shown": true,
+      "quoted": [],
+      "drafter_in": null
+    },
+    {
+      "n": 16,
+      "arm": "new",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "wes-11-3803#000",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "WO-002",
+        "wes-7-2497#053"
+      ],
+      "procedure_shown": true,
+      "quoted": [],
+      "drafter_in": null
+    },
+    {
+      "n": 17,
+      "arm": "old",
+      "status": "answered",
+      "limited": "verifier: timeout",
+      "evidence": [
+        "wes-7-2497#005",
+        "wes-11-3803#003",
+        "WO-001",
+        "wes-7-2497#006",
+        "pmc13030368#004",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "WO-002",
+        "WO-003",
+        "INC-001"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001",
+        "INC-001"
+      ],
+      "drafter_in": 2594
+    },
+    {
+      "n": 18,
+      "arm": "new",
+      "status": "limited",
+      "limited": "drafter: timeout",
+      "evidence": [
+        "wes-7-2497#005",
+        "hse-indg73#001",
+        "wes-11-3803#003",
+        "WO-001",
+        "mcmorland-2022#034",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "wes-11-3803#019",
+        "WO-002",
+        "wes-7-2497#053",
+        "WO-003"
+      ],
+      "procedure_shown": true,
+      "quoted": [],
+      "drafter_in": null
+    },
+    {
+      "n": 19,
+      "arm": "old",
+      "status": "answered",
+      "limited": "verifier: timeout",
+      "evidence": [
+        "wes-7-2497#005",
+        "WO-001",
+        "wes-11-3803#003",
+        "WO-004",
+        "wes-11-3803#004",
+        "wes-7-2497#003",
+        "WO-002",
+        "wes-11-3803#019",
+        "wes-11-3803#058",
+        "WO-003",
+        "wes-7-2497#006",
+        "wes-11-3803#002"
+      ],
+      "procedure_shown": true,
+      "quoted": [
+        "WO-001"
+      ],
+      "drafter_in": 2799
+    }
+  ]
+}
