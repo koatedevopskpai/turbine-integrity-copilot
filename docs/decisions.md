@@ -434,6 +434,22 @@
 
 **Consequences:** two of the 12 places now go to keyword matches, so some other passages drop out, for every question. The embedded-question search is unchanged. Over MCP the fault remains. Retrieval scores in `eval/` measure single searches and do not measure this step.
 
+**Found later (2027-01-01):** the change is probably why `sc-25` ("how do we repair leading edge erosion") is now sometimes declined. The drafting model itself marks the evidence as not answering.
+
+| 10 requests each (`eval/experiments/sc25-search-comparison.json`) | with the keyword search | without it |
+|---|---|---|
+| Declined | 1 | 0 |
+| Answered by the drafter | 5 | 7 |
+| Limited: drafter timeout or 504 | 4 | 3 |
+| `WO-003` among the evidence | 2 | 10 |
+| `wes-7-2497#006` among the evidence | 3 | 10 |
+
+- Counting earlier recorded runs at the default reasoning level too, the drafter declined 3 of 11 times with the change and 0 of 23 without it. Those runs were pooled after seeing the result and span different times and code versions, so this is strong suspicion, not proof.
+- It is not shown that either missing passage causes the decline.
+- A declined reply still shows the matched mock procedure, marked "No answer was found in the guidance".
+
+**Kept as it is.** The change was made for `sc-24`, and tuning the search to one development question would be tuning to the test. The full-answer result (ADR-048) already counts the two declines in that run as unexpected.
+
 ## ADR-048: how the full-answer target is measured
 
 **Date:** 2026-12-31. **Decided by:** the sponsor, on Claude's proposal, before the runner existed and before any result.
