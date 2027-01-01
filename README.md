@@ -2,7 +2,9 @@
 
 An assistant for wind-turbine maintenance. It searches safety guidance and work history, has a separate agent inspect blade images, applies safety rules in code, and drafts a cited answer or work order that a person must approve. Nothing is ever sent or submitted.
 
-**Status:** a working prototype on public and mock data. It is not a production system and there is no client. Maintenance procedures are fictional test data, and the blade inspection is not accurate enough to make decisions with.
+Python, LangGraph and Gemini on Vertex AI.
+
+**Status:** finished on 2027-01-01 and no longer maintained. It is a working prototype on public and mock data. It is not a production system and there is no client. Maintenance procedures are fictional test data, and the blade inspection is not accurate enough to make decisions with.
 
 ## What it shows
 
@@ -12,13 +14,14 @@ An assistant for wind-turbine maintenance. It searches safety guidance and work 
 | Retrieval | BM25 and embeddings combined by rank fusion, with citations; sharded search and a benchmark at 1,000,000 synthetic vectors |
 | Grounding | Obligations, values and steps appear only as quotes that code finds in the cited source; work orders are built by code from an approved procedure, and how-to questions show the matching one |
 | Tools | Five read-only MCP tools over stdio and HTTP, with a scope per tool and an audit line per call |
+| Reliability | Retries that are logged, not hidden in the client library; a 60-second time budget; a circuit breaker; a clearly marked limited reply when a model step fails ([decision records 38 to 44](docs/decisions.md)) |
 | Security | Signed, expiring tokens for confirmation, approval, MCP and the vision service (development issuer, no identity provider) |
 | Operations | OpenTelemetry traces, a local Grafana dashboard and estimated cost per request; the workflow and two services deployed to Cloud Run from Terraform, then destroyed; the load test failed |
 
 ## How a request flows
 
 ```mermaid
-flowchart LR
+flowchart TD
     Q[Question] --> S[Supervisor]
     S -->|image| I[Vision Inspector, A2A]
     S --> T{Job request?}
@@ -38,12 +41,15 @@ Every figure has limits; [success criteria](docs/success-criteria.md) gives them
 
 | Measure | Result | Read it as |
 |---|---|---|
+| Full answers, 100 requests | 92 full, 4 limited, 4 unexpected, none failed; p50 17 s, p95 51 s. **Passed** the 90% bar | Run once, locally, on repeated development questions. Full means the expected outcome, not a judged answer |
+| Every model call forced to fail | 100 questions and 30 jobs all got a limited reply; no stage over 21 s. **Passed** | Local. A limited reply is source passages and safety rules, not an answer |
+| A third of drafting calls forced to fail | Jobs **passed**. Questions failed, then **passed** on a second run | The scoring was changed after the first run was seen, and would have passed it ([decision record 46](docs/decisions.md)) |
 | Held-out agent scenarios | 92 of 100 passed every automated check, run once | Automated checks, not a person judging answers. Measured on an earlier version (ADR-029) |
 | Development scenarios | 79 of 81 runs passed | Optimistic: faults were fixed against these. One run hit a service error; one question went unanswered |
 | Procedure matching, 60 fresh questions | Expected procedure shown for 40 of 48, no wrong one, 12 of 12 correct declines. **Failed** the 90% bar | Run once. Questions written by the project owner with an AI tool's help |
 | Retrieval, 54 development queries | Evidence in the top five for 94% | AI-drafted labels, partly reviewed; held-out set not run |
 | Blade inspection, 161 held-out images | Macro F1 0.61, against 0.93 for a second human annotator | Not good enough to act on. No healthy blades in the data |
-| Time and cost per request | p50 21 s, p95 82 s, about USD 0.015 | 46 development runs; too slow for interactive use. Model prices double from 2027-01-01 |
+| Time and cost per request | p50 21 s, p95 82 s, about USD 0.015 | 46 earlier development runs; the 100-request run above was quicker. Cost is at 2026 prices: the main model's price doubled on 2027-01-01 |
 | Vector search, 1,000,000 vectors | HNSW recall@10 1.00, p95 under 1 ms, against 98 ms exact | Synthetic data on a laptop, FAISS only ([benchmark](docs/scale-benchmark.md)) |
 
 A blind review of answer pairs found answers **often incomplete**, and some misleading. Answers now also show the approved procedure where one matches. An independent check of 20 questions first found the expected one for only 4 of 17; after a fix it was 16 of 17 on the same questions, and 40 of 48 on fresh ones ([decision records 28 to 30](docs/decisions.md)).
@@ -51,7 +57,7 @@ A blind review of answer pairs found answers **often incomplete**, and some misl
 ## What is not built
 
 - A running deployment, a user interface and an identity provider. The [web API](#web-api) has been deployed once, briefly.
-- A latency target that is met: the deployed load test reached a p95 of 238 s against 60 s ([run](evidence/deployment/phase2-run.md)).
+- A latency target met when deployed: the deployed load test reached a p95 of 238 s against 60 s ([run](evidence/deployment/phase2-run.md)). It ran before the reliability work and was not rerun.
 - Use of sensor data in the workflow. The sensor tool exists, but on two datasets ending in a fault its flags missed the failing part.
 - A person's check of the procedure shown beside an answer: a model matches it, and it can match the wrong one.
 - Redaction of names and addresses (email addresses, phone numbers, National Insurance numbers and postcodes are removed from typed text), and security testing by anyone independent. Injection tests, a dependency audit and an image scan run ([threat model](docs/threat-model.md)).
@@ -148,7 +154,7 @@ docker compose -f compose.observability.yaml up -d
 OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 uv run python scripts/ask.py "..."
 ```
 
-Grafana is at http://127.0.0.1:3000 (anonymous access, bound to this machine only). One trace ID covers the workflow, vision service and MCP tools. Event logs go to `logs/events.jsonl` without question text or names. Costs are estimates from `config/prices.toml` and leave out vision and embeddings. There are no alerts or cloud export.
+Grafana is at http://127.0.0.1:3000 (anonymous access, bound to this machine only). One trace ID covers the workflow, vision service and MCP tools. Event logs go to `logs/events.jsonl` without question text or names. Costs are estimates from `config/prices.toml` and leave out vision and embeddings. The alert rules below are local and notify nobody, and there is no cloud export.
 
 | | |
 |---|---|
